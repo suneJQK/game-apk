@@ -1,0 +1,111 @@
+# Tu Tiên Thế Giới Mở
+
+Game 2D pixel thế giới mở, thể loại luyện cấp tu tiên. Viết từ đầu bằng HTML5 Canvas, không cần build, không cần server.
+
+## Chạy thử
+
+Mở `index.html` trong trình duyệt, hoặc chạy server tĩnh:
+
+```bash
+cd tu-tien-open-world
+python3 -m http.server 8000
+# mở http://localhost:8000
+```
+
+## Điều khiển
+
+| Phím | Tác dụng |
+| --- | --- |
+| WASD / mũi tên | Di chuyển |
+| Space (giữ) | Tự động đánh quái gần nhất trong tầm |
+| E | Hái thảo dược (ô có hoa tím) |
+| M | Bật / tắt tu luyện (hấp thu linh khí; di chuyển hoặc chiến đấu sẽ dừng) |
+| T | Đột phá khi đủ linh khí (lên cảnh giới mới cần vượt thiên kiếp) |
+| G | Luyện 3 thảo dược thành 1 Hồi Linh Đan |
+| H | Uống đan để hồi HP |
+| F | Nói chuyện với NPC gần nhất; khi đang thoại, F để sang câu tiếp |
+| I | Mở túi đồ; nhấn số 1–9 để trang bị món tương ứng |
+| Q | Mở nhật ký nhiệm vụ |
+| Esc | Đóng bảng hoặc bỏ qua thoại |
+| 1–9 (trong cửa hàng) | Mua vật phẩm |
+| X | Xóa tiến trình và chơi lại |
+
+Tiến trình tự lưu vào trình duyệt (localStorage) mỗi 5 giây.
+
+## Cốt truyện và nhiệm vụ
+
+Chương 1: **Làng Trúc Cơ**. Ngươi là đệ tử mới nhập môn, tìm lão trưởng thôn Trần Bá và đi qua 8 nhiệm vụ nối tiếp:
+
+1. **Nhập Môn** (Trần Bá): diệt 5 Linh Hồ.
+2. **Hái Thuốc** (Lâm Dược): hái 5 thảo dược.
+3. **Luyện Đan** (Lâm Dược): luyện 2 viên đan.
+4. **Đột Phá Trúc Cơ** (Trần Bá): đạt cấp 4.
+5. **Săn Yêu Hắc Mộc** (Vương Rèn): diệt 10 quái ở Rừng Hắc Mộc.
+6. **Sách Cổ Hoang Sơn** (Mộ Thư Sinh): diệt 12 quái ở Hoang Sơn.
+7. **Cấm Địa Vân Nguyệt** (Mộ Thư Sinh): diệt 10 quái ở Cấm Địa.
+8. **Lời Dạy Cuối** (Vân Nguyệt, Ẩn Sĩ): đạt Kim Đan (cấp 7).
+
+NPC có dấu **!** khi có nhiệm vụ mới, và **?** khi đã đủ điều kiện trả nhiệm vụ.
+
+## Trang bị
+
+- Ba ô: vũ khí, giáp, bùa. Mỗi món cộng thêm ATK, DEF hoặc HP.
+- Mua ở cửa hàng của Vương Rèn (thợ rèn) và Lâm Dược (đan dược).
+- Quái có tỉ lệ rơi trang bị theo vùng (`EQUIP_DROP_CHANCE`).
+
+## Ý tưởng thiết kế
+
+- **Thế giới mở:** bản đồ sinh ngẫu nhiên theo seed, có sông, núi, rừng, thảo dược. Làng Trúc Cơ ở trung tâm là vùng an toàn.
+- **Vùng khó dần:** càng đi xa làng, quái càng mạnh. Có 4 vùng: Trúc Cơ Thôn Ngoại, Rừng Hắc Mộc, Hoang Sơn, Cấm Địa Vân Nguyệt.
+- **Cảnh giới:** Luyện Khí → Trúc Cơ → Kim Đan → Nguyên Anh, mỗi cảnh giới 3 kỳ (Sơ, Trung, Hậu), tổng 12 cấp.
+- **Linh khí:** nguồn tăng là tu luyện (theo thời gian, nhanh hơn ở cảnh giới cao) và đánh quái.
+- **Thiên kiếp:** lên cảnh giới mới có tỉ lệ thất bại; thất bại mất một phần linh khí.
+- **Rủi ro:** chết thì về làng, mất 5% linh khí.
+
+## Chỉnh nội dung
+
+Nội dung câu chuyện nằm trong `story.js`: lời mở đầu, NPC, nhiệm vụ, trang bị và bảng rơi.
+Thêm nhiệm vụ mới bằng cách thêm một mục vào `QUESTS`. Nhiệm vụ mở theo thứ tự trong danh sách.
+
+## Chỉnh chỉ số
+
+Mọi con số cân bằng nằm trong `config.js`:
+
+- `QI_BASE`, `QI_GROWTH`: linh khí cần để đột phá.
+- `BASE_HP`, `HP_PER_LEVEL`, `BASE_ATK`, `ATK_PER_LEVEL`, `BASE_DEF`, `DEF_PER_LEVEL`: chỉ số nhân vật theo cấp.
+- `MEDITATE_QI_PER_SEC`, `MEDITATE_REALM_BONUS`: tốc độ tu luyện.
+- `TRIBULATION_CHANCE`: tỉ lệ vượt thiên kiếp.
+- `MON_*`: chỉ số quái.
+- `ZONES`: tên, màu và danh sách quái của từng vùng.
+
+Sau khi sửa `config.js`, tải lại trang. Nếu đã có tiến trình cũ, bấm X để chơi lại từ đầu, vì tiến trình cũ vẫn giữ lại cấp và linh khí đã có.
+
+## Cấu trúc
+
+```
+tu-tien-open-world/
+├── index.html   trang chính, nạp hai file script
+├── config.js    toàn bộ số liệu cân bằng và đường dẫn sprite
+├── story.js     lời mở đầu, NPC, nhiệm vụ, trang bị, bảng rơi
+├── game.js      thế giới, quái, chiến đấu, tu luyện, NPC, vẽ
+├── assets/      hình ảnh (MIT, xem assets/ATTRIBUTION.md)
+└── README.md
+```
+
+## Hình ảnh
+
+Nhân vật, quái, cây và đá dùng sprite từ dự án **Jade Pass · 玉关** (MIT, Wanghl-WHU).
+Giữ nguyên `assets/LICENSE-JadePass.txt` và ghi nguồn khi phát hành. Nếu thiếu file ảnh,
+game tự vẽ bằng hình khối thay thế.
+
+Để đổi hình, sửa đường dẫn `sprite` của từng vùng và `PLAYER_SPRITE` trong `config.js`.
+Hàng khung của `hero.png` được đoán là xuống, trái, phải, lên; nếu hướng bị lệch thì
+đổi thứ tự trong hàm `drawPlayer` của `game.js`.
+
+## Lộ trình gợi ý
+
+- Thêm kỹ năng và công pháp theo ngũ hành.
+- Thêm các chương tiếp theo và tông môn.
+- Thêm trang bị có dòng chỉ số ngẫu nhiên.
+- Thêm boss ở cuối mỗi vùng.
+- Làm bản nhiều người chơi qua WebSocket.
