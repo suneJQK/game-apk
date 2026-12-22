@@ -25,6 +25,7 @@
 
   // ---------- Hình ảnh ----------
   const images = {};
+  const ATTACK_SHEET = 'assets/jade/actions.png';
   function loadImage(src) {
     if (!images[src]) {
       const img = new Image();
@@ -48,6 +49,8 @@
   loadImage(C.PLAYER_SPRITE.file);
   for (const f of C.TREE_SPRITES) loadImage(f);
   loadImage(C.BOULDER_SPRITE);
+  loadImage(ATTACK_SHEET);
+  for (const n of ST.NPCS) if (n.sprite) loadImage(n.sprite);
 
   // ---------- Thế giới (sinh ngẫu nhiên theo seed, không lưu) ----------
   function hash(x, y, s) {
@@ -128,7 +131,9 @@
 
   let p = load() || newPlayer();
   let time = 0, inCombat = 0, atkCd = 0, spawnTimer = 0, saveTimer = 0;
-  let facing = 0, walkT = 0; // 0 xuống, 1 trái, 2 phải, 3 lên
+  let facing = 0, walkT = 0, atkAnim = 0; // facing: 0 xuống, 1 trái, 2 phải, 3 lên
+  // Hàng trong hero.png theo hướng: xuống, phải, lên, trái
+  const ROW_BY_FACING = [0, 3, 1, 2];
   const ui = { mode: null, lines: [], idx: 0, onEnd: null, npc: null, items: [] };
 
   function realmIndex(L) { return Math.floor((L - 1) / 3); }
@@ -244,13 +249,14 @@
 
   function tryAttack() {
     if (atkCd > 0) return;
+    atkCd = C.PLAYER_ATTACK_CD;
+    atkAnim = C.ATTACK_ANIM_TIME;
     let best = null, bd = Infinity;
     for (const m of monsters) {
       const d = Math.hypot(m.x - p.x, m.y - p.y);
       if (d <= C.PLAYER_RANGE && d < bd) { best = m; bd = d; }
     }
     if (!best) return;
-    atkCd = C.PLAYER_ATTACK_CD;
     inCombat = C.COMBAT_LINGER;
     p.meditating = false;
     const st = stats();
@@ -624,6 +630,7 @@
       atkCd -= dt;
       if (keys.has('Space')) tryAttack();
     }
+    atkAnim -= dt;
 
     const need = qiNeed(p.level);
     if (p.meditating && !ui.mode) {
@@ -711,9 +718,17 @@
     }
     const P = C.PLAYER_SPRITE;
     if (imageReady(P.file)) {
-      const col = isMoveHeld() && !p.meditating ? Math.floor(walkT * 8) % 4 : 0;
       const d = P.frame * P.scale;
-      drawFrame(P.file, P.frame, P.frame, col, facing, sx, sy + 14, d, d, false);
+      const left = facing === 1;
+      if (atkAnim > 0 && imageReady(ATTACK_SHEET)) {
+        // Chuỗi chém 4 khung trong hàng đầu của actions.png (hướng phải, lật khi quay trái)
+        const col = Math.min(3, Math.floor((1 - atkAnim / C.ATTACK_ANIM_TIME) * 4));
+        const ad = C.ATTACK_SHEET_FRAME * P.scale * (P.frame / C.ATTACK_SHEET_FRAME);
+        drawFrame(ATTACK_SHEET, C.ATTACK_SHEET_FRAME, C.ATTACK_SHEET_FRAME, col, 0, sx, sy + 14, ad, ad, left);
+      } else {
+        const col = isMoveHeld() && !p.meditating ? Math.floor(walkT * 8) % 4 : 0;
+        drawFrame(P.file, P.frame, P.frame, col, ROW_BY_FACING[facing], sx, sy + 14, d, d, false);
+      }
       return;
     }
     ctx.fillStyle = p.meditating ? '#3b5b9a' : '#2f4f8a';
@@ -762,12 +777,19 @@
   function drawNPC(n, sx, sy) {
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(sx, sy + 12, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (n.sprite && imageReady(n.sprite)) {
+      const d = 48 * C.NPC_SCALE;
+      ctx.save();
+      ctx.drawImage(images[n.sprite], 0, 0, 48, 48, sx - d / 2, sy + 14 - d, d, d);
+      ctx.restore();
+    } else {
     ctx.fillStyle = n.robe;
     ctx.fillRect(sx - 8, sy - 4, 16, 16);
     ctx.fillStyle = '#f0c8a0';
     ctx.fillRect(sx - 5, sy - 14, 10, 10);
     ctx.fillStyle = '#e8e8e8';
     ctx.fillRect(sx - 6, sy - 16, 12, 4);
+    }
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';

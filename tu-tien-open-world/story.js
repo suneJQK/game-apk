@@ -11,25 +11,25 @@ window.TU_TIEN_STORY = {
 
   NPCS: [
     {
-      id: 'tranba', name: 'Trần Bá', title: 'Lão Trưởng Thôn', x: -3, y: 2, robe: '#8a6d3b',
+      id: 'tranba', sprite: 'assets/jade/locals/0.png', name: 'Trần Bá', title: 'Lão Trưởng Thôn', x: -3, y: 2, robe: '#8a6d3b',
       idle: ['Thôn ta chỉ an toàn trong vòng vài trăm bước. Đừng đi quá xa khi chưa đủ mạnh.']
     },
     {
-      id: 'lamduoc', name: 'Lâm Dược', title: 'Dược Sư', x: 3, y: -3, robe: '#3f8f6b',
+      id: 'lamduoc', sprite: 'assets/jade/locals/4.png', name: 'Lâm Dược', title: 'Dược Sư', x: 3, y: -3, robe: '#3f8f6b',
       shop: ['pill'],
       idle: ['Thảo dược mọc quanh làng, nhưng chỉ người biết tìm mới hái được nhiều.']
     },
     {
-      id: 'vuongrem', name: 'Vương Rèn', title: 'Thợ Rèn', x: -4, y: -4, robe: '#7a3b2b',
+      id: 'vuongrem', sprite: 'assets/jade/locals/1.png', name: 'Vương Rèn', title: 'Thợ Rèn', x: -4, y: -4, robe: '#7a3b2b',
       shop: ['w_wood', 'w_iron', 'w_jade', 'a_cloth', 'a_iron', 'a_spirit', 'c_jade', 'c_fire'],
       idle: ['Binh khí tốt không tự nhiên mà có. Có linh thạch thì ghé qua xem đồ.']
     },
     {
-      id: 'thusinh', name: 'Mộ Thư Sinh', title: 'Tàng Thư Sinh', x: -26, y: 26, robe: '#3b4f7a',
+      id: 'thusinh', sprite: 'assets/jade/locals/5.png', name: 'Mộ Thư Sinh', title: 'Tàng Thư Sinh', x: -26, y: 26, robe: '#3b4f7a',
       idle: ['Hoang Sơn từng là nơi một tông môn cổ đặt sơn môn. Sách vở ở đó vẫn còn nhiều.']
     },
     {
-      id: 'anhsi', name: 'Vân Nguyệt', title: 'Ẩn Sĩ', x: 58, y: -12, robe: '#5b3b7a',
+      id: 'anhsi', sprite: 'assets/jade/locals/14.png', name: 'Vân Nguyệt', title: 'Ẩn Sĩ', x: 58, y: -12, robe: '#5b3b7a',
       idle: ['Đường tu tiên không nằm ngoài kia. Nó nằm ở chỗ ngươi chịu đứng vững.']
     }
   ],

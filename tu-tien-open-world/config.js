@@ -60,6 +60,9 @@ window.TU_TIEN_CONFIG = {
 
   // Hình ảnh (MIT, xem assets/ATTRIBUTION.md)
   PLAYER_SPRITE: { file: 'assets/jade/hero.png', frame: 48, scale: 0.85 },
+  ATTACK_SHEET_FRAME: 64,   // actions.png: lưới 4×4 khung 64px
+  ATTACK_ANIM_TIME: 0.35,   // giây cho một chuỗi chém
+  NPC_SCALE: 0.85,
   TREE_SPRITES: ['assets/jade/flora/pine.png', 'assets/jade/flora/bamboo.png'],
   BOULDER_SPRITE: 'assets/jade/mountain/boulder.png'
 };
