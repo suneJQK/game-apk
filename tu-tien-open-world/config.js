@@ -30,6 +30,7 @@ window.TU_TIEN_CONFIG = {
   PILL_PRICE: 15,        // giá 1 viên đan ở cửa hàng
   HERB_REGROW: 60,       // giây để thảo dược mọc lại
   BAG_SIZE: 20,          // sức chứa túi đồ
+  BOSS_RESPAWN_SEC: 300, // boss hồi sinh sau bao nhiêu giây
   TALK_RANGE: 1.8,       // khoảng cách tối đa để nói chuyện với NPC
 
   // Thế giới và quái

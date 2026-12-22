@@ -50,6 +50,9 @@
   for (const f of C.TREE_SPRITES) loadImage(f);
   loadImage(C.BOULDER_SPRITE);
   loadImage(ATTACK_SHEET);
+  for (const e of ST.EQUIPMENT) loadImage(e.icon);
+  loadImage('assets/jade/icons/pill.png');
+  loadImage(ST.BOSS.sprite);
   for (const n of ST.NPCS) if (n.sprite) loadImage(n.sprite);
 
   // ---------- Thế giới (sinh ngẫu nhiên theo seed, không lưu) ----------
@@ -109,7 +112,7 @@
       level: 1, qi: 0, hp: 0, stones: 0, herbs: 0, pills: 0, x: 0.5, y: 0.5, deaths: 0,
       quests: {}, progress: {}, bag: [],
       equip: { weapon: null, armor: null, charm: null },
-      introSeen: false
+      introSeen: false, bossKilledAt: 0
     };
   }
   let resetting = false;
@@ -186,11 +189,26 @@
     };
   }
 
+  function bossAlive() {
+    return !p.bossKilledAt || Date.now() - p.bossKilledAt > C.BOSS_RESPAWN_SEC * 1000;
+  }
+  function makeBoss() {
+    const B = ST.BOSS;
+    const pos = freeNear(B.x, B.y);
+    return {
+      id: ++mid, boss: true, zone: B.zone, lvl: B.lvl, name: B.name, color: '#6f8f5a',
+      x: pos.x, y: pos.y,
+      hp: B.hp, maxHp: B.hp, atk: B.atk, def: B.def, qi: B.qi,
+      cd: 0, wanderT: 0, wdx: 0, wdy: 0, flash: 0
+    };
+  }
+
   function updateSpawns(dt) {
     spawnTimer -= dt;
     if (spawnTimer > 0) return;
     spawnTimer = C.SPAWN_INTERVAL;
-    monsters = monsters.filter(m => Math.hypot(m.x - p.x, m.y - p.y) < C.DESPAWN_DIST);
+    monsters = monsters.filter(m => m.boss || Math.hypot(m.x - p.x, m.y - p.y) < C.DESPAWN_DIST);
+    if (bossAlive() && !monsters.some(m => m.boss)) monsters.push(makeBoss());
     for (let tries = 0; monsters.length < C.MAX_MONSTERS && tries < 6; tries++) {
       const ang = Math.random() * Math.PI * 2;
       const r = C.SPAWN_MIN_DIST + Math.random() * (C.SPAWN_MAX_DIST - C.SPAWN_MIN_DIST);
@@ -270,6 +288,7 @@
   function killMonster(m) {
     monsters = monsters.filter(x => x !== m);
     p.qi = Math.min(qiNeed(p.level), p.qi + m.qi);
+    if (m.boss) { killBoss(m); return; }
     let msg = 'Đánh bại ' + m.name + ' Lv' + m.lvl + ' (+' + Math.round(m.qi) + ' linh khí)';
     if (Math.random() < C.MON_STONE_CHANCE) {
       const n = 1 + Math.floor(m.lvl / 2);
@@ -285,6 +304,16 @@
         addToBag(id, 'Nhặt được ');
       }
     }
+  }
+
+  function killBoss(m) {
+    const B = ST.BOSS;
+    p.bossKilledAt = Date.now();
+    p.stones += B.stoneDrop;
+    log('Đã hạ ' + B.name + '! Nhặt được ' + B.stoneDrop + ' linh thạch');
+    const id = B.drops[Math.floor(Math.random() * B.drops.length)];
+    addToBag(id, 'Vật rơi: ');
+    onEvent('boss', undefined, 1, B.id);
   }
 
   // ---------- Túi đồ và trang bị ----------
@@ -331,6 +360,7 @@
     if (g.type === 'kill') return 'Diệt ' + g.count + ' quái' + (g.zone !== undefined ? ' ở ' + C.ZONES[g.zone].name : '');
     if (g.type === 'gather') return 'Hái ' + g.count + ' thảo dược';
     if (g.type === 'craft') return 'Luyện ' + g.count + ' viên đan';
+    if (g.type === 'boss') return 'Đánh bại ' + ST.BOSS.name;
     return 'Đạt cảnh giới ' + levelName(g.level);
   }
   function npcName(id) {
@@ -338,10 +368,11 @@
     return n ? n.name : id;
   }
 
-  function onEvent(type, zone, n) {
+  function onEvent(type, zone, n, key) {
     for (const q of QUESTS) {
       if (qStatus(q) !== 'active' || q.goal.type !== type) continue;
       if (q.goal.zone !== undefined && q.goal.zone !== zone) continue;
+      if (q.goal.boss !== undefined && q.goal.boss !== key) continue;
       p.progress[q.id] = (p.progress[q.id] || 0) + n;
       if (qComplete(q)) log('Nhiệm vụ "' + q.title + '" hoàn thành. Quay về gặp ' + npcName(q.giver) + '.');
       else log(q.title + ': ' + qProgress(q) + '/' + qNeed(q));
@@ -463,9 +494,9 @@
   function closeUI() { ui.mode = null; ui.onEnd = null; }
 
   function itemInfo(id) {
-    if (id === 'pill') return { name: 'Hồi Linh Đan', desc: 'Hồi ' + Math.round(C.PILL_HEAL * 100) + '% HP', price: C.PILL_PRICE };
+    if (id === 'pill') return { name: 'Hồi Linh Đan', desc: 'Hồi ' + Math.round(C.PILL_HEAL * 100) + '% HP', price: C.PILL_PRICE, icon: 'assets/jade/icons/pill.png' };
     const it = EQUIP_BY_ID[id];
-    return { name: it.name, desc: equipDesc(it) + ' · ' + SLOT_NAMES[it.slot], price: it.price };
+    return { name: it.name, desc: equipDesc(it) + ' · ' + SLOT_NAMES[it.slot], price: it.price, icon: it.icon };
   }
 
   function buy(i) {
@@ -743,7 +774,9 @@
   }
 
   function drawMonster(m, sx, sy) {
-    const sp = C.ZONES[m.zone].sprite;
+    const sp = m.boss
+      ? { file: ST.BOSS.sprite, frame: ST.BOSS.frame, frames: ST.BOSS.frames, scale: ST.BOSS.scale }
+      : C.ZONES[m.zone].sprite;
     if (imageReady(sp.file)) {
       const frame = Math.floor(time * 6 + m.id) % sp.frames;
       const d = sp.frame * sp.scale;
@@ -858,6 +891,10 @@
     }
   }
 
+  function drawIcon(src, x, y, size) {
+    if (imageReady(src)) ctx.drawImage(images[src], 0, 0, 32, 32, x, y, size, size);
+  }
+
   // ---------- Giao diện modal ----------
   function wrapText(text, maxW) {
     const words = text.split(' ');
@@ -915,8 +952,10 @@
     ctx.fillText('Linh thạch: ' + p.stones, x + 16, y + 48);
     ui.items.forEach((id, i) => {
       const info = itemInfo(id);
+      const by = y + 74 + i * 26;
+      drawIcon(info.icon, x + 16, by - 18, 24);
       ctx.fillStyle = p.stones >= info.price ? '#f2f2f2' : '#7a7f87';
-      ctx.fillText((i + 1) + '. ' + info.name + '  ' + info.desc + '  — ' + info.price, x + 16, y + 74 + i * 26);
+      ctx.fillText((i + 1) + '. ' + info.name + '  ' + info.desc + '  — ' + info.price, x + 46, by);
     });
     ctx.font = '12px sans-serif';
     ctx.fillStyle = '#9aa3ad';
@@ -946,8 +985,9 @@
     }
     p.bag.slice(0, 9).forEach((id, i) => {
       const it = EQUIP_BY_ID[id];
+      drawIcon(it.icon, x + 16, yy + i * 24 - 17, 22);
       ctx.fillStyle = '#f2f2f2';
-      ctx.fillText((i + 1) + '. ' + it.name + '  ' + equipDesc(it) + ' · ' + SLOT_NAMES[it.slot], x + 16, yy + i * 24);
+      ctx.fillText((i + 1) + '. ' + it.name + '  ' + equipDesc(it) + ' · ' + SLOT_NAMES[it.slot], x + 44, yy + i * 24);
     });
     ctx.font = '12px sans-serif';
     ctx.fillStyle = '#9aa3ad';

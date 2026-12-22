@@ -92,6 +92,14 @@ window.TU_TIEN_STORY = {
       reward: { stones: 80, qi: 150, items: ['c_fire'] }
     },
     {
+      id: 'q6b', title: 'Huyền Vũ Trấn Sơn', giver: 'thusinh',
+      offer: ['Dưới chân Hoang Sơn có một con Huyền Vũ đã ngủ hàng trăm năm. Nay nó đã tỉnh dậy và gieo yêu khí. Ngươi hãy hạ nó.'],
+      progress: ['Huyền Vũ vẫn còn sống. Ngươi cần đánh bại nó.'],
+      done: ['Mai rùa vỡ ra, để lộ một mảnh ngọc cổ. Đây là vật mà ta tìm đã lâu.'],
+      goal: { type: 'boss', boss: 'huyenvu', count: 1 },
+      reward: { stones: 150, items: ['c_jade'] }
+    },
+    {
       id: 'q7', title: 'Cấm Địa Vân Nguyệt', giver: 'thusinh',
       offer: ['Cấm Địa đầy Thi Quỷ và Âm Linh. Diệt 10 con để mở đường cho vị ẩn sĩ phía đông.'],
       progress: ['Cấm Địa vẫn còn yêu quái. Tiếp tục.'],
@@ -114,15 +122,22 @@ window.TU_TIEN_STORY = {
     }
   ],
 
+  BOSS: {
+    id: 'huyenvu', name: 'Huyền Vũ', zone: 2, x: -32, y: -24,
+    sprite: 'assets/jade/wild/lords3.png', frame: 112, frames: 5, scale: 0.5,
+    lvl: 9, hp: 900, atk: 34, def: 16, qi: 200, stoneDrop: 150,
+    drops: ['w_jade', 'a_spirit', 'c_fire']
+  },
+
   EQUIPMENT: [
-    { id: 'w_wood', name: 'Mộc Kiếm', slot: 'weapon', atk: 4, price: 20 },
-    { id: 'w_iron', name: 'Thiết Kiếm', slot: 'weapon', atk: 9, price: 90 },
-    { id: 'w_jade', name: 'Ngọc Thanh Kiếm', slot: 'weapon', atk: 18, price: 320 },
-    { id: 'a_cloth', name: 'Thanh Y', slot: 'armor', def: 2, hp: 20, price: 30 },
-    { id: 'a_iron', name: 'Thiết Giáp', slot: 'armor', def: 6, hp: 60, price: 120 },
-    { id: 'a_spirit', name: 'Linh Văn Giáp', slot: 'armor', def: 12, hp: 150, price: 420 },
-    { id: 'c_jade', name: 'Ngọc Bội Bình An', slot: 'charm', hp: 40, price: 70 },
-    { id: 'c_fire', name: 'Hỏa Phù', slot: 'charm', atk: 6, price: 160 }
+    { id: 'w_wood', icon: 'assets/jade/icons/w_wood.png', name: 'Mộc Kiếm', slot: 'weapon', atk: 4, price: 20 },
+    { id: 'w_iron', icon: 'assets/jade/icons/w_iron.png', name: 'Thiết Kiếm', slot: 'weapon', atk: 9, price: 90 },
+    { id: 'w_jade', icon: 'assets/jade/icons/w_jade.png', name: 'Ngọc Thanh Kiếm', slot: 'weapon', atk: 18, price: 320 },
+    { id: 'a_cloth', icon: 'assets/jade/icons/a_cloth.png', name: 'Thanh Y', slot: 'armor', def: 2, hp: 20, price: 30 },
+    { id: 'a_iron', icon: 'assets/jade/icons/a_iron.png', name: 'Thiết Giáp', slot: 'armor', def: 6, hp: 60, price: 120 },
+    { id: 'a_spirit', icon: 'assets/jade/icons/a_spirit.png', name: 'Linh Văn Giáp', slot: 'armor', def: 12, hp: 150, price: 420 },
+    { id: 'c_jade', icon: 'assets/jade/icons/c_jade.png', name: 'Ngọc Bội Bình An', slot: 'charm', hp: 40, price: 70 },
+    { id: 'c_fire', icon: 'assets/jade/icons/c_fire.png', name: 'Hỏa Phù', slot: 'charm', atk: 6, price: 160 }
   ],
 
   // Vật phẩm có thể rơi từ quái theo vùng (chỉ số zone 0..3)
