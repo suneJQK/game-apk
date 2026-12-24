@@ -10,6 +10,12 @@ HTML5 Canvas thuần (không framework) + Capacitor đóng gói **APK Android** 
 
 </div>
 
+## 📸 Hình ảnh
+
+![Nông trại với sprite Kenney Tiny Farm](docs/screenshot-spawn.png)
+
+![Khu chuồng với hàng rào và máng ăn](docs/screenshot-pasture.png)
+
 ## 🎮 Cách chơi nhanh
 
 | Hệ thống | Cách làm |
