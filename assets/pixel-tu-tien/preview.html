@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Bộ tài nguyên hình ảnh Pixel Tu Tiên — Thiên Khuyết Đạo Lộ</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#14161c; color:#e8e6df;
+         font:15px/1.55 "Segoe UI",system-ui,sans-serif; }
+  header { padding:28px 24px 10px; border-bottom:1px solid #2a2e38; }
+  h1 { margin:0 0 6px; font-size:24px; color:#ffd75e; }
+  .sub { color:#9aa3b2; font-size:13px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  nav a { color:#7ec8ff; background:#1d222c; border:1px solid #2a2e38;
+          border-radius:999px; padding:4px 12px; font-size:13px; text-decoration:none; }
+  nav a:hover { border-color:#7ec8ff; }
+  section { padding:18px 24px 4px; }
+  h2 { font-size:17px; color:#8fe3a0; margin:8px 0 12px; }
+  h2 small { color:#6b7280; font-weight:400; margin-left:8px; font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .card { margin:0; background:#1b1f28; border:1px solid #2a2e38; border-radius:10px;
+          overflow:hidden; display:flex; flex-direction:column; }
+  .thumb { height:240px; display:flex; align-items:center; justify-content:center;
+           padding:10px; overflow:hidden; }
+  .card.transparent .thumb {
+    background-color:#20242e;
+    background-image:linear-gradient(45deg,#2a2f3a 25%,transparent 25%),
+                     linear-gradient(-45deg,#2a2f3a 25%,transparent 25%),
+                     linear-gradient(45deg,transparent 75%,#2a2f3a 75%),
+                     linear-gradient(-45deg,transparent 75%,#2a2f3a 75%);
+    background-size:20px 20px;
+    background-position:0 0,0 10px,10px -10px,-10px 0; }
+  .card:not(.transparent) .thumb { background:#0d0f14; }
+  .thumb img { max-width:100%; max-height:100%; image-rendering:pixelated;
+               object-fit:contain; }
+  figcaption { padding:10px 12px 12px; display:flex; flex-direction:column; gap:3px; }
+  code { color:#ffd75e; font-size:12.5px; word-break:break-all; }
+  .meta { color:#7ec8ff; font-size:12px; }
+  .desc { color:#9aa3b2; font-size:12.5px; }
+  footer { padding:20px 24px 30px; color:#6b7280; font-size:12.5px;
+           border-top:1px solid #2a2e38; margin-top:22px; }
+  footer code { color:#8fe3a0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bộ tài nguyên hình ảnh Pixel Tu Tiên — Thiên Khuyết Đạo Lộ</h1>
+  <div class="sub">20 file PNG · 16-bit pixel art, xianxia (tiên hiệp), viền tối, màu rực nhưng giảm bão hòa · phiên bản 1.0 (2026-12-24) —
+    sheet nền caro = PNG trong suốt</div>
+  <nav>    <a href="#cat-nhânvật">Nhân vật (4)</a>
+    <a href="#cat-yêuthú">Yêu thú (2)</a>
+    <a href="#cat-boss">Boss (2)</a>
+    <a href="#cat-linhthú">Linh thú (1)</a>
+    <a href="#cat-tile">Tile (4)</a>
+    <a href="#cat-kiếntrúc">Kiến trúc (1)</a>
+    <a href="#cat-vậtphẩm">Vật phẩm (2)</a>
+    <a href="#cat-ui">UI (1)</a>
+    <a href="#cat-hiệuứng">Hiệu ứng (1)</a>
+    <a href="#cat-nền">Nền (2)</a></nav>
+</header>
+<main>
+    <section id="cat-nhânvật">
+      <h2>Nhân vật<small>4 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="characters/hero-nam.png" alt="characters/hero-nam.png" loading="lazy"></div>
+        <figcaption>
+          <code>characters/hero-nam.png</code>
+          <span class="meta">1254×1254 · lưới 4×4 · ô ~313x313</span>
+          <span class="desc">Tu sĩ nam · hàng 1: xuống · hàng 2: trái · hàng 3: phải · hàng 4: lên · 4 khung đi bộ/hàng</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="characters/hero-nu.png" alt="characters/hero-nu.png" loading="lazy"></div>
+        <figcaption>
+          <code>characters/hero-nu.png</code>
+          <span class="meta">1246×1263 · lưới 4×4 · ô ~312x316</span>
+          <span class="desc">Tu sĩ nữ · 4 hướng × 4 khung đi</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="characters/npc.png" alt="characters/npc.png" loading="lazy"></div>
+        <figcaption>
+          <code>characters/npc.png</code>
+          <span class="meta">1230×1278 · lưới 4×4 · ô ~308x320</span>
+          <span class="desc">Trưởng lão (hàng 1) · Luyện đan sư (hàng 2) · Thương nhân (hàng 3) · Đệ tử (hàng 4) · cột: trước/sau/trái/phải</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="characters/dao-lu.png" alt="characters/dao-lu.png" loading="lazy"></div>
+        <figcaption>
+          <code>characters/dao-lu.png</code>
+          <span class="meta">971×1619 · lưới 3×5 · ô ~324x324</span>
+          <span class="desc">Kiếm Tu · Đan Sư · Ma Tu · Phù Lục Sư · Thể Tu · cột: trước/sau/side</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-yêuthú">
+      <h2>Yêu thú<small>2 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="monsters/yeu-thu-1.png" alt="monsters/yeu-thu-1.png" loading="lazy"></div>
+        <figcaption>
+          <code>monsters/yeu-thu-1.png</code>
+          <span class="meta">1244×1264 · lưới 4×4 · ô ~311x316</span>
+          <span class="desc">Heo rừng yêu thú · Trúc linh · Yêu lang băng · Hàn băng yêu · 4 hướng/hàng</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="monsters/yeu-thu-2.png" alt="monsters/yeu-thu-2.png" loading="lazy"></div>
+        <figcaption>
+          <code>monsters/yeu-thu-2.png</code>
+          <span class="meta">1122×1402 · lưới 4×5 · ô ~281x280</span>
+          <span class="desc">Hỏa ma · Dung nham khôi lỗi · Ma binh · Ma cung thủ · Hạc tiên · 4 hướng/hàng</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-boss">
+      <h2>Boss<small>2 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="bosses/bosses.png" alt="bosses/bosses.png" loading="lazy"></div>
+        <figcaption>
+          <code>bosses/bosses.png</code>
+          <span class="meta">1230×1278 · lưới 4×4 · ô ~308x320</span>
+          <span class="desc">Huyết Nha · Băng Tâm Yêu Vương · Hộ Pháp Ma Tướng · Tâm Ma · 4 hướng/hàng</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="bosses/boss-2.png" alt="bosses/boss-2.png" loading="lazy"></div>
+        <figcaption>
+          <code>bosses/boss-2.png</code>
+          <span class="meta">1230×1278 · lưới 4×4 · ô ~308x320</span>
+          <span class="desc">Triệu Vô Cực (boss cuối) · Cổ Thú Đầm Máu · Kiếm Linh Vạn Kiếm Mộ · Tế Tư Huyết Nguyệt · 4 hướng/hàng</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-linhthú">
+      <h2>Linh thú<small>1 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="beasts/linh-thu.png" alt="beasts/linh-thu.png" loading="lazy"></div>
+        <figcaption>
+          <code>beasts/linh-thu.png</code>
+          <span class="meta">1024×1536 · lưới 3×6 · ô ~341x256</span>
+          <span class="desc">Tiểu Hỏa (hỏa hồ) · Thanh Vũ Linh Hồ · Tuyết Bối Tiểu Quy · Xích Hỏa Tước · Ngự Lôi Hầu · Dao Quang Lộc</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-tile">
+      <h2>Tile<small>4 file</small></h2>
+      <div class="grid">
+      <figure class="card">
+        <div class="thumb"><img src="tiles/ground.png" alt="tiles/ground.png" loading="lazy"></div>
+        <figcaption>
+          <code>tiles/ground.png</code>
+          <span class="meta">1774×887 · lưới 8×4 · ô ~222x222</span>
+          <span class="desc">cỏ · cỏ rừng · đường đất · lát đá · cát · nước nông</span>
+        </figcaption>
+      </figure>
+      <figure class="card">
+        <div class="thumb"><img src="tiles/biomes.png" alt="tiles/biomes.png" loading="lazy"></div>
+        <figcaption>
+          <code>tiles/biomes.png</code>
+          <span class="meta">1774×887 · lưới 8×4 · ô ~222x222</span>
+          <span class="desc">sàn rừng trúc · lòng trúc · tuyết · đường tuyết · băng · đá núi lửa</span>
+        </figcaption>
+      </figure>
+      <figure class="card">
+        <div class="thumb"><img src="tiles/biomes-2.png" alt="tiles/biomes-2.png" loading="lazy"></div>
+        <figcaption>
+          <code>tiles/biomes-2.png</code>
+          <span class="meta">1774×887 · lưới 8×4 · ô ~222x222</span>
+          <span class="desc">đầm máu · xương · đất mồ kiếm · tro chiến trường · vực nứt void · sàn rift sao</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="tiles/props.png" alt="tiles/props.png" loading="lazy"></div>
+        <figcaption>
+          <code>tiles/props.png</code>
+          <span class="meta">1774×887 · lưới 4×2 · ô ~444x444</span>
+          <span class="desc">bụi trúc · cây tùng · tảng đá · bồ đoàn đả tọa · đèn lồng · linh thảo phát sáng</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-kiếntrúc">
+      <h2>Kiến trúc<small>1 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="buildings/kien-truc.png" alt="buildings/kien-truc.png" loading="lazy"></div>
+        <figcaption>
+          <code>buildings/kien-truc.png</code>
+          <span class="meta">1536×1024 · lưới 3×2 · ô ~512x512</span>
+          <span class="desc">nhà trấn + chợ · điện tông môn · tháp ba tầng · cửa hang bí cảnh (cổng đỏ) · quầy chợ đen · cổng đá có đèn lồng</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-vậtphẩm">
+      <h2>Vật phẩm<small>2 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="items/icons.png" alt="items/icons.png" loading="lazy"></div>
+        <figcaption>
+          <code>items/icons.png</code>
+          <span class="meta">1774×887 · lưới 8×4 · ô ~222x222</span>
+          <span class="desc">hàng 1: đan đỏ, đan xanh, đan vàng, đan lam, hạch tím, hạch cam, hạch tối, ngọc hồn · hàng 2: 8 thảo dược · hàng 3: kiếm, pháp bào, giày, nhẫn, ngọc bội, phù, đan lô, cung · hàng 4: Huyền Thiết Thạch, Tinh Thiết Thạch, Bích Lạc Tinh, Hư Không Thạch, Thiên Ngoại Vẫn Thiết, cổ kiếm phôi, hồn phách, lôi dịch</span>
+        </figcaption>
+      </figure>
+      <figure class="card transparent">
+        <div class="thumb"><img src="items/dac-trung.png" alt="items/dac-trung.png" loading="lazy"></div>
+        <figcaption>
+          <code>items/dac-trung.png</code>
+          <span class="meta">1983×793 · lưới 5×2 · ô ~397x397</span>
+          <span class="desc">linh thạch Hạ/Trung/Thượng/Cực phẩm · tẩy linh thạch · Tàn Phiến Đạo Thư · Hồn Đăng · Dẫn Lôi Châm · Định Nhân Quả Bàn</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-ui">
+      <h2>UI<small>1 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="ui/giao-dien.png" alt="ui/giao-dien.png" loading="lazy"></div>
+        <figcaption>
+          <code>ui/giao-dien.png</code>
+          <span class="meta">1536×1024 · lưới 3×2 · ô ~512x512</span>
+          <span class="desc">hộp thoại vàng mây · panel hành trang tre · 3 nút (bình thường/nhấn/tô sáng) · thanh HP/MP/EXP · ô đồ + khung minimap</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-hiệuứng">
+      <h2>Hiệu ứng<small>1 file</small></h2>
+      <div class="grid">
+      <figure class="card transparent">
+        <div class="thumb"><img src="effects/vfx.png" alt="effects/vfx.png" loading="lazy"></div>
+        <figcaption>
+          <code>effects/vfx.png</code>
+          <span class="meta">1774×887 · lưới 4×2 · ô ~444x444</span>
+          <span class="desc">lưỡi kiếm lưỡi liềm · hỏa cầu · sét đánh · vòng hồi máu · mưa kiếm · băng đâm</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+    <section id="cat-nền">
+      <h2>Nền<small>2 file</small></h2>
+      <div class="grid">
+      <figure class="card">
+        <div class="thumb"><img src="bg/parallax.png" alt="bg/parallax.png" loading="lazy"></div>
+        <figcaption>
+          <code>bg/parallax.png</code>
+          <span class="meta">1942×809 · lưới 1 hình · ô ~full</span>
+          <span class="desc">núi mây 3-4 lớp · đảo bay · vết nứt trên trời · trăng</span>
+        </figcaption>
+      </figure>
+      <figure class="card">
+        <div class="thumb"><img src="bg/title.png" alt="bg/title.png" loading="lazy"></div>
+        <figcaption>
+          <code>bg/title.png</code>
+          <span class="meta">1536×1024 · lưới 1 hình · ô ~full</span>
+          <span class="desc">tu sĩ trên vách đá · sách đạo thư bay · kiếm phiêu · thiên khuyết nứt</span>
+        </figcaption>
+      </figure>
+      </div>
+    </section>
+</main>
+<footer>
+  Danh mục máy: <code>manifest.json</code> · Xóa nền magenta: <code>tools/key.sh</code> ·
+  Cắt sprite: ô = w/cols × h/rows (xem README)
+</footer>
+</body>
+</html>
