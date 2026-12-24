@@ -65,6 +65,20 @@ const ok = (cond,msg)=>{ if(cond){pass++;} else {fail++; console.log('  ✗ '+ms
 let simNow = 0;
 const tick = (n=1)=>{ for(let i=0;i<n;i++){ const cb=rafQueue.shift(); if(!cb) break; simNow+=16; cb(simNow); } };
 
+/* ---------- 0b. Đối chiếu ID: mọi $('x') trong JS phải có trong index.html ----------
+   (Bug lớp này từng lọt smoke test vì stub getElementById trả element cho mọi id.) */
+{
+  const fs=require('fs');
+  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  const htmlIds=new Set([...html.matchAll(/id="([A-Za-z0-9_]+)"/g)].map(m=>m[1]));
+  const missing=new Set();
+  for(const f of ['ui.js','game.js']){
+    const src=fs.readFileSync(path.join(__dirname,'..','js',f),'utf8');
+    for(const m of src.matchAll(/\$\('([A-Za-z0-9_]+)'\)/g)) if(!htmlIds.has(m[1])) missing.add(f+':'+m[1]);
+  }
+  ok(missing.size===0, 'ID JS khớp index.html' + (missing.size? ' — thiếu: '+[...missing].join(', ') : ''));
+}
+
 /* ---------- 0. Nạp asset/sprite layer ---------- */
 ok(!!Sprites && typeof Sprites.draw==='function', 'Sprites tồn tại');
 ok(Object.keys(Sprites.SHEETS).length>=20, 'đủ sheet manifest ('+Object.keys(Sprites.SHEETS).length+')');
