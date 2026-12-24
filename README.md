@@ -83,7 +83,7 @@ Smoke test dùng jsdom và mock Canvas/Image; nó kiểm tra logic, asset và re
 
 ## Asset và giấy phép
 
-Xem `game/ASSETS.md`. Đồ họa hiện dùng **Kenney Tiny Town / Tiny Dungeon** và **0x72 DungeonTileset II**, đều được ghi CC0 1.0 trên trang gốc. Sprite có animation, địa hình theo vùng, nhà/cây, icon, portrait và cảnh tiêu đề đều nằm trong `game/assets/`; recolor và ghép ô được ghi rõ trong tài liệu. Nhạc/hiệu ứng WAV là nội dung tự tạo. Không có asset từ repo khác hoặc tệp LFS pointer, và game không tải asset từ mạng khi chơi.
+Xem `game/ASSETS.md`. Đồ họa dùng **NinjaAdventure** cho 3 hiệp khách (animation 4 hướng), **Kenney Tiny Town / Tiny Dungeon** cho môi trường và **0x72 DungeonTileset II** cho NPC/quái; đều được ghi CC0 1.0 trên trang gốc. Sprite có animation, địa hình theo vùng, nhà/cây, icon, portrait và cảnh tiêu đề đều nằm trong `game/assets/`; recolor và ghép ô được ghi rõ trong tài liệu. Nhạc/hiệu ứng WAV là nội dung tự tạo. Không có tệp LFS pointer, và game không tải asset từ mạng khi chơi.
 
 ## Cấu trúc
 

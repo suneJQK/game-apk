@@ -290,8 +290,8 @@ var Game = class Game {
   }
   updatePlayer(dt) {
     const p = this.player; if (p.dead) return; let [x, y] = this.moveInput();
-    if (p.dashTime > 0) { p.dashTime -= dt; this.world.move(p, p.dashX * 430 * dt, p.dashY * 430 * dt); p.anim += dt * 12; }
-    else if (x || y) { const l = Math.hypot(x, y); x /= l; y /= l; const sp = this.stats().speed; this.world.move(p, x * sp * dt, y * sp * dt); p.anim += dt * 8; p.moving = true; if (Math.abs(x) > Math.abs(y)) p.facing = x < 0 ? 'left' : 'right'; else p.facing = y < 0 ? 'up' : 'down'; }
+    if (p.dashTime > 0) { p.dashTime -= dt; this.world.move(p, p.dashX * 430 * dt, p.dashY * 430 * dt); p.anim += dt * 6; p.moving = true; if (Math.abs(p.dashX) > Math.abs(p.dashY)) p.facing = p.dashX < 0 ? 'left' : 'right'; else p.facing = p.dashY < 0 ? 'up' : 'down'; }
+    else if (x || y) { const l = Math.hypot(x, y); x /= l; y /= l; const sp = this.stats().speed; this.world.move(p, x * sp * dt, y * sp * dt); p.anim += dt * 6; p.moving = true; if (Math.abs(x) > Math.abs(y)) p.facing = x < 0 ? 'left' : 'right'; else p.facing = y < 0 ? 'up' : 'down'; }
     else p.moving = false;
     if (this.attackHeld && p.attackCd <= 0) this.attack();
     this.pollGamepad();

@@ -11,11 +11,13 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' 
 const dom = new JSDOM(html, {
   url: 'https://game.test/', runScripts: 'dangerously', pretendToBeVisual: true,
   beforeParse(w) {
+    w.__drawCalls = [];
     w.HTMLCanvasElement.prototype.getContext = function () {
       const c = { canvas: this };
       return new Proxy(c, {
         get(o, k) {
           if (k in o) return o[k];
+          if (k === 'drawImage') return (...args) => w.__drawCalls.push(args);
           if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
           if (k === 'measureText') return () => ({ width: 10 });
           return () => {};
@@ -25,6 +27,7 @@ const dom = new JSDOM(html, {
     };
     w.__missingImages = [];
     w.Image = class {
+      get src() { return this._src; }
       set src(v) {
         this._src = v;
         const file = path.join(root, 'assets', v.replace(/^assets\//, ''));
@@ -105,7 +108,27 @@ function reachableTargets(g, id) {
   g.startGame('samurai');
   assert.equal(g.world.id, 'village'); assert(g.player.hp > 0); assert.equal(g.world.npcs.length, 7);
   g.update(.016); g.render(1);
-  console.log('✓ Khởi động, vào thôn, update/render');
+  for (const h of w.DATA.heroes) {
+    const im = g.img('char/' + h.sprite);
+    assert(im && im.width === 64 && im.height === 112, 'Classic hero sheet phải là 64×112');
+  }
+  w.__drawCalls.length = 0;
+  const drawHero = (facing, anim, moving = false) => {
+    g.drawCharacter('samurai', 100, 100, 2.4, facing, anim, false, false, moving);
+    return w.__drawCalls[w.__drawCalls.length - 1];
+  };
+  for (const [facing, col] of Object.entries({ down: 0, up: 1, left: 2, right: 3 })) {
+    const call = drawHero(facing, 0);
+    assert.equal(call[1], col * 16, 'Sai cột hướng ' + facing);
+    assert.equal(call[2], 0); assert.equal(call[3], 16); assert.equal(call[4], 16);
+    assert(Math.abs(call[7] - 38.4) < .001 && Math.abs(call[8] - 38.4) < .001, 'Sai kích thước hero');
+  }
+  for (let frame = 0; frame < 4; frame++) {
+    const call = drawHero('down', frame + .2, true);
+    assert.equal(call[2], frame * 16, 'Sai khung di chuyển ' + frame);
+  }
+  assert.equal(drawHero('down', 4.2, true)[2], 0, 'Không được lẫn khung tấn công/tử vong vào chạy');
+  console.log('✓ Khởi động, vào thôn, update/render (sprite 4 hướng)');
 
   // NPC intro và toàn bộ quest chain, dùng chính event gameplay.
   g.near = { kind: 'npc', obj: g.world.npcs.find(n => n.id === 'elder') }; g.interact();

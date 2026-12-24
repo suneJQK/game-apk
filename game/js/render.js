@@ -116,16 +116,26 @@ if (typeof Game !== 'undefined') Object.assign(Game.prototype, {
   drawPlayer(t) {
     const p = this.player, h = D.heroes.find(x => x.id === this.state.heroId) || D.heroes[0];
     if (p.invuln > 0 && Math.floor(t * 18) % 2) this.ctx.globalAlpha = .45;
-    this.drawCharacter(h.sprite, p.x, p.y, 1.8, p.facing, p.anim, p.flash > 0, false, p.moving); this.ctx.globalAlpha = 1;
+    this.drawCharacter(h.sprite, p.x, p.y, 2.4, p.facing, p.anim, p.flash > 0, false, p.moving); this.ctx.globalAlpha = 1;
     if (p.shield > 0) { const c = this.ctx; c.save(); c.globalAlpha = .55 + Math.sin(t * 8) * .15; c.strokeStyle = '#ffe66a'; c.lineWidth = 3; c.shadowColor = '#ffe66a'; c.shadowBlur = 15; c.beginPath(); c.arc(p.x, p.y - 20, 25, 0, Math.PI * 2); c.stroke(); c.restore(); }
   },
   drawCharacter(sprite, x, y, scale, facing, anim, flash = false, slow = false, moving = false) {
     const c = this.ctx, im = this.img('char/' + sprite); if (!im) return;
-    const sheet = (im.width === 64 && im.height === 112) || (im.width === 128 && im.height === 144);
-    const cw = sheet ? im.width / 4 : 16, ch = sheet ? im.height / 4 : 16, w = cw * scale, h = ch * scale, dx = x - w / 2, dy = y - h + 8;
+    // NinjaAdventure: columns are down/up/left/right; rows 0–3 are movement,
+    // row 4 is attack, row 5 is jump, and row 6 is death/item/ability.
+    // The 0x72 sheets instead use animation columns and idle/run/hit rows.
+    const classic = ['samurai', 'ninja', 'monk'].includes(sprite) && im.width === 64 && im.height === 112;
+    const big = im.width === 128 && im.height === 144;
+    const sheet = !classic && (big || (im.width === 64 && im.height === 112));
+    const cw = big ? 32 : 16, ch = big ? 36 : sheet ? 28 : 16;
+    const w = cw * scale, h = ch * scale, dx = x - w / 2, dy = y - h + 8;
     c.save(); c.globalAlpha *= .22; c.fillStyle = '#05090d'; c.beginPath(); c.ellipse(x, y + 5, Math.max(7, w * .28), Math.max(3, 4 * scale / 2), 0, 0, Math.PI * 2); c.fill(); c.restore();
     c.save(); if (flash) c.filter = 'brightness(2.8)'; if (slow) c.filter = 'hue-rotate(160deg)';
-    if (sheet) {
+    if (classic) {
+      const col = facing === 'up' ? 1 : facing === 'left' ? 2 : facing === 'right' ? 3 : 0;
+      const row = moving ? Math.floor(anim) % 4 : 0;
+      c.drawImage(im, col * cw, row * ch, cw, ch, dx, dy, w, h);
+    } else if (sheet) {
       const row = flash ? 2 : moving ? 1 : 0, col = Math.floor(anim * 2) % 4, sx = col * cw, sy = row * ch;
       if (facing === 'left') { c.translate(x, 0); c.scale(-1, 1); c.drawImage(im, sx, sy, cw, ch, -w / 2, dy, w, h); }
       else c.drawImage(im, sx, sy, cw, ch, dx, dy, w, h);
