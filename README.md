@@ -15,7 +15,7 @@ HTML5 Canvas thuần (không framework) + Capacitor đóng gói **APK Android** 
 | Hệ thống | Cách làm |
 |---|---|
 | 🌱 **Trồng trọt** | Cuốc đất ⛏️ → Gieo hạt 🌱 (phím `Q` đổi loại hạt) → Tưới 💧 → **Ngủ** qua đêm cây mới lớn → Thu hoạch bằng Tay ✋ |
-| 🐄 **Chăn nuôi** | Mua gà/bò/cừu/heo ở cửa hàng (`B`) → Cho ăn 🌾 (dụng cụ 7) → Chờ có biểu tượng sản phẩm → Tay ✋ ra thu 🥚🥛🧶🍄 |
+| 🐄 **Chăn nuôi** | Mua gà/bò/cừu ở cửa hàng (`B`) → Cho ăn 🌾 (dụng cụ 7) → Chờ có biểu tượng sản phẩm → Tay ✋ ra thu 🥚🥛🧶 |
 | 🎣 **Câu cá** | Chọn Cần câu (6), ra bến gỗ bờ ao đông nam → thả vào mặt nước → cá cắn hiện ❗ nhấn nhanh → **Giữ Space/chạm** kéo phao vào vùng xanh |
 | 🛏️ **Ngủ & ngày mới** | Hồi năng lượng, cây lớn 1 ngày, vật nuôi đói trở lại. Trời mưa sẽ tự tưới giúp |
 | ⭐ **Lên cấp & nhiệm vụ** | Mọi việc đều cho XP. Mở 📜 Nhiệm vụ (`J`) nhận thưởng vàng |
@@ -28,10 +28,10 @@ HTML5 Canvas thuần (không framework) + Capacitor đóng gói **APK Android** 
 |---|---|---|---|
 | Lúa mì 🌾 | 10🪙 | 3 ngày | 25🪙 ×2 |
 | Cà rốt 🥕 | 20🪙 | 4 ngày | 45🪙 ×2 |
-| Khoai tây 🥔 | 30🪙 | 5 ngày | 80🪙 ×2 |
-| Cà chua 🍅 | 35🪙 | 5 ngày | 75🪙 ×2 (tái quả 2 đợt) |
-| Dâu tây 🍓 | 50🪙 | 4 ngày | 115🪙 ×2 (tái quả 1 đợt) |
-| Bí ngô 🎃 | 80🪙 | 7 ngày | 230🪙 |
+| Củ cải tím 🍠 | 30🪙 | 4 ngày | 70🪙 ×2 |
+| Bắp cải 🥬 | 45🪙 | 5 ngày | 95🪙 ×2 |
+| Cà chua 🍅 | 55🪙 | 5 ngày | 85🪙 ×2 (tái quả 2 đợt) |
+| Bắp ngô 🌽 | 80🪙 | 7 ngày | 200🪙 |
 
 ### 🐄 Vật nuôi (cho ăn lúa mì/cà rốt/thức ăn → cho sản phẩm)
 
@@ -39,7 +39,6 @@ HTML5 Canvas thuần (không framework) + Capacitor đóng gói **APK Android** 
 |---|---|---|---|
 | Gà mái 🐔 | 300🪙 | Trứng 🥚 | 35🪙 |
 | Cừu 🐑 | 900🪙 | Len 🧶 | 110🪙 |
-| Heo 🐷 | 1.000🪙 | Nấm cục 🍄 | 160🪙 |
 | Bò sữa 🐮 | 1.200🪙 | Sữa 🥛 | 90🪙 |
 
 Vuốt ve vật nuôi (Tay ✋) tăng độ hạnh phúc — hạnh phúc cao có cơ hội thu hoạch **x2**!
@@ -92,19 +91,18 @@ Bản debug dùng để chơi thử. Muốn phát hành Google Play cần build 
 
 ## 🎨 Tài nguyên & giấy phép
 
-Toàn bộ pixel-art trong game này **được vẽ bằng code Canvas** (gốc tile 16×16 kiểu các game nông trại nổi tiếng, phóng to x2 giữ nét pixel) — repo **không chứa asset đồ hoạ của bất kỳ game nào**. Âm thanh tổng hợp bằng Web Audio API.
+Đồ hoạ trong game dùng pack **[Kenney Tiny Farm](https://kenney.nl/assets/tiny-farm)** của Kenney (phát hành 01-07-2026) theo giấy phép **CC0** — file giấy phép gốc nằm tại `www/assets/kenney-tiny-farm/License.txt`, dùng miễn phí kể cả thương mại (ghi nguồn Kenney được khuyến khích). Cảm ơn Kenney!
 
-Tài nguyên đã khảo sát trên mạng để học hỏi cơ chế/phong cách và có thể dùng để **nâng cấp đồ hoạ** (tải từ nguồn gốc, đọc kỹ giấy phép tại nguồn):
+| Thành phần | Nguồn |
+|---|---|
+| Đất trồng (khô/ướt), 6 loại cây trồng theo 3 giai đoạn, gà/bò/cừu, nông dân, nhà + chuồng, cây, đá, máng ăn, dụng cụ... | `tilemap_packed.png` — spritesheet gốc của Kenney Tiny Farm (12×11 tile) |
+| Hàng rào gỗ | Cắt từ tranh quảng cáo CC0 của cùng pack bằng [`scripts/build-extras.sh`](scripts/build-extras.sh) → `extras.png` |
+| Nền cỏ, đường đất, mặt nước | Màu phẳng lấy từ palette của pack (theo mùa), không phải sprite vẽ tay |
+| Âm thanh | Tổng hợp bằng Web Audio API trong `js/audio.js` |
+| Cơ chế câu cá mini-game | Tham khảo Pixel-Ponds: https://github.com/RetsardCo/Pixel-Ponds |
+| Đóng gói Android | [Capacitor](https://capacitorjs.com/docs) + GitHub Actions |
 
-| Tài nguyên | Giấy phép | Dùng để |
-|---|---|---|
-| [Free Cozy Farm Pixel Starter 16×16 (Honeyfield)](https://lowbitlab-pixelart.itch.io/free-cozy-farm-pixel-starter-honeyfield) — itch.io | CC0 (miễn phí) | Tileset, cây trồng, vật nuôi, icon phong cách Stardew Valley |
-| [Hướng dẫn tileset 16×16 kiểu Stardew Valley](https://lowbitlab.github.io/stardew-style-tileset/) | Bài hướng dẫn | Quy chuẩn 16×16, palette, ánh sáng |
-| [Farming Sim pixel art — FreePixel](https://freepixel.art/browse/farming/) | Miễn phí (theo trang) | Sprite cây trồng/vật nuôi/dụng cụ tham khảo |
-| [Pixel-Ponds (GitHub)](https://github.com/RetsardCo/Pixel-Ponds) | Xem repo gốc | Tham khảo cơ chế farm + mini-game câu cá HTML5 |
-| [Capacitor](https://capacitorjs.com/docs) | MIT | Đóng gói web game thành app Android |
-
-Muốn thay đồ hoạ: tải pack CC0 ở trên, cắt sprite rồi thay các hàm `drawTree`, `drawCrop`, `drawAnimal`, `drawHuman` trong `www/js/game.js` bằng `drawImage` — logic game không phải đổi.
+Muốn thay/đổi sprite: sửa chỉ số tile trong `www/js/game.js` (hàm `drawTile`) và `www/js/data.js` (`stages`, `itemTile`, `bagTile`, `tile`, `ptile`) — logic game không phải đổi.
 
 ## 🗂️ Cấu trúc dự án
 
@@ -113,13 +111,15 @@ Muốn thay đồ hoạ: tải pack CC0 ở trên, cắt sprite rồi thay các 
 │   ├── index.html
 │   ├── icon-512.png      ← icon tự vẽ bằng scripts/make-icon.py
 │   ├── css/style.css
+│   ├── assets/kenney-tiny-farm/   ← sprite Kenney Tiny Farm (CC0) + License.txt
 │   └── js/
 │       ├── data.js       ← cây trồng, cá, vật nuôi, vật phẩm, nhiệm vụ
 │       ├── audio.js      ← âm thanh Web Audio tổng hợp
 │       └── game.js       ← engine: bản đồ, di chuyển, trồng/câu/nuôi, vẽ pixel
 ├── scripts/
 │   ├── serve.js          ← server tĩnh chạy thử (npm start)
-│   └── make-icon.py      ← sinh icon 512×512
+│   ├── make-icon.py      ← sinh icon 512×512
+│   └── build-extras.sh   ← cắt hàng rào từ tranh CC0 của Kenney
 ├── capacitor.config.json
 ├── .github/workflows/build-apk.yml   ← tự động build APK
 └── package.json

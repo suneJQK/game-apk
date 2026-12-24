@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Ghi chú: toàn bộ pixel-art trong game được vẽ bằng code Canvas trong repo này
-(không chứa asset đồ hoạ của bên thứ ba). Các link tài nguyên CC0 trong README
-chỉ là tham khảo để nâng cấp đồ hoạ — tải về từ nguồn gốc và tuân thủ giấy phép
-tại nguồn đó.
+Ghi chú về đồ hoạ: sprite trong game thuộc pack "Tiny Farm" của Kenney
+(www.kenney.nl), phát hành theo giấy phép CC0 (xem www/assets/kenney-tiny-farm/License.txt)
+và được phân phối kèm theo game này. Phần code của game (trừ các file sprite
+trong thư mục trên) thuộc giấy phép MIT ở trên.

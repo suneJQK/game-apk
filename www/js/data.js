@@ -1,12 +1,12 @@
 /* ===== Dữ liệu game: cây trồng, cá, vật nuôi, vật phẩm, nhiệm vụ ===== */
 window.FARM_DATA = (function(){
   const CROPS = {
-    wheat:    {id:'wheat',   name:'Lúa mì',   icon:'🌾', seedIcon:'🌾', seedPrice:10, sell:25,  days:3, yieldQty:2, color:'#e8c33c', desc:'Lớn nhanh, thu hoạch 2 bó. Làm thức ăn chăn nuôi.'},
-    carrot:   {id:'carrot',  name:'Cà rốt',   icon:'🥕', seedIcon:'🥕', seedPrice:20, sell:45,  days:4, yieldQty:2, color:'#ff8c2e', desc:'Giòn ngọt, cũng là thức ăn tốt cho vật nuôi.'},
-    potato:   {id:'potato',  name:'Khoai tây',icon:'🥔', seedIcon:'🥔', seedPrice:30, sell:80,  days:5, yieldQty:2, color:'#c9a05e', desc:'Bùi béo, đào lên được nhiều củ.'},
-    tomato:   {id:'tomato',  name:'Cà chua',  icon:'🍅', seedIcon:'🍅', seedPrice:35, sell:75,  days:5, yieldQty:2, color:'#e8442e', regrow:2, desc:'Thu hoạch nhiều đợt (tái quả 2 lần).'},
-    strawberry:{id:'strawberry',name:'Dâu tây',icon:'🍓',seedIcon:'🍓', seedPrice:50, sell:115, days:4, yieldQty:2, color:'#ff4d6d', regrow:1, desc:'Ngọt lịm, đắt hàng, cũng cho trái đợt hai.'},
-    pumpkin:  {id:'pumpkin', name:'Bí ngô',   icon:'🎃', seedIcon:'🎃', seedPrice:80, sell:230, days:7, yieldQty:1, color:'#ff8c1a', desc:'Lâu lớn nhưng khổng lồ — vua của đồng ruộng!'},
+    wheat:    {id:'wheat',   name:'Lúa mì',   icon:'🌾', seedIcon:'🌾', seedPrice:10, sell:25,  days:3, yieldQty:2, color:'#e8c33c', stages:[64,65,66], itemTile:68, bagTile:69, desc:'Lớn nhanh, thu hoạch 2 bó. Làm thức ăn chăn nuôi.'},
+    carrot:   {id:'carrot',  name:'Cà rốt',   icon:'🥕', seedIcon:'🥕', seedPrice:20, sell:45,  days:4, yieldQty:2, color:'#ff8c2e', stages:[4,5,6],    itemTile:8,  bagTile:9,  desc:'Giòn ngọt, cũng là thức ăn tốt cho vật nuôi.'},
+    turnip:   {id:'turnip',  name:'Củ cải tím',icon:'🍠', seedIcon:'🍠', seedPrice:30, sell:70,  days:4, yieldQty:2, color:'#9b59b6', stages:[16,17,18], itemTile:20, bagTile:21, desc:'Củ cải tím mọng nước, bán được giá khá.'},
+    cabbage:  {id:'cabbage', name:'Bắp cải',  icon:'🥬', seedIcon:'🥬', seedPrice:45, sell:95,  days:5, yieldQty:2, color:'#7ddb4a', stages:[52,53,54], itemTile:56, bagTile:57, desc:'Lá cuốn chặt thành bắp to tròn.'},
+    tomato:   {id:'tomato',  name:'Cà chua',  icon:'🍅', seedIcon:'🍅', seedPrice:55, sell:85,  days:5, yieldQty:2, color:'#e8442e', stages:[40,41,42], itemTile:44, bagTile:45, regrow:2, desc:'Thu hoạch nhiều đợt (tái quả 2 lần).'},
+    corn:     {id:'corn',    name:'Bắp ngô',  icon:'🌽', seedIcon:'🌽', seedPrice:80, sell:200, days:7, yieldQty:1, color:'#f2c14e', stages:[28,29,30], itemTile:32, bagTile:33, desc:'Lớn chậm nhưng bắp vàng khổng lồ — vua đồng ruộng!'},
   };
 
   const FISH = [
@@ -20,20 +20,19 @@ window.FARM_DATA = (function(){
   ];
 
   const ANIMALS = {
-    chicken:{id:'chicken', name:'Gà mái', icon:'🐔', price:300,  product:'egg',    productName:'Trứng',     productIcon:'🥚', productSell:35,  cooldown:35, desc:'Chăm chỉ đẻ trứng. Món quà sáng tuyệt vời!'},
-    cow:    {id:'cow',     name:'Bò sữa', icon:'🐮', price:1200, product:'milk',   productName:'Sữa tươi',  productIcon:'🥛', productSell:90,  cooldown:55, desc:'Cho sữa béo ngậy mỗi ngày khi được ăn no.'},
-    sheep:  {id:'sheep',   name:'Cừu',    icon:'🐑', price:900,  product:'wool',   productName:'Len',       productIcon:'🧶', productSell:110, cooldown:80, desc:'Lông len ấm áp, thu hoạch sau mỗi lần mọc.'},
-    pig:    {id:'pig',     name:'Heo',    icon:'🐷', price:1000, product:'truffle',productName:'Nấm cục',   productIcon:'🍄', productSell:160, cooldown:65, desc:'Sục mõm tìm nấm cục quý giá trong chuồng.'},
-  };
+    chicken:{id:'chicken', name:'Gà mái', icon:'🐔', price:300,  product:'egg',    productName:'Trứng',     productIcon:'🥚', productSell:35,  cooldown:35, tile:122, ptile:124, desc:'Chăm chỉ đẻ trứng. Món quà sáng tuyệt vời!'},
+    cow:    {id:'cow',     name:'Bò sữa', icon:'🐮', price:1200, product:'milk',   productName:'Sữa tươi',  productIcon:'🥛', productSell:90,  cooldown:55, tile:121, ptile:123, desc:'Cho sữa béo ngậy mỗi ngày khi được ăn no.'},
+    sheep:  {id:'sheep',   name:'Cừu',    icon:'🐑', price:900,  product:'wool',   productName:'Len',       productIcon:'🧶', productSell:110, cooldown:80, tile:120, ptile:125, desc:'Lông len ấm áp, thu hoạch sau mỗi lần mọc.'},
+  }
   const ANIMAL_NAMES = ['Mướp','Cún','Bông','Tí Hon','Sữa','Kẹo','Mít','Chanh','Bơ','Muối Tiêu','Cà Rốt','Bánh Bao','Nắng','Mây','Gạo','Đậu Phộng','Kem','Xoài','Ớt','Tiêu'];
 
   const ITEMS = {};
   Object.values(CROPS).forEach(c=>{
-    ITEMS[c.id] = {id:c.id, name:c.name, icon:c.icon, sell:c.sell, cat:'crop', energy:10+c.days*2, desc:c.desc};
+    ITEMS[c.id] = {id:c.id, name:c.name, icon:c.icon, sell:c.sell, cat:'crop', energy:10+c.days*2, tile:c.itemTile, desc:c.desc};
     ITEMS['seed_'+c.id] = {id:'seed_'+c.id, name:'Hạt '+c.name.toLowerCase(), icon:c.seedIcon, sell:Math.floor(c.seedPrice/2), cat:'seed', desc:'Gieo xuống đất đã cuốc, nhớ tưới nước.'};
   });
   Object.values(ANIMALS).forEach(a=>{
-    ITEMS[a.product] = {id:a.product, name:a.productName, icon:a.productIcon, sell:a.productSell, cat:'animal', energy:14, desc:a.desc};
+    ITEMS[a.product] = {id:a.product, name:a.productName, icon:a.productIcon, sell:a.productSell, cat:'animal', energy:14, tile:a.ptile, desc:a.desc};
   });
   Object.values(FISH).forEach(f=>{
     ITEMS[f.id] = {id:f.id, name:f.name, icon:f.icon, sell:f.sell, cat:'fish', energy:12, desc:'Cá tươi rói, bán được giá tốt.'};
@@ -58,8 +57,8 @@ window.FARM_DATA = (function(){
     {id:'q2', icon:'🎣', name:'Tay câu cừ khôi',   desc:'Câu được 3 con cá.',            stat:'fish',      target:3,  rewardGold:150, rewardItem:null},
     {id:'q3', icon:'🐔', name:'Người bạn chăn nuôi',desc:'Cho vật nuôi ăn 5 lần.',       stat:'fed',       target:5,  rewardGold:200, rewardItem:['feed',5]},
     {id:'q4', icon:'🧺', name:'Thu hoạch bội thu', desc:'Thu thập 5 sản phẩm từ vật nuôi (trứng, sữa, len…).', stat:'products', target:5, rewardGold:250, rewardItem:null},
-    {id:'q5', icon:'🎃', name:'Vua bí ngô',        desc:'Thu hoạch 1 trái bí ngô.',       stat:'pumpkin',   target:1,  rewardGold:300, rewardItem:null},
-    {id:'q6', icon:'🪙', name:'Nông dân giàu có',  desc:'Kiếm tổng cộng 3.000 vàng từ bán hàng.', stat:'earned', target:3000, rewardGold:400, rewardItem:['seed_pumpkin',2]},
+    {id:'q5', icon:'🌽', name:'Vua bắp ngô',        desc:'Thu hoạch 1 cây bắp ngô.',       stat:'corn',   target:1,  rewardGold:300, rewardItem:null},
+    {id:'q6', icon:'🪙', name:'Nông dân giàu có',  desc:'Kiếm tổng cộng 3.000 vàng từ bán hàng.', stat:'earned', target:3000, rewardGold:400, rewardItem:['seed_corn',2]},
     {id:'q7', icon:'✨', name:'Huyền thoại ao làng',desc:'Câu được Cá Chép Vàng Huyền Thoại.', stat:'legend', target:1, rewardGold:1000, rewardItem:null},
   ];
 
