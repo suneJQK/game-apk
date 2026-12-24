@@ -30,11 +30,16 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Cài Java 17
+      - name: Cài Java 21 (Capacitor 7 yêu cầu)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
+
+      - name: Cài Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Cài Capacitor
         run: npm install
@@ -49,6 +54,8 @@ jobs:
       - name: Build APK debug
         working-directory: android
         run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "sdk.dir=$SDK_DIR" > local.properties
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 

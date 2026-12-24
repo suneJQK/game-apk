@@ -78,7 +78,7 @@ Hoặc không cần Node: `python3 -m http.server 5173 --directory www`
 
 ### Cách 2 — Build trên máy của bạn
 
-Cần Node 18+, JDK 17, Android SDK/Android Studio:
+Cần Node 18+, JDK 21, Android SDK/Android Studio:
 
 ```bash
 npm install
