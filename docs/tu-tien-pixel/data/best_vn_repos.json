@@ -1,0 +1,18 @@
+{
+  "_meta": {"note": "Danh sach uu tien hoc / tai cho MVP - cap nhat 2026-12-24. Doc license tung repo/pack truoc khi dung thuong mai."},
+  "repos_vn_topdown": [
+    {"name": "Tutienpixel", "url": "https://github.com/Theanh2k2010/Tutienpixel", "tech": "HTML5 Canvas", "lay_gi": "7 he tu, 3 chuong, 23 dai canh, bang ty le roi phap bao, auto farm"},
+    {"name": "Tien-dao-game", "url": "https://github.com/mhaosin-prog/Tien-dao-game", "tech": "Canvas + WebP sprites", "lay_gi": "Ngu Kiem Quyet, cau truc file sach, tool manifest anh"},
+    {"name": "Thanh-Van-Kiem_Dao", "url": "https://github.com/NDLx05/Thanh-Van-Kiem_Dao", "tech": "Canvas + Web Audio", "lay_gi": "open world 5 vuc 4800x3600, Phap Tuong, fog of war, ngay/dem"},
+    {"name": "Pixel-2D-Tu-Tien", "url": "https://github.com/auraloracultivation-dotcom/Pixel-2D-Tu-Tien", "tech": "data-driven story.json", "lay_gi": "cot truyen da duyet, boss Huyết Nha, luat lam viec"},
+    {"name": "tutien", "url": "https://github.com/ngayaysetoi001-tech/tutien", "tech": "Vue3+PixiJS8", "lay_gi": "cay ky nang 8 nut x 4 dao lo, loi kiep, automation"},
+    {"name": "RPG-Pixel", "url": "https://github.com/RinKuroto/RPG-Pixel", "tech": "framework top-down", "lay_gi": "12 loai ky nang, boss cuong no, thu cung/cuoi, Menu Auto"}
+  ],
+  "asset_packs_priority_mvp": [
+    {"name": "Jianghu Immortal Peaks Lite (InFreak)", "url": "https://infreak.itch.io/jianghu-immortal-peaks", "price": "free lite / $7.99 full", "note": "32x32 top-down xianxia Godot-ready"},
+    {"name": "Mossforge Xianxia Tileset/Bosses/Cultivators/Yokai SAMPLE", "url": "https://itch.io/game-assets/tag-xianxia", "price": "free sample", "note": "32 tiles / 96 boss / 64 cult+yokai"},
+    {"name": "Xianxia VFX 37 effects (Pixel Dreamer)", "url": "https://pixeldreamerstudio.itch.io/xianxia-vfx-godot-4", "price": "$5.99 (co demo free)", "note": "phi kiem, kim dan, loi kiep, phap tuong..."},
+    {"name": "Kenney Roguelike/RPG 1700 tiles", "url": "https://opengameart.org/content/roguelikerpg-pack-1700-tiles", "price": "CC0 free", "note": "prototype nhanh"},
+    {"name": "0x72 16x16 Dungeon Tileset II", "url": "https://0x72.itch.io", "price": "CC0 free", "note": "bi canh/dungeon"}
+  ]
+}

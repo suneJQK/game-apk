@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "types": {"C": "chu dong (active) - bam nut", "A": "auto-cast duoc", "B": "bi dong (passive) - luon bat khi gan o", "T": "tuyet ky - ton 100 no / cd dai", "basic": "danh thuong combo 3 nhip"},
+    "slots": {"basic": 1, "active": 3, "ultimate": 1, "passive": 3, "ban_menh": 1, "total_display": 10, "button_press": 5},
+    "skill_level": {"max": 10, "gain_per_level": "+12% dmg/effect", "sources": ["diem ky nang (tieu canh +1, dai canh +3)", "vu khi +cap chieu tan cong", "day chuyen +cap bi dong"]},
+    "auto_rules": ["tu danh muc tieu gan nhat trong tam Than Thuc", "tu dung chieu khi het hoi & muc tieu trong tam", "tu uong dan khi HP<30% (gioi han so)", "tu nhat do theo pham da chon", "tat auto trong boss dot pha/do kiep neu nguoi choi khong bat"]
+  },
+  "paths": {
+    "kiem_tu": {"element": "kim", "perk": "+15% cong kich, +10% chi mang", "ultimate": "Tru Tien Nhat Kiem"},
+    "dao_tu": {"element": "hoa", "perk": "don nang, sat thuong lan, hut mau", "ultimate": "Diet Thien Nhat Dao"},
+    "the_tu": {"element": "tho", "perk": "HP/phong thu cao, phan chan", "ultimate": "Kim Than Bat Hoai"},
+    "phu_tu": {"element": "thuy", "perk": "phu trieu hoi, khong che, tam xa", "ultimate": "Thien Loi Chinh Phap"},
+    "dan_tu": {"element": "moc", "perk": "hoi phuc, doc, trieu moc linh", "ultimate": "Van Moc Trieu Sinh"},
+    "phap_tu": {"element": "thuy/bang", "perk": "dong bang, khong che tam xa", "ultimate": "Thuy Long Ngam"}
+  },
+  "skills": [
+    {"id": "danh_thuong_combo3", "name": "Combo 3 nhịp + Kiếm Khí", "path": "all", "type": "basic", "unlock": "start", "cost": "none", "cd_s": 0, "effect": "nhip 3 phong kiem khi/dan he", "vfx": "kiem khi theo he"},
+    {"id": "luot_ne", "name": "Lướt Né", "path": "all", "type": "basic", "unlock": "start", "cost": "the luc", "cd_s": 2.0, "effect": "i-frame, huong theo can", "vfx": "tan anh"},
+    {"id": "ngu_kiem_phi_hanh", "name": "Ngự Kiếm Phi Hành", "path": "all", "type": "basic", "unlock": "truc_co", "cost": "MP lien tuc", "effect": "bay qua nuoc/dung nham; can khi -> trang thai Can Khi, hoi 25% tren dat lien", "vfx": "kiem duoi chan + trail"},
+    {"id": "ngu_kiem_quyet", "name": "Ngự Kiếm Quyết", "path": "kiem_tu", "type": "C/A", "unlock": "luyen_khi_2", "cost": "30 the luc", "cd_s": 2.5, "effect": "phi kiem tu ghim muc tieu gan nhat; van cong 0.8s tu chinh huong; xuyen 1", "vfx": "phi kiem vong sang + trail"},
+    {"id": "phong_loi_kiem_quyet", "name": "Phong Lôi Kiếm Quyết", "path": "kiem_tu", "type": "C/A", "unlock": "truc_co", "cost": "25 MP", "cd_s": 6, "effect": "3 tia kiem khi quat + choang 0.5s (ti le)", "vfx": "quat kiem khi xanh-trang + tia loi"},
+    {"id": "phi_kiem_lien_hoan", "name": "Phi Kiếm Liên Hoàn", "path": "kiem_tu/phu", "type": "C/A", "unlock": "truc_co", "cost": "40 MP", "cd_s": 9, "effect": "5 phi kiem lien tiep cung muc tieu", "vfx": "5 vet kiem lien tiep"},
+    {"id": "van_kiem_quy_tong", "name": "Vạn Kiếm Quy Tông", "path": "kiem_tu", "type": "C", "unlock": "kim_dan", "cost": "70 MP", "cd_s": 18, "effect": "mua kiem AoE tai diem chi dinh 2s", "vfx": "sword rain tu troi"},
+    {"id": "kiem_y_ho_the", "name": "Kiếm Ý Hộ Thể", "path": "kiem_tu", "type": "B", "unlock": "truc_co", "effect": "bi danh: 20% phong kiem khi phan don", "vfx": "vong kiem ho quanh than"},
+    {"id": "kiem_tam_thong_minh", "name": "Kiếm Tâm Thông Minh", "path": "kiem_tu", "type": "B", "unlock": "kim_dan", "effect": "+10% chi mang, +30% sat thuong chi mang", "vfx": "aura nhat"},
+    {"id": "dap_van_bo", "name": "Đạp Vân Bộ", "path": "kiem_tu", "type": "B(thân phap)", "unlock": "truc_co", "effect": "luot de lai tan anh, +15% toc sau dash 2s", "vfx": "tan anh may"},
+    {"id": "tru_tien_nhat_kiem", "name": "Tru Tiên Nhất Kiếm", "path": "kiem_tu", "type": "T", "unlock": "nguyen_anh", "cost": "100 no", "cd_s": 90, "effect": "mot kiem phang thang duong dai, dmg lon", "vfx": "kiem quang xuyen man + flash"},
+    {"id": "phap_tuong", "name": "Hóa Dạng Pháp Tướng", "path": "all", "type": "T", "unlock": "kim_dan", "cost": "100 no", "cd_s": 10, "effect": "+60% dmg, +30% toc, moi don phong kiem khi; het -> Hao Kiet 3s", "vfx": "kim than phap tuong sau lung"},
+    {"id": "kim_cuong_pha_quyen", "name": "Kim Cương Pháo Quyền", "path": "the_tu", "type": "C", "unlock": "luyen_khi_3", "effect": "dam can chien day lui manh", "vfx": "nam dam phat sang + song xung kich"},
+    {"id": "chan_dia_quyen", "name": "Chấn Địa Quyền", "path": "the_tu", "type": "C/A", "unlock": "truc_co", "cost": "30 MP", "cd_s": 8, "effect": "AoE vong quanh ban than, lam cham dich", "vfx": "vong nut dat"},
+    {"id": "bat_dong_nhu_son", "name": "Bất Động Như Sơn", "path": "the_tu", "type": "C", "unlock": "kim_dan", "cost": "50 MP", "cd_s": 20, "effect": "dung yen 3s giam 60% dmg nhan, phan chan", "vfx": "tuong da ho the"},
+    {"id": "thien_bang_dia_liet", "name": "Thiên Băng Địa Liệt", "path": "the_tu", "type": "T", "unlock": "nguyen_anh", "cost": "100 no", "effect": "nhay len khong trung dap xuong AoE lon + da roi", "vfx": "nut dat dien rong"},
+    {"id": "ho_the_cuong_khi", "name": "Hộ Thể Cương Khí", "path": "the_tu", "type": "B", "unlock": "truc_co", "effect": "khien mong luon co, hoi khi khong danh 5s", "vfx": "hao quang vang mong"},
+    {"id": "hoi_xuan_thuat", "name": "Hồi Xuân Thuật", "path": "dan_tu", "type": "C/A", "unlock": "luyen_khi_3", "cost": "20 MP", "cd_s": 10, "effect": "hoi HP (auto khi HP<40%)", "vfx": "la xanh xoay"},
+    {"id": "quan_doc_vu", "name": "Quấn Độc Vụ", "path": "dan_tu", "type": "C/A", "unlock": "truc_co", "cost": "35 MP", "cd_s": 12, "effect": "vung doc 4s, DPS doc", "vfx": "suong xanh"},
+    {"id": "moc_linh_trieu_hoi", "name": "Mộc Linh Triệu Hồi", "path": "dan_tu", "type": "C", "unlock": "truc_co", "cost": "60 MP", "cd_s": 60, "effect": "trieu hoi moc linh danh cung 30s", "vfx": "cay biet di tu dat"},
+    {"id": "van_moc_trieu_sinh", "name": "Vạn Mộc Triều Sinh", "path": "dan_tu", "type": "T", "unlock": "kim_dan", "cost": "100 no", "effect": "rung cay moc len choi/pha giap dich trong vung", "vfx": "rung xanh moc nhanh"},
+    {"id": "han_bang_chuong", "name": "Hàn Băng Chưởng", "path": "phap_tu", "type": "C/A", "unlock": "truc_co", "effect": "dan bang, dong bang 1s (boss khang 40%)", "vfx": "bang tinh"},
+    {"id": "bang_phong_van_ly", "name": "Băng Phong Vạn Lý", "path": "phap_tu", "type": "C", "unlock": "kim_dan", "effect": "AoE bang lon, lam cham 50% 3s", "vfx": "bang phu mat dat"},
+    {"id": "thuy_long_ngam", "name": "Thủy Long Ngâm", "path": "phap_tu", "type": "T", "unlock": "nguyen_anh", "cost": "100 no", "effect": "thuy long xoay quet duong thang", "vfx": "rong nuoc 2 dau"},
+    {"id": "han_tam_quyet", "name": "Hàn Tâm Quyết", "path": "phap_tu", "type": "B", "unlock": "truc_co", "effect": "don danh 15% dong bang ngan", "vfx": "-"},
+    {"id": "cuong_dao_quyet", "name": "Cuồng Đao Quyết", "path": "dao_tu", "type": "C/A", "unlock": "truc_co", "effect": "chet nang them hut mau", "vfx": "dao khi do"},
+    {"id": "huyet_nguyet_tram", "name": "Huyết Nguyệt Trảm", "path": "dao_tu", "type": "C", "unlock": "kim_dan", "effect": "chem vong hinh nguyet, hut mau theo sat thuong gay ra", "vfx": "trang nguyet do"},
+    {"id": "loi_phu_quyet", "name": "Lôi Phù Quyết", "path": "phu_tu", "type": "C/A", "unlock": "truc_co", "effect": "goi loi danh muc tieu, tam xa", "vfx": "tia loi tu troi"},
+    {"id": "van_phu_quy_nhat", "name": "Vạn Phù Quy Nhất", "path": "phu_tu", "type": "C", "unlock": "kim_dan", "effect": "hang chuc la phu bay quanh, ban duoi muc tieu", "vfx": "phu bay quanh"},
+    {"id": "thien_loi_chinh_phap", "name": "Thiên Lôi Chính Pháp", "path": "phu_tu", "type": "T", "unlock": "nguyen_anh", "cost": "100 no", "effect": "9 tia loi giang lien tiep trong vung", "vfx": "loi dien phu troi"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "_meta": {"roles": {"chien_dau": "di theo, tu danh chieu rieng", "ho_tro": "hoi MP/HP, buff thu dong", "cuoi": "+toc do chay; loai bay qua dia hinh can"}, "level_rule": "cap thu = min(canh gioi chu, tran sao cua thu); moi con 3 chieu mo theo cap thu"},
+  "beasts": [
+    {"key": "tieu_hoa", "name": "Tiểu Hỏa (linh hỏa hồ ly)", "roles": ["chien_dau", "ho_tro"], "element": "hoa", "skills_by_level": {"1": "Hoa Dan", "15": "Hoa Ho Trao", "30": "Hoi Xuan (hoi chu)"}, "evolution": "Cuu Vi Hoa Ho khi chu Hoa Than", "source": "truyen chuong 4 - cuu khoi Ma Tong"},
+    {"key": "thanh_vu_linh_ho", "name": "Thanh Vũ Linh Hồ", "element": "moc/phong", "evolution": "Thanh Loan", "source": "bi canh chuong 3"},
+    {"key": "tuyet_boi_tieu_quy", "name": "Tuyết Bối Tiểu Quy", "roles": ["ho_tro"], "element": "tho", "effect": "khien rua +phong thu cho chu", "evolution": "Huyen Vu au"},
+    {"key": "xich_hoa_tuoc", "name": "Xích Hỏa Tước", "roles": ["cuoi_bay"], "element": "hoa", "source": "Hoa Van Son"},
+    {"key": "nguyet_anh_ly", "name": "Nguyệt Ảnh Ly", "element": "am", "effect": "danh sau lung, ne tranh"},
+    {"key": "tam_tuc_kim_thiem", "name": "Tam Túc Kim Thiềm", "roles": ["ho_tro"], "element": "kim", "effect": "+Khi Van, tu nhat linh thach"},
+    {"key": "ngu_loi_hau", "name": "Ngự Lôi Hầu", "element": "loi", "effect": "loi kich lien hoan"},
+    {"key": "dao_quang_loc", "name": "Dao Quang Lộc", "roles": ["cuoi_dat"], "element": "moc", "effect": "+toc do chay/tu luyen nhe"},
+    {"key": "ly_long_au_tu", "name": "Ly Long ấu tử", "element": "thuy", "evolution": "Ung Long"},
+    {"key": "ung_long", "name": "Ứng Long", "roles": ["cuoi_bay"], "note": "hinh thai cuoi cua Ly Long"},
+    {"key": "thanh_loan", "name": "Thanh Loan", "roles": ["cuoi_bay"]},
+    {"key": "ky_lan", "name": "Kỳ Lân", "roles": ["ho_tro"], "note": "endgame"},
+    {"key": "bach_trach", "name": "Bạch Trạch", "note": "endgame - biet yeu thu / do giam"},
+    {"key": "con_bang", "name": "Côn Bằng", "roles": ["cuoi_bay"], "note": "endgame"},
+    {"key": "hon_don_thao_thiet", "name": "Hỗn Độn Thao Thiết", "element": "am", "effect": "nuot thi the hoi phuc", "note": "chi tuyen ma dao"}
+  ],
+  "raising": ["cho an yeu dan/linh qua tang cap thu -> mo chieu moi", "hao cam tang khi cung bi canh", "dung hop 2 con cung pham -> con lai mang 1 chieu moi ben (post-MVP)"]
+}
