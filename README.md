@@ -51,17 +51,29 @@ Hoặc mở trực tiếp `index.html` trên trình duyệt hiện đại (một
   theo GDD, 6 vật phẩm mới, **Đạo Tâm & Độ bền kinh mạch** trong công thức đột phá.
   Chi tiết: `docs/tu-tien-pixel/07-mo-rong-noi-dung.md`.
 - **Lưu game:** tự động vào `localStorage`, có nút Tiếp tục khi vào lại.
-- **Đồ họa:** pixel vẽ bằng code Canvas, Y-sorting, ngày/đêm, minimap, mũi tên nhiệm vụ. Chạy được trên GitHub Pages (static).
+- **Đồ họa (bản v2 — Asset Edition):** render toàn bộ bằng **pixel-art sheet thật** (`assets/pixel-tu-tien/` — 31 ảnh gốc GDD + 23 sheet đã scale): nền theo khu vực, chủ yếu 4 hàng hướng × 4 khung, boss 96px, linh thú, cây/cửa hàng/cổng bí cảnh, icon đan dược & kỹ năng. Có màn hình tiêu đề bằng ảnh `bg/title.png`, Y-sorting, ngày/đêm, minimap, mũi tên nhiệm vụ. Chạy được trên GitHub Pages (static).
+
+## Bản v2 — Asset Edition (xây dựng lại từ đầu)
+- **`js/assets.js` (Sprites):** manifest 23 sheet (grid cols×rows, cell size = size game), nạp sớm khi mở trang, `draw()` cắt frame theo chỉ số, `iconStyle/itemIcon/skillIcon` sinh CSS background cho túi/chiêu.
+- **`js/game.js` v2:** viết lại tầng render theo sprite (diễn hoạt đánh 4 khung, hướng theo |dy|>|dx|, boss/linh thú/npc/props/buildings từ sheet) — giữ nguyên logic đã kiểm thử: combat combo, Đột phá + Độ kiếp Hồi IV (Hỏa Nguyên Anh), Nhiệp Đạo Hồi V, auto farm, thu phục linh thú bằng F, công thức Đạo Tâm/kính mạch.
+- **`STORY` trong `js/data.js`:** intro + 13 thoại chương (q0–q12, hồi I→V) + 3 kết cục (Bổ Thiên / Nghịch Thiên / Quy Khư) — hiển thị qua `#dialogBox`, nút 📖 trong tab Nhiệm vụ.
+- **UI v2 (`index.html` + `js/ui.js`):** title screen, modal tạo nhân vật (giới tính · đạo lộ · linh căn), HUD thanh HP/MP/Tu vi/Nộ, bảng 6 tab, hộp thoại, modal đột phá, overlay kết cục.
+- **Pipeline ảnh:** `tools/key.sh` (chroma-key nền trắng, ImageMagick) → `convert -filter box -resize WxH!` về cell size (hero/npc 72, boss 96, tile 48, linh thú 64, nhà 160…).
+- **Smoke test:** `node tools/smoke-test.js` → **37/37 PASS** (stub DOM/Canvas, nạp data+assets+ui+game thật, chạy vòng lặp,_assert Sprites.draw được gọi, quest/đột phá/boss/UI v2).
 
 ## Cấu trúc
 ```
-index.html            Khung game + HUD + panel + điều khiển cảm ứng
-css/style.css
-js/data.js            Dữ liệu: cảnh giới, linh căn, kỹ năng, công pháp, linh thú, map, quest
+index.html            UI v2: title screen + HUD + panel 6 tab + hội thoại + đột phá + kết cục
+css/style.css         Style v2 (title art, HUD bar, dialog, modal)
+js/data.js            Dữ liệu + STORY (cốt truyện 5 hồi, lời NPC, kết cục)
 js/audio.js           Âm thanh Web Audio
-js/ui.js              Tạo nhân vật, HUD, panel, hộp thoại, modal đột phá
-js/game.js            Engine: combat, AI, boss, auto, đột phá/độ kiếp, render, lưu game
-docs/tu-tien-pixel/   Bộ tài liệu thiết kế thu thập từ mạng (cốt truyện, hệ thống, tài nguyên)
+js/assets.js          Sprites: manifest sheet, load, draw frame, icon CSS
+js/ui.js              UI v2: title/tạo nhân vật, bảng, dialog, break, ending
+js/game.js            Engine v2: sprite renderer + combat/AI/boss/auto/đột phá/lưu
+assets/pixel-tu-tien/           31 ảnh pixel-art gốc + manifest + preview + key.sh
+assets/pixel-tu-tien/scaled/    23 sheet đã scale = size cell game (dùng khi render)
+docs/tu-tien-pixel/   Bộ tài liệu thiết kế (cốt truyện, hệ thống, tài nguyên, mở rộng)
+tools/                key.sh (chroma key), smoke-test.js
 manifest.webmanifest  PWA (cài lên màn hình điện thoại)
 ```
 

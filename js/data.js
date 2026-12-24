@@ -147,5 +147,35 @@ window.GAME_DATA = (() => {
     { id:'q12', chapter:'Chương 6 · Phi Thăng', title:'Vấn Đỉnh Cửu Thiên — Phi Thăng', desc:'Đột phá từ Độ Kiếp lên Chân Tiên viên mãn. Đây là kết Bổ Thiên: tự tay bịt lại Vết Nứt Quy Khư.', need:{realm:10}, target:{x:2000,y:430}, reward:{stones:5000, text:'5000 LT — Chân Tiên viên mãn, kết thúc Bổ Thiên!'} },
   ];
 
-  return { REALMS, BREAK_BASE, ROOTS, PATHS, SKILLS, GONGFA, BEASTS, ITEMS, ZONES, QUESTS, WORLD:{w:3200,h:1800} };
+  /* ---------- CỐT TRUYỆN (5 hồi — theo 01-cot-truyen.md + GDD Thiên Khuyết) ---------- */
+  const STORY = {
+    intro: 'Hàng vạn năm trước, Thiên Đạo sụp đổ một mảnh, tạo nên Vết Nứt Quy Khư. Ngàn năm ngủ yên, nay vết nứt bắt đầu rên rỉ. Ngươi — tu sĩ mang Ngụy Linh Căn bị mọi người cười chê — nhặt được một Tàn Phiến Đạo Thư cũ nát trong làng quê bị cháy. Trang sách biết hấp Tạp Khí mà người khác coi là ô uế, và biến nó thành chân nguyên. Chính đạo dè bỉu, Ma đạo dòm ngó, còn Thiên Kiếp thì… dường như đang sợ hãi thứ gì đó trong tay ngươi.',
+    chapters: {
+      q0: 'Đêm đó làng Vân Hạc bị Ma Vân tấn kích. Trong tro tàn, ngươi chạm tay lên đá thức tỉnh — linh căn hiện lên, không phải ngũ hành thuần khiết, mà là Ngụy Linh Căn kỳ lạ. Trưởng lão thở dài: «Con đường của con sẽ khó gấp mười, nhưng… có lẽ cũng là con đường duy nhất.»',
+      q1: 'Thanh Tâm Thảo mọc quanh bồ đoàn — loại thảo chỉ chịu nở nơi tâm người tĩnh tại. Thu thập chúng, ngươi bắt đầu cảm nhận linh khí trong mạch máu mình.',
+      q2: 'Trúc Hải Mê Lâm rít lên. Yêu thú do ma khí trong rừng sinh ra — diệt chúng, ngươi lấy được Linh Thạch và Yêu Đan đầu tiên. Trên bồ đoàn, ngươi lần đầu đả tọa: linh khí cuồn cuộn nhập thể.',
+      q3: 'Luyện Khí tầng 2. Khi tu vi đầy, nội tâm tự nhiên sinh ra thôi thúc — đột phá. Lần đầu tiên ngươi hiểu: tu tiên, là mỗi ngày vượt qua chính mình.',
+      q4: 'Cửa bí cảnh đỏ au ở rìa trúc hải mở ra. Huyết Nha — chúa tể bí cảnh — gáy vang trời máu. Sau khi hạ nó, ngươi thấy một con hồ ly lửa nhỏ bị xích sắt trói bên trong… Đó là Tiểu Hỏa, linh thú bị Ma Vân bắt đi từ thuở mở đầu.',
+      q5: 'Hàn Băng Tuyết Cốc gió bấc cắt da. Băng Nguyên Thảo mọc bên vách băng — nguyên liệu của Trúc Cơ Đan. Đột phá Trúc Cơ: lôi kiếp thực sự giáng xuống, sét đánh nổ tung quanh người. Ngươi sống sót — và thấy thế giới rộng hơn.',
+      q6: 'Băng Tâm Yêu Vương ngồi trên ngai băng giữa cốc. Nó không tấn công trước — chỉ hỏi: «Ngươi cũng muốn bất tử, hay chỉ muốn sống đủ lâu?» Rồi nó ra tay. Hạ nó, ngươi nhận Tuyết Bối Tiểu Quy và Huyền Âm Hàn Quyết.',
+      q7: 'Kim Đan — kết đan trong biển linh lực. Bay qua dung nham Địa Hỏa, ngươi tới Ma Đàn Cổ Điện. Hộ Pháp Ma Tướng chắn trước điện: «Ma Đàn không nhận chính đạo!» — ngươi chứng minh bằng kiếm.',
+      q8: 'Đột phá Nguyên Anh: một bản sao của chính ngươi hiện ra — Tâm Ma tiền thế, dùng đúng build của ngươi. Đánh bại nó, ngươi lấy Thái Hư Kiếm Điển và tự nói với mình: «Ta không trốn tránh quá khứ.»',
+      q9: 'Cửa đông Vân Hải Tiên Đảo hé mở — Vạn Kiếm Mộ Địa, nơi vạn thanh kiếm cắm ngược xuống đất như rừng. Kiếm Ý quét theo nhịp, mỗi nhát là một vết máu. Thu thập Cổ Kiếm Phôi giữa mưa kiếm.',
+      q10: 'Hóa Thần — Thần Thức xuất khiếu, ngươi nhìn thấy… sợi chỉ nối các cảnh giới, như thể thế giới này được «vẽ» ra. Và ở đầu sợi chỉ kia, có ai đó đang nhìn lại.',
+      q11: 'Quy Khư Biên Giới: không gian đứt gãy, lôi vực đánh chu kỳ. Triệu Vô Cực đứng trước Hạch Quy Khư, tay cầm Tàn Phiến còn lại của Đạo Thư. «Ta không hủy diệt thiên đạo — ta chỉ muốn cứu con gái ta.» Nhưng hắn đã giết cả làng ngươi để làm điều đó. Kiếm ra — truyện kết thúc bằng cách ngươi chọn.',
+      q12: 'Thiên Khuyết — ba đợt Kiếp cuối cùng. Vượt qua, ngươi đưa tay bịt lại Vết Nứt Quy Khư. Ánh sáng nuốt chửng vạn năm hận thù. Phàm nhân bên dưới ngẩng đầu, chỉ thấy một vì sao mới trên trời — không ai biết đó là một tu sĩ đã chọn Bổ Thiên.'
+    },
+    endings: {
+      bo_thien: 'KẾT — BỔ THIÊN: Ngươi dùng chính thân mình bịt lại Vết Nứt, chấp nhận tan vào Thiên Đạo. Ngàn năm sau, tu sĩ gặp trời quang mây tạnh đều nhớ tới «Vị Tiên nhân đã hi sinh» — và Đạo Thư cuối cùng cũng ngừng rên rỉ.',
+      nghich_thien: 'KẾT — NGHỊCH THIÊN: Ngươi xé toạc lôi kiếp, cướp lấy Hạch Quy Khư. Thiên Đạo sụp đổ theo ý ngươi — nhưng không ai nói đó là tự do. (Mở khóa Luân Hồi — chơi lại với toàn bộ linh thú/công pháp.)',
+      quy_khu: 'KẾT — QUY KHƯ CHỦ TỂ: Ngươi ngồi lên ngai của Vực Nứt, thành chủ nhân Quy Khư. Tạp Khí cuồn cuộn nhập thể — ma đạo, chính đạo, đều là đạo của ngươi. (Mở khóa Luân Hồi.)'
+    },
+    npc: {
+      van_hac: 'Tu vi đầy sẽ dừng ở nút thắt — phải tự tay đột phá. Sợ thì dùng Phá Cảnh Đan, tích bảo hiểm thất bại +12% mỗi lần.',
+      lac_tuyet: 'Ngự Kiếm Quyết ở Luyện Khí tầng 2 đó. Lướt né (K) có vô địch ngắn — né lôi kiếp bằng cách đó!',
+      shop: 'Khách quan cần gì? Đan dược quầy bên này — Phá Cảnh Đan rất đáng tiền đấy.'
+    }
+  };
+
+  return { REALMS, BREAK_BASE, ROOTS, PATHS, SKILLS, GONGFA, BEASTS, ITEMS, ZONES, QUESTS, STORY, WORLD:{w:3200,h:1800} };
 })();

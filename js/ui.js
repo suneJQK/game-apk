@@ -1,311 +1,461 @@
-/* UI: tao nhan vat, HUD, panel (nhan vat/ky nang/cong phap/linh thu/tui/shop/quest),
-   hoi thoai, modal dot pha, toast. Dieu khien qua window.Game (js/game.js). */
-window.UI = (() => {
-  const $=id=>document.getElementById(id);
-  let curTab='char', dialogQueue=[];
-  const G=()=>window.Game;
-  const D=()=>window.Game.D;
-  const S=()=>window.Game.state;
+/* ===== UI v2 — title/màn tạo, bảng, hội thoại, đột phá, kết cục ===== */
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const D=()=>window.GAME_DATA;
+const G=()=>window.Game;
+const A=()=>window.Sprites;
+let settings={ auto:false, sound:true };
+const ROOT_NAMES={ thien:'Thiên Linh Căn', hon_don:'Hỏa Linh Căn', bien_di:'Biến Dịch Linh Căn', gia5:'Giai Ngũ Hành Linh Căn' };
+const VIET_NAMES=['Trương Vô Kiệt','Lâm Thanh Vũ','Tạ Lưu Vân','Bạch Tiểu Thanh','Mạnh Vô Song','Cố Trường Phong','Từ Vãn Hà','Hạ Ngưng Sương','Diệp Gia Hành','Thẩm Trúc Tuyết'];
+const randName=()=>VIET_NAMES[Math.floor(Math.random()*VIET_NAMES.length)];
 
-  function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function toast(msg,color){
-    const box=$('toasts'); const div=document.createElement('div');
-    div.className='toast'; div.textContent=msg; if(color) div.style.borderLeftColor=color;
-    box.appendChild(div);
-    setTimeout(()=>{ div.style.opacity='0'; div.style.transition='opacity .4s'; setTimeout(()=>div.remove(),420); }, 3400);
-    while(box.children.length>4) box.firstChild.remove();
-  }
-  function dialog(who,text){
-    dialogQueue.push({who,text}); showDialog();
-  }
-  function showDialog(){
-    if(!dialogQueue.length){ $('dialogBox').classList.add('hidden'); G().paused=false; return; }
-    const d=dialogQueue[0];
-    $('dialogWho').textContent=d.who; $('dialogText').textContent=d.text;
-    $('dialogBox').classList.remove('hidden'); G().paused=true;
-  }
-  function nextDialog(){ dialogQueue.shift(); showDialog(); }
+/* ---------- Toast ---------- */
+function toast(msg,color){
+  const c=$('toasts'); if(!c) return;
+  const d=document.createElement('div'); d.className='toast'; d.style.color=color||'#ffe9a8'; d.textContent=msg;
+  c.appendChild(d);
+  while(c.children.length>5) c.removeChild(c.firstChild);
+  setTimeout(()=>{ d.style.opacity='0'; setTimeout(()=>d.remove(),300); },3600);
+}
 
-  /* ---------- HUD ---------- */
-  let lastHud='';
-  function refreshHUD(){
-    const st=S(); if(!st||!G().started) return;
-    const P=G().player, der=G().derived;
-    $('pName').textContent=st.name;
-    $('pRealm').textContent=G().realmName(st);
-    $('avatarChar').textContent=(st.name||'T').slice(0,1).toUpperCase();
-    $('avatarPath').textContent=D().PATHS[st.path].name.replace(' Tu','');
-    const hp=Math.round(P.hp*der.maxHp), mp=Math.round(P.mp*der.maxMp);
-    $('hpFill').style.width=(P.hp*100)+'%'; $('hpText').textContent=`HP ${hp}/${der.maxHp}`+(P.shield>2?` (+${Math.round(P.shield)} khiên)`:'');
-    $('mpFill').style.width=(P.mp*100)+'%'; $('mpText').textContent=`MP ${mp}/${der.maxMp}`;
-    const need=G().cultNeed(st), pct=st.realm>=10?100:st.cult/need*100;
-    $('expFill').style.width=pct+'%';
-    $('expText').textContent=st.realm>=10?'Chân Tiên viên mãn':`Tu vi ${Math.floor(st.cult)}/${need} (${Math.floor(pct)}%)`;
-    $('rageFill').style.width=(P.rage*100)+'%';
-    $('rageText').textContent=P.rage>=0.999?'NỘ 100% — bấm HÓA/R!':`Nộ ${Math.floor(P.rage*100)}%`;
-    $('stonesText').textContent=st.stones;
-    $('ageText').textContent=st.age;
-    $('demonText').textContent=Math.round(st.innerDemon);
-    $('demonText').style.color=st.innerDemon>=80?'#ff8a7a':st.innerDemon>=60?'#ffd75e':'#cfe8d2';
-    if($('daoTamText')){ $('daoTamText').textContent=Math.round(st.daoTam??50); $('daoTamText').style.color=(st.kinhMach??100)<60?'#ff8a7a':(st.daoTam??50)>=70?'#7ee08a':'#cfe8d2'; }
-    const full = st.realm<10 && st.cult>=need;
-    $('btnBreak').classList.toggle('hidden',!full);
-    // nút kỹ năng: tên + hồi chiêu
-    refreshSkillButtons();
-    updateQuestHUD();
-  }
-  function refreshSkillButtons(){
-    const st=S(); if(!st) return;
-    for(let i=0;i<3;i++){
-      const btn=$( 'btnSkill'+i ), id=st.activeSkills[i];
-      if(!id){ btn.textContent='—'; btn.classList.remove('cd'); btn.removeAttribute('data-cd'); continue; }
-      const d=G().skillDef(id);
-      btn.textContent=d? d.name.split(' ').slice(-2).join(' ') : id;
-      btn.title=d? `${d.name} — ${d.desc}`:'';
-      const cd=st.skillCd[id]||0;
-      if(cd>0){ btn.classList.add('cd'); btn.setAttribute('data-cd', Math.ceil(cd)); }
-      else { btn.classList.remove('cd'); btn.removeAttribute('data-cd'); }
-    }
-    const ult=$('btnUlt'), P=G().player;
-    if(P&&P.rage>=0.999){ ult.classList.add('ready'); ult.textContent='HÓA!'; }
-    else { ult.classList.remove('ready'); ult.textContent= st.realm>=3?'HÓA':'HÓA'; }
-    $('btnFly').textContent = (P&&P.flying)?'Xuống đất':'Bay';
-    $('btnPill').textContent='Đan×'+(st.items.hoi_nguyen||0);
-  }
-  function updateQuestHUD(){
-    const st=S(); if(!st) return;
-    const q=D().QUESTS[st.questIdx];
-    if(!q){ $('questTitle').textContent='🌌 Tiên lộ viên mãn — Luân Hồi?'; $('questDesc').textContent='Đã hết chương hiện có. Tu tiếp tới Chân Tiên, hoặc chơi lại (giữ linh thú/công pháp/linh thạch).'; $('questDist').textContent=''; return; }
-    $('questTitle').textContent=q.chapter+' · '+q.title;
-    $('questDesc').textContent=q.desc;
-    const P=G().player;
-    if(P&&q.target){ const d=Math.round(Math.hypot(q.target.x-P.x,q.target.y-P.y)/10); $('questDist').textContent=`Cách ${d}m ${d<12?'— tới nơi rồi!':''}`; }
-  }
+/* ---------- HUD ---------- */
+function refreshHUD(){
+  const s=G().state, P=G().player, der=G().derived; if(!s||!P||!der) return;
+  $('realmPill').textContent=G().realmName(s);
+  $('hpFill').style.width=(P.hp*100).toFixed(1)+'%';
+  $('mpFill').style.width=(P.mp*100).toFixed(1)+'%';
+  const need=G().cultNeed(s);
+  const pct=need>=999999?100:(s.cult/need*100);
+  $('expFill').style.width=clamp(pct,0,100)+'%';
+  $('rageFill').style.width=(P.rage*100).toFixed(0)+'%';
+  $('rageWrap').style.opacity = P.rage>0.01?1:0.3;
+  $('cultNeed').textContent = s.realm>=10 ? `${s.cult} (max)` : `${s.cult} / ${need} (Tiểu Cảnh ${s.sub+1}/${D().REALMS[s.realm].subNames.length})`;
+  const z=zoneAt(P.x,P.y);
+  $('zoneName').textContent = (z.key==='thanh_truc') ? 'Hồi I · Vạn Trúc Thôn' : z.name;
+  $('coords').textContent = `${Math.round(P.x)},${Math.round(P.y)}`;
+  $('btnAutoTop').textContent = s.auto?'AUTO: BẬT':'AUTO';
+  $('btnAutoTop').classList.toggle('on',!!s.auto);
+  $('autoMoveWrap').style.display='';
+}
+function zoneAt(x,y){ return D().ZONES.find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)||D().ZONES[1]; }
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function barVal(cur,max){ return `${cur} / ${max}`; }
+function pctBar(cur,max,color){
+  const p=clamp((cur/max)*100,0,100);
+  return `<div class="bar" style="height:9px"><div style="width:${p}%;background:${color}"></div></div>`;
+}
 
-  /* ---------- Panel ---------- */
-  function openPanel(tab){
-    $('panel').classList.remove('hidden');
-    if(tab) { curTab=tab; }
-    document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===curTab));
-    document.querySelectorAll('.tabPage').forEach(p=>p.classList.add('hidden'));
-    $('tab-'+curTab).classList.remove('hidden');
-    renderTab(curTab);
-  }
-  function closePanel(){ $('panel').classList.add('hidden'); }
-  function togglePanel(){ $('panel').classList.contains('hidden')?openPanel(curTab):closePanel(); }
-  function closeAll(){ closePanel(); $('breakModal').classList.add('hidden'); dialogQueue=[]; $('dialogBox').classList.add('hidden'); G().paused=false; }
-  function renderAll(){
-    if(S()) refreshHUD();
-    if(!$('panel').classList.contains('hidden')) renderTab(curTab);
-  }
-  function statRows(st,der){
-    const A=st.atkBase;
-    const rows=[
-      ['Cảnh giới',G().realmName(st)],['Kỳ tuổi thọ',`${st.age} / ${D().REALMS[st.realm].lifespan} năm`],
-      ['Linh căn',`${st.rootName} (${st.rootEl}) · tốc ×${st.rootSpeed}`],
-      ['Đạo lộ',D().PATHS[st.path].name+' — '+D().PATHS[st.path].perk],
-      ['Kim Đan',st.coreGrade||'Chưa kết đan'],['Tâm Ma',Math.round(st.innerDemon)+' / 100'],['Nhân Quả',st.karma],
-      ['Đạo Tâm',Math.round(st.daoTam??50)+' / 100'+((st.daoTam??50)>=70?' · (+tỉ lệ đột phá)':' · làm truyện/đả tọa để lên')],
-      ['Độ bền kinh mạch',Math.round(st.kinhMach??100)+' / 100'+((st.kinhMach??100)<60?' · ⚠ áp lực kéo tỉ lệ đột phá':' · dùng Phục Mạch Đan để hồi')],
-      ['— Chiến đấu —',''],['Công kích',der.atk],['Phòng thủ',der.def],
-      ['Chí mạng',Math.round(der.crit*100)+'% (DMG ×'+der.critDmg.toFixed(2)+')'],
-      ['HP / MP cực đại',`${der.maxHp} / ${der.maxMp}`],
-      ['— Tiềm năng (điểm tu vi cộng) —',''],
-      ['Căn cốt',A.canCot],['Linh mạch',A.linhMach],['Linh ý / Kiếm ý',A.linhY],
-      ['Ngộ tính',A.ngoTinh],['Tâm cảnh',A.tamCanh],['Thân pháp',A.thanPhap],['Khí vận',A.khiVan],
-    ];
-    return '<table>'+rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')+'</table>'
-      + `<p><small>Tu vi: <b>${Math.floor(st.cult)}/${G().cultNeed(st)}</b> — đầy thì bấm <b>Đột phá</b>. Đả tọa giữ nút Tu/${'E'} trên bồ đoàn để luyện hóa (kèm Yêu Đan).</small></p>`;
-  }
-  function renderTab(tab){
-    const st=S(); if(!st) return;
-    const der=G().derived, el=$('tab-'+tab);
-    if(tab==='char'){
-      el.innerHTML=`<h3>☯ ${esc(st.name)}</h3>`+statRows(st,der)
-        +`<h3>Trang bị đang mặc</h3>`+Object.entries(st.gearEquipped).map(([slot,g])=>g?`<div class="card"><h4>${esc(slot)}: ${esc(g.name)}</h4><small>Công ${g.atk||0} · Thủ ${g.def||0} · HP +${g.hp||0} · MP +${g.mp||0} · Chí mạng +${Math.round((g.crit||0)*100)}%</small></div>`:'').join('')||'<p>Chưa có trang bị. Đánh quái/boss sẽ rơi.</p>';
-    }
-    if(tab==='skills'){
-      const owned=D().SKILLS.filter(sk=>sk.path==='all'||sk.path===st.path);
-      const locked=D().SKILLS.filter(sk=>sk.path!== 'all'&&sk.path!==st.path);
-      const card=(sk)=>{
-        const unl=G().skillUnlocked(sk.id), lv=st.skillLv[sk.id]||1;
-        const isAct=st.activeSkills.includes(sk.id), isPas=st.passiveSkills.includes(sk.id);
-        const badge= sk.type==='B'?'':`<span class="badge ${sk.type==='T'?'ult':sk.type==='B'?'passive':''}">${sk.type==='T'?'TUYỆT KỸ':sk.type==='B'?'BỊ ĐỘNG':'CHỦ ĐỘNG'}</span>`;
-        return `<div class="card ${unl?'':'locked'}"><h4>${esc(sk.name)}${badge}<span class="badge">Lv ${lv}</span></h4>
-          <small>${esc(sk.desc)}<br>Mở: ${esc(D().REALMS[sk.realm].name)} · ${sk.cost?('Tốn '+sk.cost+' MP'):'Không tốn MP'}${sk.cd?' · CD '+sk.cd+'s':''}${sk.mult?' · Sát thương ×'+sk.mult:''}</small><br>
-          ${sk.type==='C'?`<button data-act="active" data-id="${sk.id}" class="${isAct?'sec':''}">${isAct?'✓ Đang gắn ô chiêu':'Gắn ô chiêu'}</button>`:''}
-          ${sk.type==='B'?`<button data-act="passive" data-id="${sk.id}" class="${isPas?'sec':''}">${isPas?'✓ Đang gắn bị động':'Gắn bị động'}</button>`:''}
-          ${sk.type==='T'?`<button data-act="ult" data-id="${sk.id}">Dùng Tuyệt Kỹ (phím R khi 100% Nộ)</button>`:''}
-          ${unl&&lv<10?`<button class="sec" data-act="up" data-id="${sk.id}">Nâng cấp (tốn Yêu Đan)</button>`:''}
-          </div>`;
-      };
-      el.innerHTML=`<h3>⚔ Kỹ năng — ${esc(D().PATHS[st.path].name)}</h3>
-        <p><small>Ô chiêu: <b>${st.activeSkills.length}/3</b> · Ô bị động: <b>${st.passiveSkills.length}/${st.realm>=3?3:st.realm>=2?2:1}</b> (mở thêm khi lên Trúc Cơ/Kim Đan). Auto-cast dùng đúng các ô chiêu đã gắn.</small></p>`
-        + owned.map(card).join('')
-        + `<h3>Đạo lộ khác (chọn lại khi luân hồi)</h3>`+locked.map(card).join('');
-      bindTabButtons(el);
-    }
-    if(tab==='gongfa'){
-      el.innerHTML=`<h3>📜 Công pháp</h3>`+ D().GONGFA.map(g=>{
-        const owned=st.gongfaOwned.includes(g.key), eq=st.gongfa===g.key;
-        return `<div class="card ${owned?'':'locked'}"><h4>${esc(g.name)} <span class="badge">${esc(g.grade)} phẩm</span></h4><small>${esc(g.desc)}<br>Cần: ${esc(D().REALMS[g.realmReq].name)} · Bonus: ${Object.entries(g.bonus).map(([k,v])=>k+' +'+Math.round(v*100)+'%').join(', ')}</small><br>
-        ${owned?`<button data-act="gongfa" data-id="${g.key}" class="${eq?'sec':''}">${eq?'✓ Đang tu':'Tu công pháp này'}</button>`:'<small>Chưa có — rơi từ boss/bí cảnh.</small>'}</div>`;
-      }).join('')
-      +`<h3>🎒 Trang bị trong túi (bấm để mặc)</h3>`
-      +(st.gearBag.length? st.gearBag.map((g,i)=>`<div class="card"><h4>${esc(g.name)}</h4><small>${esc(g.slot)} · Công ${g.atk||0} · Thủ ${g.def||0} · HP +${g.hp||0} · MP +${g.mp||0}</small><br><button data-act="equip" data-i="${i}">Mặc vào</button> <button class="sec" data-act="sell" data-i="${i}">Bán (${Math.round((g.score||10)*2)} LT)</button></div>`).join('') : '<p>Túi trống. Đánh quái tinh anh/boss để rơi Pháp Bảo.</p>');
-      bindTabButtons(el);
-    }
-    if(tab==='beast'){
-      el.innerHTML=`<h3>🐾 Linh thú</h3><p><small>Linh thú đi theo và tự đánh/hỗ trợ. Thú cưỡi (Xích Hỏa Tước) mở ngự không sớm. Đánh tinh anh (★) yếu máu-item rồi bấm <b>F</b> để thu phục.</small></p>`
-      + D().BEASTS.map(b=>{
-        const own=st.beasts.find(x=>x.key===b.key);
-        return `<div class="card ${own?'':'locked'}"><h4>${esc(b.name)} <span class="badge">${esc(b.el)}</span> ${own?`<span class="badge">Lv ${own.lv} ★${own.star}</span>`:''}</h4>
-        <small>${esc(b.kind)} · ${esc(b.role)}<br>${esc(b.desc)}<br>Chiêu: ${b.skills.join(', ')}<br>Nguồn: ${esc(b.catchFrom)}</small><br>
-        ${own?`<button data-act="beast" data-id="${b.key}" class="${st.beastActive===b.key?'sec':''}">${st.beastActive===b.key?'✓ Đang theo':'Cho đi theo'}</button>`:''}</div>`;
-      }).join('');
-      bindTabButtons(el);
-    }
-    if(tab==='bag'){
-      const rows=Object.entries(D().ITEMS).map(([k,it])=>{
-        const n=st.items[k]||0;
-        const usable=['hoi_nguyen','tu_khi','thanh_tam','phuc_mach','bo_nguyen','thien_tho'].includes(k);
-        return `<div class="card"><h4>${esc(it.name)} × ${n}</h4><small>${esc(it.desc)}</small><br>
-        ${usable&&n>0?`<button data-act="useitem" data-id="${k}">Dùng</button>`:''}
-        ${n>0&&k!=='hoi_nguyen'?`<button class="sec" data-act="sellitem" data-id="${k}">Bán (${it.price} LT/vật)</button>`:''}</div>`;
-      }).join('');
-      el.innerHTML=`<h3>🎒 Túi đồ</h3><p>Linh thạch: <b>${st.stones}</b></p>`+rows;
-      bindTabButtons(el);
-    }
-    if(tab==='quest'){
-      el.innerHTML=`<h3>📜 Tiên lộ truyện</h3>`+D().QUESTS.map((q,i)=>{
-        const done=st.questDone[q.id], cur=i===st.questIdx;
-        return `<div class="card ${done?'':'locked'}"><h4>${done?'✅':cur?'👉':'🔒'} ${esc(q.chapter)} — ${esc(q.title)}</h4><small>${esc(q.desc)}<br>Thưởng: ${esc(q.reward.text||'')}</small></div>`;
-      }).join('')+`<h3>🗺 Thế giới</h3>`+D().ZONES.map(z=>`<div class="card"><h4>${esc(z.name)}</h4><small>${esc(z.desc)}</small></div>`).join('');
-    }
-    if(tab==='shop'){
-      el.innerHTML=`<h3>🏮 Phường thị — Kim Bất Hoán</h3><p>Linh thạch: <b>${st.stones}</b> · Mua đan dược & nguyên liệu tại quầy.</p>`
-      + Object.entries(D().ITEMS).map(([k,it])=>`<div class="card"><h4>${esc(it.name)}</h4><small>${esc(it.desc)}<br>Giá: ${it.price} LT · Đang có: ${st.items[k]||0}</small><br><button data-act="buy" data-id="${k}">Mua</button></div>`).join('')
-      +`<div class="card"><h4>Phá Cảnh Đan (đặc biệt)</h4><small>Giá 300 LT — dùng khi đột phá +20%.</small></div>`;
-      bindTabButtons(el);
-    }
-  }
-  function bindTabButtons(el){
-    el.querySelectorAll('button[data-act]').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        const st=S(); if(!st) return;
-        const act=btn.dataset.act, id=btn.dataset.id;
-        if(act==='active'){
-          const i=st.activeSkills.indexOf(id);
-          if(i>=0) st.activeSkills.splice(i,1);
-          else { if(st.activeSkills.length>=3){ toast('Đã đủ 3 ô chiêu — gỡ bớt 1 ô trước','#ff8a7a'); return; } st.activeSkills.push(id); }
-        } else if(act==='passive'){
-          const i=st.passiveSkills.indexOf(id);
-          if(i>=0) st.passiveSkills.splice(i,1);
-          else { const maxP=st.realm>=3?3:st.realm>=2?2:1; if(st.passiveSkills.length>=maxP){ toast('Chưa mở thêm ô bị động (Trúc Cơ: 2, Kim Đan: 3)','#ff8a7a'); return; } st.passiveSkills.push(id); }
-        } else if(act==='up'){
-          if((st.items.yeu_dan||0)<=0){ toast('Cần Yêu Đan để nâng kỹ năng','#ff8a7a'); return; }
-          st.items.yeu_dan--; st.skillLv[id]=(st.skillLv[id]||1)+1; toast('Kỹ năng lên Lv '+st.skillLv[id],'#7ee08a');
-        } else if(act==='ult'){ closePanel(); G().castSkill(id); }
-        else if(act==='gongfa'){ if(st.realm>=D().GONGFA.find(g=>g.key===id).realmReq){ st.gongfa=id; G().recalc(); toast('Đã chuyển tu công pháp mới','#ffd75e'); } else { toast('Chưa đủ cảnh giới để tu công pháp này','#ff8a7a'); return; } }
-        else if(act==='equip'){ const it=st.gearBag.splice(+btn.dataset.i,1)[0]; if(it) G().giveGear(it); }
-        else if(act==='sell'){ const it=st.gearBag.splice(+btn.dataset.i,1)[0]; if(it){ st.stones+=Math.round((it.score||10)*2); toast('Đã bán +'+Math.round((it.score||10)*2)+' LT'); } }
-        else if(act==='beast'){ st.beastActive=id; window._beastEnt=null; toast('Linh thú đi theo: '+id); }
-        else if(act==='useitem'){ G().usePill(id); return; }
-        else if(act==='sellitem'){ if((st.items[id]||0)>0){ st.items[id]--; st.stones+=D().ITEMS[id].price; } }
-        else if(act==='buy'){ const price=D().ITEMS[id].price; if(st.stones<price){ toast('Không đủ linh thạch','#ff8a7a'); return; } st.stones-=price; st.items[id]=(st.items[id]||0)+1; toast('Mua '+D().ITEMS[id].name,'#7ee08a'); }
-        renderTab(curTab); refreshHUD(); G().saveGame();
-      });
+/* ---------- Bảng nhân vật ---------- */
+function renderChar(){
+  const s=G().state; if(!s) return;
+  const r=D().REALMS[s.realm];
+  const ageTxt = s.realm<3?'16–200': s.realm<5?'200–500': s.realm<7?'500–1000': s.realm<9?'1000–3000':'3000+';
+  const st=parseInt(($('charStat')||{}).dataset?.st||0,10);
+  const gradeTier=s.stones>=100000?'Tầng 4 (Tinh Hoa)':s.stones>=10000?'Tầng 3 (Tinh Anh)':s.stones>=1000?'Tầng 2 (Thượng Phẩm)':'Tầng 1 (Phàm)';
+  const rows=[
+    ['Người tu', s.name+' · '+s.gender, '#ffe9a8'],
+    ['Cảnh giới', `${G().realmName(s)}`, '#ffd75e'],
+    ['Tu vi', `${s.cult} / ${G().cultNeed(s)}`, '#7ec8ff'],
+    ['Tuổi', `${s.age} (cảnh giới sống ${ageTxt})`, '#b8c4d8'],
+    ['Linh căn', `${ROOT_NAMES[s.rootKey]} · ${s.rootEl} · tu luyện ×${s.rootSpeed}`, '#7ee08a'],
+    ['Đạo lộ', `${D().PATHS[s.path].name}`, D().PATHS[s.path].color],
+    ['Kim Đan', s.coreGrade? s.coreGrade : (s.realm>=3?'—':'chưa kết đan'), '#ffd75e'],
+    ['Kính mạch', `${Math.round(s.kinhMach)}%`+(s.kinhMach<60?' ⚠ (sức sống kém → đột phá khó)':''), s.kinhMach<60?'#ff8a7a':'#7ee08a'],
+    ['Đạo Tâm', `${Math.round(s.daoTam)}`+(s.daoTam>=90?' 💎 (Tu đạo)':''), '#bfe9ff'],
+    ['Tâm Ma', `${Math.round(s.innerDemon)}%`+(s.innerDemon>=80?' ⚠ nguy hiểm!':''), s.innerDemon>=80?'#c792ff':'#b8c4d8'],
+    ['Nghiệp', `${s.karma}`, '#ff9a7a'],
+    ['Linh thạch', `${s.stones} (${gradeTier})`, '#ffd75e'],
+    ['Thực chiến', `Giết ${s.kills} · Yêu thú Trúc Hải ${s.killsTruc}`, '#b8c4d8'],
+    ['Linh thú', `${s.beasts.length} / 10`, '#7ee08a'],
+  ];
+  let html=rows.map(([k,v,c])=>`<div class="stat-row"><span class="stat-k">${k}</span><span class="stat-v" style="color:${c}">${v}</span></div>`).join('');
+  html+=`<div class="stat-row"><span class="stat-k">Tiến độ đột phá</span><span class="stat-v">${pctBar(s.cult,Math.max(1,G().cultNeed(s)),'#7ec8ff')}</span></div>`;
+  $('charStat').innerHTML=html;
+}
+function renderSkills(){
+  const s=G().state; if(!s) return;
+  const maxPassive = s.realm>=3?3 : s.realm>=2?2 : 1;
+  const skillRow=(d,extraCls='')=>{
+    const unlocked=G().skillUnlocked(d.id);
+    const lv=s.skillLv[d.id]||1;
+    const equipped=s.activeSkills.includes(d.id);
+    const pass=s.passiveSkills.includes(d.id);
+    return `<div class="card skill ${extraCls} ${equipped||pass?'eq':''} ${unlocked?'':'locked'}" data-skill="${d.id}">
+      <div class="skill-name" style="color:${unlocked?d.color:'#78839b'}">${d.name} <span style="color:#8d98ad">Lv${lv}</span> ${equipped||pass?'<span style="color:#7ee08a">✓</span>':''}</div>
+      <div class="skill-info">${unlocked?`${d.mult}×ATK · CD ${d.cd}s${d.cost?' · MP '+d.cost:''} · ${d.desc}`:`🔒 ${D().REALMS[d.realm].name} (đạt để học)`}</div>
+    </div>`;
+  };
+  const act=s.activeSkills.map(id=>skillRow(G().skillDef(id),'small')).join('') || '<div class="empty">Chưa giao — bấm kỹ năng C để giao (tối đa 3)</div>';
+  const actives=D().SKILLS.filter(d=>d.type==='C').map(skillRow).join('');
+  const passives=D().SKILLS.filter(d=>d.type==='B').map(skillRow).join('');
+  const ult=D().SKILLS.find(d=>d.type==='T'&&d.path===s.path);
+  const ultHtml = ult? `<div class="card skill small" style="border-color:${ult.color}"><div class="skill-name" style="color:${ult.color}">${ult.name}</div><div class="skill-info">Chiêu cuối: nạp đầy Nộ (100%) rồi bấm Ⓡ hoặc nút Ultimate. ${G().skillUnlocked(ult.id)?'':'(Mở ở '+D().REALMS[ult.realm].name+')'}</div></div>`:'';
+  $('skillsBox').innerHTML=`
+    <div class="card"><h2>Kỹ năng đang giao (tối đa 3 · phím 1/2/3)</h2>${act}</div>
+    <div class="card"><h2>Kỹ năng chủ động (C) — gỡ/bấm để giao</h2>${actives}</div>
+    <div class="card"><h2>Kỹ năng bị động (B) — tối đa ${maxPassive}</h2>${passives}</div>
+    <div class="card"><h2>Chiêu cuối & Hóa Pháp Tướng (R / nút ⓡ)</h2>${ultHtml}<div class="skill-info" style="margin-top:6px">Pháp Tướng: ở Kim Đan trở lên, nạp đầy Nộ để hóa dạng 10s (+60% ATK).</div></div>`;
+  $('skillsBox').querySelectorAll('[data-skill]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const id=el.dataset.skill, d=G().skillDef(id);
+      if(!G().skillUnlocked(id)){ toast(`Chưa mở: cần ${D().REALMS[d.realm].name}`,'#ff8a7a'); return; }
+      if(d.type==='C'){
+        const i=s.activeSkills.indexOf(id);
+        if(i>=0){ s.activeSkills.splice(i,1); toast('Đã gỡ: '+d.name,'#bfe9ff'); }
+        else if(s.activeSkills.length<3){ s.activeSkills.push(id); if(!s.skillLv[id])s.skillLv[id]=1; toast('Đã giao: '+d.name,'#7ee08a'); }
+        else toast('Đã đủ 3 kỹ năng — gỡ cái khác trước','#ff8a7a');
+      } else if(d.type==='B'){
+        const i=s.passiveSkills.includes(id);
+        if(i){ s.passiveSkills.splice(s.passiveSkills.indexOf(id),1); toast('Đã gỡ bị động: '+d.name,'#bfe9ff'); }
+        else if(s.passiveSkills.length<maxPassive){ s.passiveSkills.push(id); toast('Học bị động: '+d.name,'#7ee08a'); }
+        else toast(`Chỉ học ${maxPassive} bị động ở cảnh giới này`,'#ff8a7a');
+      }
+      G().recalc(); renderAll(); refreshSkillButtons(); Sfx.unlock();
     });
+  });
+}
+function renderGongfa(){
+  const s=G().state; if(!s) return;
+  const list=D().GONGFA.map(g=>{
+    const owned=s.gongfaOwned.includes(g.key), active=s.gongfa===g.key;
+    const b=g.bonus; const bt=[];
+    if(b.atk)bt.push('ATK +'+Math.round(b.atk*100)+'%'); if(b.def)bt.push('Giáp +'+Math.round(b.def*100)+'%');
+    if(b.hp)bt.push('HP +'+Math.round(b.hp*100)+'%'); if(b.mp)bt.push('MP +'+Math.round(b.mp*100)+'%');
+    if(b.crit)bt.push('Bạo +'+Math.round(b.crit*100)+'%'); if(b.heal)bt.push('Hồi máu +'+Math.round(b.heal*100)+'%');
+    if(b.pierce)bt.push('Xuyên +'+Math.round(b.pierce*100)+'%'); if(b.range)bt.push('Tầm +'+Math.round(b.range*100)+'%');
+    return `<div class="card gongfa ${active?'eq':''}" data-gf="${g.key}" style="${owned?'':'opacity:.55'}">
+      <div class="gongfa-name" style="color:${active?'#ffd75e':'#bfe9ff'}">${g.name} <span class="tag">${active?'✅ ĐANG DÙNG':owned?'owned':'chưa có'}</span></div>
+      <div class="gongfa-desc">Nguồn: ${g.source}${active?' · đang vận chuyển':''}</div>
+      <div style="margin-top:4px">${bt.join(' · ')}</div></div>`;
+  }).join('');
+  $('gongfaBox').innerHTML=`<div class="card"><h2>Công pháp đã sở hữu — bấm để vận chuyển</h2>${list}</div>`;
+  $('gongfaBox').querySelectorAll('[data-gf]').forEach(el=>el.addEventListener('click',()=>{
+    const key=el.dataset.gf;
+    if(!s.gongfaOwned.includes(key)){ toast('Chưa sở hữu công pháp này','#ff8a7a'); return; }
+    s.gongfa=key; G().recalc(); toast('Đã vận chuyển: '+D().GONGFA.find(g=>g.key===key).name,'#ffd75e'); Sfx.unlock(); renderAll();
+  }));
+}
+function renderBeasts(){
+  const s=G().state; if(!s) return;
+  let html='<div class="card"><h2>Linh thú (bấm để xuất trận · bấm lại để thu) — ★ F để thu phục khi yếu <25%</h2><div class="bag-grid" style="grid-template-columns:repeat(auto-fill,minmax(112px,1fr))">';
+  for(let i=0;i<10;i++){
+    const b=s.beasts[i];
+    if(!b){ html+=`<div class="bag-item empty-slot"><div style="color:#4a5468">—</div></div>`; continue; }
+    const bd=D().BEASTS.find(x=>x.key===b.key);
+    const on=s.beastActive===b.key;
+    html+=`<div class="bag-item beast ${on?'eq':''}" data-beast="${b.key}" style="border-color:${bd.color}">
+      <div class="item-ico" style="background:${bd.color}22;color:${bd.color};font-size:17px">🐾</div>
+      <div class="item-name" style="color:${bd.color}">${bd.name}</div>
+      <div class="item-count">Lv${b.lv} · ★${b.star}${on?' · ĐANG RA':''}</div></div>`;
   }
+  html+='</div></div>';
+  $('beastBox').innerHTML=html;
+  $('beastBox').querySelectorAll('[data-beast]').forEach(el=>el.addEventListener('click',()=>{
+    const key=el.dataset.beast;
+    s.beastActive = s.beastActive===key? null : key;
+    G().recalc(); toast(s.beastActive?('Xuất trận: '+D().BEASTS.find(x=>x.key===key).name):'Đã thu linh thú về','#7ee08a'); Sfx.unlock(); renderAll();
+  }));
+}
+function itemHtml(key,count){
+  const it=D().ITEMS[key];
+  const st=(key==='linh_thao'||key==='bang_nguyen'||key==='thanh_tam')?1:key==='kiem_poi'?3:key==='hon_pha'?4:2;
+  const img=A().itemIcon(key);
+  return `<div class="bag-item" data-item="${key}" style="border-color:${it.color}">
+    <div class="item-ico" style="${img};color:${it.color};font-size:17px">${img?'':'✦'}</div>
+    <div class="item-name" style="color:${it.color}">${it.name}</div><div class="item-count">×${count}</div></div>`;
+}
+function renderBag(){
+  const s=G().state; if(!s) return;
+  const eq=s.gearEquipped, bag=s.gearBag;
+  let eqHtml=GEAR_SLOTS.map(slot=>{
+    const it=eq[slot];
+    return `<div class="stat-row gear-row" ${it?`data-geareq="${slot}"`:''} style="${it?'cursor:pointer':''}">
+      <span class="stat-k">${slot}</span>
+      <span class="stat-v" style="color:${it?gradeColor(it.grade):'#4a5468'}">${it?it.name:'—'} ${it?`<small>(A${it.atk}/G${it.def})</small>`:''}</span></div>`;
+  }).join('');
+  let bagHtml=bag.map((it,i)=>{
+    return `<div class="bag-item" data-bagi="${i}" style="border-color:${gradeColor(it.grade)}">
+      <div class="item-ico" style="color:${gradeColor(it.grade)};font-size:13px">⚔</div>
+      <div class="item-name" style="color:${gradeColor(it.grade)}">${it.name}</div><div class="item-count">${it.slot}</div></div>`;
+  }).join('')||'<div class="empty">Không có trang bị dự trữ — đánh yêu thú rớt đồ.</div>';
+  const pills=['hoi_nguyen','tu_khi','pha_canh','thanh_tam','linh_thao','bang_nguyen','yeu_dan','ma_hach','kiem_poi','hon_pha','phuc_mach','bo_nguyen','thien_tho'];
+  let pillHtml=pills.filter(k=>(s.items[k]||0)>0).map(k=>itemHtml(k,s.items[k])).join('')||'<div class="empty">Không có vật phẩm.</div>';
+  const tier=s.stones>=100000?'Tầng 4':s.stones>=10000?'Tầng 3':s.stones>=1000?'Tầng 2':'Tầng 1';
+  $('bagBox').innerHTML=`
+    <div class="card"><h2>Vật phẩm — Linh thạch ${s.stones} (${tier} /4)</h2><div class="bag-grid">${pillHtml}</div></div>
+    <div class="card"><h2>Trang bị đang mặc — bấm để tháo</h2>${eqHtml}</div>
+    <div class="card"><h2>Trang bị dự trữ — bấm để so/swap</h2><div class="bag-grid">${bagHtml}</div></div>`;
+  $('bagBox').querySelectorAll('[data-item]').forEach(el=>el.addEventListener('click',()=>openItemPopup({kind:'pill',key:el.dataset.item})));
+  $('bagBox').querySelectorAll('[data-bagi]').forEach(el=>el.addEventListener('click',()=>openItemPopup({kind:'bag',idx:+el.dataset.bagi})));
+  $('bagBox').querySelectorAll('[data-geareq]').forEach(el=>el.addEventListener('click',()=>openItemPopup({kind:'eq',slot:el.dataset.geareq})));
+}
+function gradeColor(g){ return g==='Tiên Phẩm'?'#c792ff':g==='Thiên Phẩm'?'#ff8fa3':g==='Địa Phẩm'?'#5eead4':g==='Huyền Phẩm'?'#ffd75e':g==='Linh Phẩm'?'#bfe9ff':'#9aa4b8'; }
+const GEAR_SLOTS=['Vũ Khí','Đạo Bào','Phi Hài','Giới Chỉ','Ngọc Bội','Bản Mệnh'];
+function openItemPopup(ref){
+  const s=G().state; const pop=$('itemPopup');
+  let it,title,body='',actions='';
+  if(ref.kind==='pill'){
+    const key=ref.key; it=D().ITEMS[key];
+    const desc=key==='hoi_nguyen'?'Hồi 60% sinh lực':key==='tu_khi'?'Luyện hóa: +35% tu vi':key==='thanh_tam'?'Tâm Ma −25':key==='pha_canh'?'Cần mang trước khi đột phá (+20%)':key==='phuc_mach'?'Kính mạch +25 (tối đa 100)':key==='bo_nguyen'?'Hồi phục hoàn toàn':key==='thien_tho'?'Trẻ lại 15 năm':key==='linh_thao'?'Tài liệu luyện đan / luyện Yêu Đan':key==='bang_nguyen'?'Tử băng tinh thạch':key==='yeu_dan'?'Luyện hóa +tu vi khi đả tọa':key==='ma_hach'?'Bản mệnh Ma Tướng':key==='kiem_poi'?'Vật liệu tinh luyện Kiếm Phôi':'Tinh luyện trang bị';
+    title=it.name; body=`×${s.items[key]||0} — ${desc}`;
+    actions=`<button class="action-btn" data-act="use" data-key="${key}">Sử dụng</button>`;
+  } else {
+    const it2 = ref.kind==='eq'? s.gearEquipped[ref.slot] : s.gearBag[ref.idx];
+    if(!it2){ pop.classList.add('hidden'); return; }
+    it=it2; title=it2.name;
+    body=`${it2.slot} · ${it2.grade}<br>⚔ +${it2.atk} · 🛡 +${it2.def} · ❤ +${it2.hp} · 💧 +${it2.mp}${it2.crit?' · Bạo +'+Math.round(it2.crit*100)+'%':''} · score ${Math.round(it2.score)}`;
+    if(ref.kind==='bag'){
+      const cur=s.gearEquipped[it2.slot];
+      actions=`<button class="action-btn" data-act="equip" data-idx="${ref.idx}">Mặc${cur?' (đổi đồ đang mặc vào túi)':''}</button>`;
+    } else actions=`<button class="action-btn" data-act="unequip" data-slot="${ref.slot}">Tháo ra</button>`;
+  }
+  pop.innerHTML=`<div class="title" style="color:${it.color||gradeColor(it.grade)}">${title}</div>
+    <div class="skill-info" style="margin:8px 0">${body}</div>${actions}
+    <button class="action-btn ghost" data-act="close">Đóng</button>`;
+  pop.classList.remove('hidden');
+  pop.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+    const act=b.dataset.act;
+    if(act==='use'){ G().usePill(b.dataset.key); pop.classList.add('hidden'); }
+    if(act==='equip'){ const idx=+b.dataset.idx; const item=s.gearBag[idx]; const cur=s.gearEquipped[item.slot];
+      s.gearEquipped[item.slot]=item; s.gearBag.splice(idx,1); if(cur) s.gearBag.push(cur);
+      G().recalc(); toast('Mặc: '+item.name,'#ffd75e'); pop.classList.add('hidden'); renderAll(); }
+    if(act==='unequip'){ const slot=b.dataset.slot; const item=s.gearEquipped[slot];
+      if(item){ s.gearBag.push(item); delete s.gearEquipped[slot]; G().recalc(); toast('Tháo: '+item.name,'#bfe9ff'); }
+      pop.classList.add('hidden'); renderAll(); }
+    if(act==='close') pop.classList.add('hidden');
+  }));
+}
+function renderShop(){
+  const s=G().state; if(!s) return;
+  const ITEMS=[
+    ['hoa_nguyen','Hồi Nguyên Đan','Hồi 60% HP',500],
+    ['tu_khi','Tụ Khí Đan','+35% tu vi ngay',1200],
+    ['pha_canh','Phá Cảnh Đan','+20% đột phá',1800],
+    ['thanh_tam','Thanh Tâm Thảo','Tâm Ma −25',900],
+    ['phuc_mach','Phục Mạch Đan','Kính mạch +25',6000],
+    ['bo_nguyen','Bổ Nguyên Đan','Hồi phục hoàn toàn',20000],
+    ['thien_tho','Thiên Thọ Đan','Trẻ lại 15 năm',10000],
+    ['linh_thao','Linh Thảo',`Tài liệu luyện (${s.items.linh_thao||0} trong túi)`,60],
+    ['bang_nguyen','Tử Băng Tinh Thạch',`Chế tạo băng phái (${s.items.bang_nguyen||0})`,350],
+    ['hon_pha','Hồn Phá',`Tinh luyện trang bị (${s.items.hon_pha||0})`,12000],
+  ];
+  let gfHtml=D().GONGFA.map(g=>{
+    if(s.gongfaOwned.includes(g.key)) return `<div class="card gongfa eq"><div class="gongfa-name" style="color:#7ee08a">✅ ${g.name} — đã sở hữu</div><div class="gongfa-desc">${g.source}</div></div>`;
+    return `<div class="card gongfa" data-buygf="${g.key}"><div class="gongfa-name">${g.name} <span class="tag">2000 LT</span></div><div class="gongfa-desc">Nguồn: ${g.source} — bấm mua</div></div>`;
+  }).join('');
+  $('shopBox').innerHTML=`
+    <div class="card"><h2>Cửa hàng Kim Bất Hoán — Linh thạch ${s.stones}</h2>
+      ${ITEMS.map(([k,n,d,p])=>`<div class="card" data-buy="${k}" data-price="${p}" style="margin:8px 0;cursor:pointer">
+        <div class="item-name" style="color:#ffe9a8">${n} — ${p} LT</div><div class="skill-info">${d} ${k==='linh_thao'||k==='bang_nguyen'?'(đang có: '+(s.items[k]||0)+')':''}</div></div>`).join('')}
+    </div>
+    <div class="card"><h2>Công pháp đặc thù — 2000 LT (một lần / cảnh giới)</h2>${gfHtml}</div>`;
+  $('shopBox').querySelectorAll('[data-buy]').forEach(el=>el.addEventListener('click',()=>{
+    const key=el.dataset.buy, price=+el.dataset.price;
+    if(s.stones<price){ toast('Không đủ linh thạch','#ff8a7a'); return; }
+    s.stones-=price; s.items[key]=(s.items[key]||0)+1;
+    toast('Đã mua: '+D().ITEMS[key].name+' ('+(s.items[key])+')','#7ee08a'); Sfx.ui(); renderAll();
+  }));
+  $('shopBox').querySelectorAll('[data-buygf]').forEach(el=>el.addEventListener('click',()=>{
+    const key=el.dataset.buygf;
+    if(s.gongfaOwned.includes(key)) return;
+    if(s.stones<2000){ toast('Cần 2000 linh thạch','#ff8a7a'); return; }
+    s.stones-=2000; s.gongfaOwned.push(key);
+    toast('Đã mua công pháp: '+D().GONGFA.find(g=>g.key===key).name,'#ffd75e'); Sfx.ui(); renderAll();
+  }));
+}
+function questObjText(q){
+  const n=q.need||{}, s=G().state;
+  if(n.item) return `Cần ${n.n} ${D().ITEMS[n.item].name} (đang có ${s.items[n.item]||0})`;
+  if(n.kill) return `Diệt ${n.kill} yêu thú Trúc Hải (đã ${s.killsTruc}/${n.kill})`;
+  if(n.realm!==undefined) return `Cần ${D().REALMS[n.realm].name} (hiện: ${G().realmName(s)})`;
+  if(n.boss) return `Đánh bại boss: ${D().QUESTS.find(x=>x.need&&x.need.boss===n.boss)?'':''}${n.boss.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}`;
+  return '';
+}
+function renderQuest(){
+  const s=G().state; if(!s) return;
+  const done=D().QUESTS.filter(q=>s.questDone[q.id]).map(q=>`<div class="quest done"><b>✅ ${q.title}</b><br><span>${q.desc}</span></div>`).join('');
+  const cur=D().QUESTS[s.questIdx];
+  let html=done;
+  if(cur){
+    const r=cur.reward||{};
+    html+=`<div class="quest current"><b>📌 ${cur.title}</b> <small>[${cur.chapter}]</small><br><span>${cur.desc}</span>
+      <br><b style="color:#bfe9ff">${questObjText(cur)||'Xem cốt truyện / tự do khám phá'}</b><br><small>Thưởng: ${r.text||''}</small>
+      <br><button class="action-btn ghost" id="qStoryBtn">📖 Đọc truyện</button></div>`;
+    const nxt=D().QUESTS[s.questIdx+1];
+    if(nxt) html+=`<div class="quest"><b style="color:#4a5468">Tiếp: ${nxt.title}</b><br><span style="color:#4a5468">${nxt.desc}</span></div>`;
+  } else html+=`<div class="quest current"><b>🏆 Đã hoàn thành toàn bộ Hồi V — Bổ Thiên!</b><br><span>Bạn có thể tiếp tục khám phá, luyện đến Hóa Thần viên mãn hoặc chuyển sinh.</span></div>`;
+  $('questList').innerHTML=html;
+  const b=$('qStoryBtn');
+  if(b) b.addEventListener('click',()=>{
+    const q=cur;
+    if(D().STORY.chapters[q.id]) dialog('📖 '+q.chapter, D().STORY.chapters[q.id]);
+    else dialog('📖 '+q.chapter, `${q.title}\n\n${q.desc}\n\n${D().STORY.chapters[q.id]||''}`);
+  });
+}
+function updateQuestHUD(){
+  const s=G().state; if(!s) return;
+  const q=D().QUESTS[s.questIdx];
+  const el=$('questLine');
+  if(el) el.innerHTML = q? `📌 <b>${q.title}</b> — <span>${questObjText(q)||q.desc}</span>` : '🏆 Toàn bộ cốt truyện đã hoàn thành!';
+}
+function renderAll(){ renderChar(); renderSkills(); renderGongfa(); renderBeasts(); renderBag(); renderQuest(); renderShop(); refreshHUD(); updateQuestHUD(); }
 
-  /* ---------- Dot pha modal ---------- */
-  function openBreak(){
-    const st=S(); if(!st) return;
-    const need=G().cultNeed(st);
-    if(st.cult<need){ toast(`Tu vi chưa đầy (${Math.floor(st.cult)}/${need}). Đả tọa / đánh quái thêm.`,'#ff8a7a'); return; }
-    const info=G().breakthroughRate($('chkPhaCanh').checked&&(st.items.pha_canh||0)>0);
-    const isMajor=info.isMajor;
-    $('phaCount').textContent=st.items.pha_canh||0;
-    $('breakInfo').innerHTML=`<p><b>${esc(G().realmName(st))}</b> → <b>${esc(isMajor?D().REALMS[st.realm+1].name:D().REALMS[st.realm].subNames[G().isLastSub(st)?0:st.sub+1]||'')}</b></p>
-      <p>Tỉ lệ thành công hiện tại: <b style="color:#ffd75e">${Math.round(info.rate*100)}%</b><br>
-      <small>Căn bản ${Math.round(info.base*100)}% + Ngộ tính/Tâm cảnh + bảo hiểm thất bại ${Math.round((st.failAdd||0)*100)}% + ${$('chkPhaCanh').checked?'Phá Cảnh Đan +20%':'chưa dùng đan'} · Đạo Tâm ${Math.round(st.daoTam??50)} (${((st.daoTam??50)-50)*0.25>=0?'+':''}${(((st.daoTam??50)-50)*0.25).toFixed(1)}%) · Kinh mạch ${Math.round(st.kinhMach??100)}${(st.kinhMach??100)<60?' (bị áp lực −'+(Math.max(0,60-(st.kinhMach??100))*0.4).toFixed(1)+'%)':''}</small></p>
-      ${isMajor?'<p style="color:#bfe9ff">⚡ Đại cảnh có <b>Lôi Kiếp</b> thật trên map (~'+(5+st.realm*1.2).toFixed(0)+' giây) — sống sót rồi mới xét tỉ lệ. Nguyên Anh còn có <b>Tâm Ma</b>.</p>':'<p style="color:#bfe9ff">Tiểu cảnh: vận công 1 giây là đột phá.</p>'}
-      <p><small>Thất bại: mất tu vi, Tâm Ma tăng. Thành công mở khóa kỹ năng/công pháp mới.</small></p>`;
-    $('breakModal').classList.remove('hidden');
+/* ---------- Skill buttons ---------- */
+function refreshSkillButtons(){
+  const s=G().state, P=G().player; if(!s||!P) return;
+  for(let i=0;i<3;i++){
+    const b=$('btnSkill'+i); if(!b) continue;
+    const id=s.activeSkills[i];
+    b.classList.toggle('locked',!id);
+    const cd=id?(s.skillCd[id]||0):0;
+    const d=id?G().skillDef(id):null;
+    b.querySelector('.cd').style.height = d&&d.cd? clamp(cd/d.cd*100,0,100)+'%':'0%';
+    b.querySelector('.key').textContent = id? d.name.split(' ')[0] : '—';
+    b.querySelector('.key').style.fontSize = (id&&d.name.length>7)?'9px':'12px';
   }
-  function closeBreak(){ $('breakModal').classList.add('hidden'); }
+  const ult=$('btnUlt');
+  if(ult){
+    ult.classList.toggle('full',P.rage>=0.999);
+    ult.style.borderColor = P.rage>=0.999? '#ff5a3c':'';
+    const t=D().SKILLS.find(x=>x.type==='T'&&x.path===s.path);
+    const ultReady = t&&G().skillUnlocked(t.id)&&P.rage>=0.999;
+    ult.style.borderColor = ultReady? '#ff5a3c':'';
+  }
+}
 
-  /* ---------- Tao nhan vat ---------- */
-  let selGender='nam', selPath='kiem', selRoot=null;
-  function rollRoot(){
-    const roots=D().ROOTS; const total=roots.reduce((s,r)=>s+r.weight,0);
-    let x=Math.random()*total;
-    for(const r of roots){ x-=r.weight; if(x<=0) return r; }
-    return roots[0];
-  }
-  function initCreate(){
-    const pg=$('pathPick'); pg.innerHTML='';
-    Object.entries(D().PATHS).forEach(([key,p])=>{
-      const b=document.createElement('button'); b.className='pathCard'+(key===selPath?' active':'');
-      b.innerHTML=`<b style="color:${p.color}">🗡 ${esc(p.name)} (${esc(p.el)})</b><small>${esc(p.perk)}<br>${esc(p.desc)}</small>`;
-      b.addEventListener('click',()=>{ selPath=key; pg.querySelectorAll('.pathCard').forEach(c=>c.classList.remove('active')); b.classList.add('active'); window.Sfx&&Sfx.ui(); });
-      pg.appendChild(b);
-    });
-    $('genderNam').addEventListener('click',()=>{ selGender='nam'; $('genderNam').classList.add('active'); $('genderNu').classList.remove('active'); });
-    $('genderNu').addEventListener('click',()=>{ selGender='nu'; $('genderNu').classList.add('active'); $('genderNam').classList.remove('active'); });
-    $('btnRoot').addEventListener('click',()=>{
-      selRoot=rollRoot();
-      $('rootName').textContent=selRoot.name; $('rootEl').textContent='· '+selRoot.el;
-      $('rootDesc').textContent=selRoot.desc+` Tốc tu luyện ×${selRoot.speed}.`;
-      $('btnStart').disabled=false; $('btnRoot').textContent='🥋 Đo lại linh căn';
-      window.Sfx&&Sfx.level();
-    });
-    $('btnStart').addEventListener('click',()=>{
-      const name=($('inpName').value||'Lâm Phong').trim()||'Lâm Phong';
-      const st=G().makeState(name,selGender,selPath,selRoot);
-      // gan ky nang mac dinh theo dao lo
-      const firstAct=D().SKILLS.find(s=>s.path===selPath&&s.type==='C');
-      if(firstAct) st.activeSkills=[firstAct.id];
-      const firstPas=D().SKILLS.find(s=>s.path===selPath&&s.type==='B'&&s.realm<=1);
-      if(firstPas) st.passiveSkills=[];
-      G().startGame(st);
-      G().saveGame();
-    });
-    if(G().hasSave()){
-      $('btnContinue').classList.remove('hidden');
-      $('btnContinue').addEventListener('click',()=>{
-        const data=G().loadSave(); if(!data) return;
-        // khong co _hpPct thi bat dau day mau
-        G().startGame(data);
-      });
-    }
-    // bat dau voi linh can mau neu chua do (de nguoi choi bam thang)
-    selRoot=rollRoot();
-    $('rootName').textContent=selRoot.name; $('rootEl').textContent='· '+selRoot.el;
-    $('rootDesc').textContent=selRoot.desc+` Tốc tu luyện ×${selRoot.speed}. (Bấm Đo lại nếu muốn đổi vận)`;
-    $('btnStart').disabled=false;
-  }
+/* ---------- Hội thoại ---------- */
+function dialog(who,text){
+  $('dlgWho').textContent=who;
+  $('dlgText').textContent=text;
+  $('dialogBox').classList.remove('hidden');
+  Sfx.ui();
+}
+function closeDialog(){ $('dialogBox').classList.add('hidden'); }
 
-  function init(){
-    initCreate();
-    document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.tab)));
-    $('panelClose').addEventListener('click',closePanel);
-    $('dialogNext').addEventListener('click',nextDialog);
-    $('btnBreak2').addEventListener('click',openBreak);
-    $('chkPhaCanh').addEventListener('change',openBreak);
-    $('breakCancel').addEventListener('click',closeBreak);
-    $('breakGo').addEventListener('click',()=>{
-      const use=$('chkPhaCanh').checked;
-      closeBreak();
-      G().startBreakthrough(use);
-    });
-    $('btnMeditatePanel').addEventListener('click',()=>{ closePanel(); G().setMeditate(true); toast('Đang đả tọa… thả nút Tu / di chuyển để dừng','#7ec8ff'); setTimeout(()=>smallHint(),100); });
-    function smallHint(){ toast('Giữ nút Tu ở góc phải dưới để tiếp tục đả tọa','#bfe9ff'); }
-    $('btnReset').addEventListener('click',()=>{
-      if(!confirm('Chơi mới? Tiến trình đã lưu sẽ bị xóa.')) return;
-      G().clearSave(); location.reload();
-    });
-    window._soundOn=true;
+/* ---------- Đột phá ---------- */
+function openBreak(){
+  const s=G().state; if(!s) return;
+  if(G().cultNeed(s)>=999999){ toast('Đã Hóa Thần viên mãn — viên mãn viên mãn!','#ffd75e'); return; }
+  if(s.cult<G().cultNeed(s)){ toast('Tu vi chưa đầy — hãy đả tọa để tích lũy','#ff8a7a'); return; }
+  const info=G().breakthroughRate(false);
+  const havePha=(s.items.pha_canh||0)>0;
+  const pillOn=!(window._brPill===false)&&havePha;
+  $('brRate').textContent=Math.round(info.rate*100)+'%';
+  $('brNeed').textContent='Tu vi: '+s.cult+' / '+G().cultNeed(s)+(info.isMajor?' · ĐỘ KIẾP! · Kính mạch '+Math.round(s.kinhMach)+'%':' · tiểu cảnh +1');
+  $('breakModal').classList.add('show');
+  window._brPill=havePha;
+}
+function closeBreak(){ $('breakModal').classList.remove('show'); }
+
+/* ---------- Kết cục ---------- */
+function showEnding(key){
+  const s=G().state; const e=D().STORY.endings[key];
+  if(!e) return;
+  let extra='';
+  if(key==='bo_thien'){
+    extra=`\n\n— Hồi ký ${s.name} —\nCảnh giới: ${G().realmName(s)} · ${s.age} tuổi · ${s.stones} linh thạch\nGiết ${s.kills} yêu thú · Linh thú ${s.beasts.length}/10 · Đạo Tâm ${Math.round(s.daoTam)} · Kính mạch ${Math.round(s.kinhMach)}%`;
   }
-  return { init, toast, dialog, refreshHUD, refreshSkillButtons, updateQuestHUD, openPanel, closePanel, togglePanel, closeAll, openBreak, closeBreak, renderAll };
+  $('endTitle').textContent=e.title;
+  $('endText').textContent=(key==='bo_thien'? D().STORY.chapters.q12 : '')+extra+(key!=='bo_thien'?'\n\n'+e.text:'');
+  $('endingOverlay').classList.remove('hidden');
+  Sfx.level();
+  G().saveGame();
+}
+function reloadToTitle(){ location.reload(); }
+
+/* ---------- Màn hình tiêu đề / tạo nhân vật ---------- */
+function openCreate(){
+  $('createModal').classList.add('show');
+  const inp=$('inName'); if(inp&&!inp.value) inp.value=randName();
+  renderCreateChoices();
+}
+function renderCreateChoices(){
+  const path=$('pathChoice').querySelector('.sel')?.dataset.path||'kiem';
+  $('pathChoice').querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.path===path));
+  const root=$('rootChoice').querySelector('.sel')?.dataset.root||'thien';
+  $('rootChoice').querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.root===root));
+}
+function doCreate(){
+  const name=($('inName').value||'').trim()||randName();
+  const gender=$('genderChoice').querySelector('.sel')?.dataset.gender||'nam';
+  const path=$('pathChoice').querySelector('.sel')?.dataset.path||'kiem';
+  const rootKey=$('rootChoice').querySelector('.sel')?.dataset.root||'thien';
+  const root=D().ROOTS.find(r=>r.key===rootKey)||D().ROOTS[0];
+  const s=G().makeState(name,gender,path,root);
+  G().clearSave();
+  $('createModal').classList.remove('show');
+  $('titleScreen').classList.add('hidden');
+  G().startGame(s);
+  toast(`Chào ${name} — ${root.name} (${root.el}) · ${D().PATHS[path].name}`,'#ffd75e');
+}
+function continueGame(){
+  const s=G().loadSave();
+  if(!s){ toast('Chưa có tiến trình — hãy Bắt đầu mới','#ff8a7a'); return; }
+  $('titleScreen').classList.add('hidden');
+  G().startGame(s);
+  toast('Tiếp tục hành trình: '+s.name+' · '+G().realmName(s),'#7ee08a');
+}
+
+/* ---------- Bảng ---------- */
+function togglePanel(){ const p=$('panel'); p.classList.contains('hidden')?openPanel():closeAll(); }
+function openPanel(tab){
+  $('panel').classList.remove('hidden');
+  renderAll();
+  const t=tab||'char';
+  document.querySelectorAll('#panelTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  $('charBox').style.display=t==='char'?'':'none';
+  $('skillsBox').style.display=t==='skills'?'':'none';
+  $('gongfaBox').style.display=t==='gongfa'?'':'none';
+  $('beastBox').style.display=t==='beast'?'':'none';
+  $('bagBox').style.display=t==='bag'?'':'none';
+  $('questBox').style.display=t==='quest'?'':'none';
+  $('shopBox').style.display=t==='shop'?'':'none';
+}
+function closeAll(){
+  $('panel').classList.add('hidden');
+  $('itemPopup').classList.add('hidden');
+  closeDialog();
+}
+
+function init(){
+  window._soundOn=true;
+  Sfx.setEnabled(true);
+  Sfx.unlock();
+  $('btnNewGame').addEventListener('click',()=>{ openCreate(); Sfx.ui(); });
+  $('btnContinue').addEventListener('click',()=>{ continueGame(); Sfx.ui(); });
+  $('btnContinue').classList.toggle('hidden',!G().hasSave());
+  $('btnBackFromCreate').addEventListener('click',()=>{ $('createModal').classList.remove('show'); Sfx.ui(); });
+  $('btnCreate').addEventListener('click',()=>{ doCreate(); Sfx.ui(); });
+  $('btnRandomName').addEventListener('click',()=>{ $('inName').value=randName(); Sfx.ui(); });
+  for(const kind of ['gender','path','root']){
+    const box=$(kind+'Choice'); if(!box) continue;
+    box.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{
+      box.querySelectorAll('.card').forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); Sfx.ui();
+    }));
+  }
+  document.querySelectorAll('#panelTabs .tab').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.tab)));
+  $('panelClose').addEventListener('click',closeAll);
+  $('btnClosePanel').addEventListener('click',closeAll);
+  $('dlgContinue').addEventListener('click',closeDialog);
+  $('btnBrGo').addEventListener('click',()=>{ G().startBreakthrough(false); Sfx.ui(); });
+  $('btnBrPill').addEventListener('click',()=>{ G().startBreakthrough(true); Sfx.ui(); });
+  $('brCancel').addEventListener('click',closeBreak);
+  $('btnAgain').addEventListener('click',reloadToTitle);
+  $('btnBackTitle').addEventListener('click',reloadToTitle);
+  $('btnSetAuto').addEventListener('click',()=>{ const s=G().state; if(!s)return; s.auto=!s.auto; toast(s.auto?'Auto Farm: BẬT — tự đánh, tự chiêu':'Tắt Auto'); Sfx.ui(); refreshHUD(); });
+  $('btnSetAutoMove').addEventListener('click',()=>{ const s=G().state; if(!s)return; s.autoMove=!s.autoMove; toast('Tự di chuyển theo nhiệm vụ: '+(s.autoMove?'BẬT':'TẮT')); Sfx.ui(); });
+  $('btnSetSound').addEventListener('click',()=>{ window._soundOn=!window._soundOn; Sfx.setEnabled(window._soundOn); if(window._soundOn){Sfx.unlock();Sfx.startMusic();} toast(window._soundOn?'🔊 Âm thanh bật':'🔇 Âm thanh tắt'); Sfx.ui(); });
+  $('btnSetClear').addEventListener('click',()=>{ if(!confirm('XÓA toàn bộ tiến trình? Không thể hoàn tác.')) return; G().clearSave(); toast('Đã xóa tiến trình','#ff8a7a'); setTimeout(()=>location.reload(),600); });
+  $('charBtns').querySelectorAll('.action-btn').forEach(b=>b.addEventListener('click',()=>{ toast('Bấm nút tương ứng trên HUD (bản di động) hoặc phím: J đánh, K né, 1/2/3 chiêu, R nộ, Q đan, E tu, F thu, Shift bay','#bfe9ff'); }));
+  renderCreateChoices();
+  renderAll();
+  refreshSkillButtons();
+  toast('Thiên Khuyết Đạo Lộ — Asset Edition: dùng sprite pixel-art thật','#ffd75e');
+}
+window.UI = {
+  init, toast, dialog, renderAll, renderChar, renderSkills, renderBag, renderQuest, renderShop, renderBeasts, renderGongfa,
+  refreshHUD, refreshSkillButtons, updateQuestHUD,
+  openPanel, togglePanel, closeAll, closeDialog, openBreak, closeBreak, showEnding,
+};
 })();
