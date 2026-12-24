@@ -79,9 +79,11 @@ Kiểm tra thêm cú pháp:
 for f in game/js/*.js; do node --check "$f"; done
 ```
 
+Smoke test dùng jsdom và mock Canvas/Image; nó kiểm tra logic, asset và render call nhưng không thay thế kiểm thử trực quan trên WebView/thiết bị thật.
+
 ## Asset và giấy phép
 
-Xem `game/ASSETS.md`. Sprite nhân vật lấy từ gói **Ninja Adventure** của pixel-boy, được mô tả CC0 1.0 trên trang itch.io gốc. Phần địa hình, quái, icon, portrait crop và nhạc/hiệu ứng bổ sung được tạo cho repo này. Không có asset từ repo khác hoặc tệp LFS pointer.
+Xem `game/ASSETS.md`. Đồ họa hiện dùng **Kenney Tiny Town / Tiny Dungeon** và **0x72 DungeonTileset II**, đều được ghi CC0 1.0 trên trang gốc. Sprite có animation, địa hình theo vùng, nhà/cây, icon, portrait và cảnh tiêu đề đều nằm trong `game/assets/`; recolor và ghép ô được ghi rõ trong tài liệu. Nhạc/hiệu ứng WAV là nội dung tự tạo. Không có asset từ repo khác hoặc tệp LFS pointer, và game không tải asset từ mạng khi chơi.
 
 ## Cấu trúc
 

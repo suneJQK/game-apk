@@ -1,22 +1,33 @@
 # Asset — Bát Hoang Lục
 
-## Nguồn CC0
+Game chạy hoàn toàn offline. Tất cả PNG và WAV được đưa vào `game/assets/`; HTML/JS/CSS không gọi CDN, API hoặc tải asset từ mạng khi chơi.
 
-- Dự án tham chiếu: [pixel-boy/NinjaAdventure](https://github.com/pixel-boy/NinjaAdventure)
-- Gói asset gốc: [Ninja Adventure Asset Pack trên itch.io](https://pixel-boy.itch.io/ninja-adventure-asset-pack)
-- Giấy phép được mô tả trên trang itch.io: [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
+## Bộ đồ họa CC0 được sử dụng
 
-Các tệp nhân vật được copy từ nhánh `main` của repo NinjaAdventure:
+### Kenney — Tiny Town và Tiny Dungeon
 
-- `content/character/samurai_blue/sprite.png` → `assets/char/samurai.png`
-- `content/character/ninja_blue/sprite.png` → `assets/char/ninja.png`
-- `content/character/samurai_green/samurai_green.png` → `assets/char/monk.png`
-- `content/character/pig/pig.png` → `assets/char/pig.png`
+- [Tiny Town · Kenney](https://kenney.nl/assets/tiny-town) — CC0 1.0, 16×16.
+- [Tiny Dungeon · Kenney](https://kenney.nl/assets/tiny-dungeon) — CC0 1.0, 16×16.
+- [Kenney common questions](https://kenney.nl/support) xác nhận asset trên trang là public domain/CC0 và không bắt buộc ghi công.
+- Bản atlas được lấy từ mirror `Tiddybub/2d-assets` (`fantasy/tiny-town/Tilemap/tilemap.png` và `fantasy/tiny-dungeon/Tilemap/tilemap.png`); trang Kenney gốc ở trên là nguồn giấy phép và tham chiếu.
 
-Ba portrait là crop khung mặt trước và phóng nearest-neighbor từ các sprite trên.
+Các ô 16×16 được trích từ atlas, ghép thành nhà/cây, tạo biến thể địa hình và đổi bảng màu theo từng vùng. Rock, cảnh tiêu đề và một số chi tiết bổ sung được tạo cho repo này trên cùng lưới pixel.
 
-## Nội dung tự tạo
+### 0x72 — DungeonTileset II
 
-Địa hình, quái, icon, hiệu ứng và toàn bộ WAV chiptune/hiệu ứng trong repo được tạo bằng script pixel/PCM cho bản làm lại này. Không có ảnh Git LFS pointer, không phụ thuộc CDN hoặc mạng lúc chơi.
+- [0x72 DungeonTileset II trên itch.io](https://0x72.itch.io/dungeontileset-ii) — trang gốc ghi CC0/Creative Commons Zero v1.0, cho phép sử dụng thương mại.
+- Atlas và `tile_list_v1.7` được lấy từ bản sao `marceloferreira357/bun-crawler-client`; giấy phép của asset được xác nhận độc lập trên trang itch.io gốc, không suy ra từ giấy phép repo.
+- Các khung idle/run/hit của knight, dwarf, elf, wizzard, goblin, lizard, skeleton, swampy, imp, demon và các sinh vật khác được đóng gói thành sprite sheet 4 khung. Bảng màu được đồng bộ với Kenney để hai bộ trông thống nhất.
 
-Tệp `BatHoangLuc.apk` gốc ở thư mục ngoài `game/` không được sửa đổi và không phải nguồn asset của bản HTML5 này.
+Liên kết giấy phép chung: [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Biến đổi và nội dung tự tạo
+
+- Sprite sheet, portrait, icon, terrain variants, house composition, title scene, recolor và rock là sản phẩm phái sinh/tự tạo cho Bát Hoang Lục từ các asset CC0 trên.
+- Không dùng asset Mixel, PixelCrawler, laifuos hoặc các bộ có điều khoản chưa được xác minh trong bản này.
+- Nhạc chiptune và hiệu ứng WAV vẫn là âm thanh PCM tự tạo cho repo; không có asset âm thanh bên ngoài.
+- Các tệp nhân vật/portrait trước đây lấy từ NinjaAdventure đã được thay bằng bộ CC0 mới. Không có tệp Git LFS pointer hoặc asset mạng tại runtime.
+
+## Lưu ý
+
+`BatHoangLuc.apk` gốc ở thư mục ngoài `game/` không được sửa đổi và không phải nguồn asset của bản HTML5 này. Bản HTML5 mới chưa được build thành APK mới hoặc kiểm thử trên thiết bị Android thật trong môi trường hiện tại.

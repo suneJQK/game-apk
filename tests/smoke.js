@@ -23,11 +23,19 @@ const dom = new JSDOM(html, {
         set(o, k, v) { o[k] = v; return true; }
       });
     };
+    w.__missingImages = [];
     w.Image = class {
       set src(v) {
         this._src = v;
-        this.width = /char\/(samurai|ninja|monk)/.test(v) ? 64 : v.includes('pig') ? 32 : v.includes('portrait/') ? 64 : 16;
-        this.height = /char\/(samurai|ninja|monk)/.test(v) ? 112 : v.includes('pig') ? 16 : v.includes('portrait/') ? 64 : v.includes('tile_tree') ? 24 : 16;
+        const file = path.join(root, 'assets', v.replace(/^assets\//, ''));
+        if (!fs.existsSync(file)) {
+          w.__missingImages.push(v);
+          setTimeout(() => this.onerror && this.onerror(), 0); return;
+        }
+        const data = fs.readFileSync(file);
+        if (data.toString('ascii', 1, 4) === 'PNG' && data.length >= 24) {
+          this.width = data.readUInt32BE(16); this.height = data.readUInt32BE(20);
+        } else { this.width = 16; this.height = 16; }
         setTimeout(() => this.onload && this.onload(), 0);
       }
     };
@@ -59,6 +67,7 @@ function reachableTargets(g, id) {
     ...world.chests.filter(c => c.kind === 'cat').map(c => [Math.floor(c.x / T), Math.floor(c.y / T), 'cat'])
   ];
   for (const b of Object.values(w.DATA.bosses)) if (b.region === id) targets.push([b.x, b.y, 'boss ' + b.name]);
+  for (const [x, y, label] of targets) assert(!world.blocked(x * T + 16, y * T + 16, 10), id + ' có ' + label + ' bị vật cản đúng vị trí');
   const bad = targets.filter(([x, y]) => {
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (seen.has((x + i) + ',' + (y + j))) return false;
     return true;
@@ -71,11 +80,17 @@ function reachableTargets(g, id) {
   const g = w.bhl;
   assert(g, 'Game chưa được khởi động');
   assert.equal(w.__errors.length, 0, 'Lỗi JavaScript khi nạp: ' + w.__errors.join('\n'));
-  const assetPaths = new Set(['char/samurai', 'char/ninja', 'char/monk', 'char/pig', 'tile/tile_wall', 'tile/tile_water', 'tile/tile_lava', 'tile/tile_tree', 'tile/tile_rock', 'tile/tile_house', 'tile/tile_flower']);
+  assert.deepEqual(w.__missingImages, [], 'Asset loader không tìm thấy: ' + w.__missingImages.join(', '));
+  const assetPaths = new Set(['char/samurai', 'char/ninja', 'char/monk', 'char/pig', 'tile/tile_wall', 'tile/tile_water', 'tile/tile_lava', 'tile/tile_tree', 'tile/tile_rock', 'tile/tile_house', 'tile/tile_flower', 'title/village']);
   for (const h of w.DATA.heroes) { assetPaths.add('char/' + h.sprite); assetPaths.add(h.portrait); }
   for (const e of Object.values(w.DATA.enemies)) assetPaths.add('char/' + e.sprite);
   for (const b of Object.values(w.DATA.bosses)) assetPaths.add('char/' + b.sprite);
-  for (const r of Object.values(w.DATA.regions)) { assetPaths.add('tile/' + r.ground); assetPaths.add('audio/music/' + r.music); }
+  for (const r of Object.values(w.DATA.regions)) {
+    assetPaths.add('tile/' + r.ground); assetPaths.add('audio/music/' + r.music);
+    for (let i = 1; i < 4; i++) assetPaths.add('tile/' + r.ground + '_' + i);
+    for (const n of r.npcs || []) assetPaths.add('char/' + n.sprite);
+  }
+  for (const n of ['tile_wall_1', 'tile_wall_2', 'tile_wall_3', 'tile_water_1', 'tile_water_2', 'tile_water_3', 'tile_lava_1', 'tile_lava_2', 'tile_lava_3', 'tile_house_1', 'tile_house_2', 'tile_tree_1', 'tile_tree_2', 'tile_tree_3', 'tile_tree_snow']) assetPaths.add('tile/' + n);
   for (const i of Object.values(w.DATA.items)) assetPaths.add('icon/' + i.icon);
   for (const s of Object.values(w.DATA.skills)) assetPaths.add('icon/' + s.icon);
   for (const p of assetPaths) {
@@ -84,7 +99,9 @@ function reachableTargets(g, id) {
   }
   const source = ['game.js', 'ui.js'].map(f => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n');
   for (const match of source.matchAll(/audio\.sfx\(['"]([^'"]+)['"]\)/g)) assert(fs.existsSync(path.join(root, 'assets/audio/sfx', match[1] + '.wav')), 'Thiếu SFX ' + match[1]);
-  console.log('✓ Asset PNG/WAV và reference nội bộ');
+  const runtimeText = [fs.readFileSync(path.join(root, 'index.html'), 'utf8'), fs.readFileSync(path.join(root, 'style.css'), 'utf8'), ...['data.js', 'game.js', 'ui.js', 'render.js'].map(f => fs.readFileSync(path.join(root, 'js', f), 'utf8'))].join('\n');
+  assert(!/https?:\/\//i.test(runtimeText), 'Runtime game phải dùng asset offline, không có URL bên ngoài');
+  console.log('✓ Asset PNG/WAV, reference nội bộ và offline');
   g.startGame('samurai');
   assert.equal(g.world.id, 'village'); assert(g.player.hp > 0); assert.equal(g.world.npcs.length, 7);
   g.update(.016); g.render(1);

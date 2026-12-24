@@ -123,7 +123,7 @@ class World {
     const points = [[x - r, y - r * .45], [x + r, y - r * .45], [x - r, y + 2], [x + r, y + 2]];
     for (const p of points) if (this.solidTile(Math.floor(p[0] / TILE), Math.floor(p[1] / TILE))) return true;
     for (const o of this.decor) if (o.solid) {
-      const rad = o.type === 'house' ? 25 : o.type === 'tree' ? 10 : 9;
+      const rad = o.type === 'house' ? 32 : o.type === 'tree' ? 10 : 9;
       if (Math.abs(x - o.px) < rad + r * .5 && Math.abs(y - (o.py - 5)) < rad + r * .5) return true;
     }
     return false;
@@ -176,11 +176,16 @@ var Game = class Game {
   asset(path) { return 'assets/' + path + '.png'; }
   img(path) { return this.images[path]; }
   loadAssets() {
-    const paths = new Set(['char/samurai', 'char/ninja', 'char/monk', 'char/pig', 'tile/tile_wall', 'tile/tile_water', 'tile/tile_lava', 'tile/tile_tree', 'tile/tile_rock', 'tile/tile_house', 'tile/tile_flower', 'tile/tile_pot', 'tile/tile_sign', 'tile/tile_shrine']);
+    const paths = new Set(['char/samurai', 'char/ninja', 'char/monk', 'char/pig', 'tile/tile_wall', 'tile/tile_water', 'tile/tile_lava', 'tile/tile_tree', 'tile/tile_rock', 'tile/tile_house', 'tile/tile_flower', 'tile/tile_pot', 'tile/tile_sign', 'tile/tile_shrine', 'tile/tile_house_1', 'tile/tile_house_2', 'tile/tile_tree_1', 'tile/tile_tree_2', 'tile/tile_tree_3', 'tile/tile_tree_snow', 'title/village']);
     for (const h of D.heroes) { paths.add('char/' + h.sprite); paths.add(h.portrait); }
     for (const e of Object.values(D.enemies)) paths.add('char/' + e.sprite);
     for (const b of Object.values(D.bosses)) paths.add('char/' + b.sprite);
-    for (const r of Object.values(D.regions)) { paths.add('tile/' + r.ground); if (r.theme === 'snow') paths.add('tile/tile_snow'); }
+    for (const r of Object.values(D.regions)) {
+      paths.add('tile/' + r.ground);
+      for (let i = 1; i < 4; i++) paths.add('tile/' + r.ground + '_' + i);
+      for (const n of r.npcs || []) paths.add('char/' + n.sprite);
+    }
+    for (const n of ['tile_wall_1', 'tile_wall_2', 'tile_wall_3', 'tile_water_1', 'tile_water_2', 'tile_water_3', 'tile_lava_1', 'tile_lava_2', 'tile_lava_3']) paths.add('tile/' + n);
     for (const i of Object.values(D.items)) paths.add('icon/' + i.icon);
     for (const s of Object.values(D.skills)) paths.add('icon/' + s.icon);
     for (const n of ['coin', 'heart', 'star', 'bag', 'map', 'quest', 'ult']) paths.add('icon/' + n);
