@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nông Trại Pixel RPG — Trồng trọt · Chăn nuôi · Câu cá</title>
+<meta name="description" content="Game RPG nông trại pixel: trồng trọt, chăn nuôi, câu cá, lên level, làm nhiệm vụ — chơi trên web và đóng gói APK.">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🌾</div>
+    <div>
+      <h1>NÔNG TRẠI <span>PIXEL RPG</span></h1>
+      <p>Trồng trọt · Chăn nuôi · Đánh bắt cá · Lên level</p>
+    </div>
+  </div>
+  <div class="hud" aria-label="Thông tin người chơi">
+    <div class="chip gold">🪙 <b id="hudGold">0</b><small> vàng</small></div>
+    <div class="chip">📅 <b id="hudClock">Ngày 1</b><small id="hudSeason">Xuân</small></div>
+    <div class="chip">⏰ <b id="hudTime">06:00</b><small id="hudWeather">☀️ Nắng</small></div>
+    <div class="chip bar-chip">
+      <span>⚡ Năng lượng</span>
+      <div class="bar"><i id="hudEnergyFill"></i></div><b id="hudEnergy">100</b>
+    </div>
+    <div class="chip bar-chip">
+      <span>⭐ Cấp <b id="hudLevel">1</b></span>
+      <div class="bar xp"><i id="hudXpFill"></i></div><b id="hudXp">0 XP</b>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="game-card">
+    <div id="objective" class="objective">🎯 <b>Mục tiêu:</b> <span id="objectiveText">Đang tải…</span></div>
+
+    <div id="stage" class="stage">
+      <canvas id="game" width="960" height="544" aria-label="Nông trại pixel"></canvas>
+
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <!-- Fishing mini-game -->
+      <div id="fishUI" class="fish-ui hidden">
+        <div class="fish-title">🎣 <span id="fishName">Cá đang cắn câu!</span></div>
+        <div class="fish-body">
+          <div class="fish-track" id="fishTrack">
+            <div class="fish-zone" id="fishZone"></div>
+            <div class="fish-icon" id="fishIcon">🐟</div>
+            <div class="hook-icon" id="hookIcon">🪝</div>
+          </div>
+          <div class="fish-side">
+            <div class="fish-progress-label">Bắt được</div>
+            <div class="fish-progress"><i id="fishProgressFill"></i></div>
+            <p>Giữ <b>Space / chuột / nút ⚡</b> để kéo phao lên.<br>Đưa phao vào <b style="color:#7ddb6a">vùng xanh</b>, giữ cá trong đó để lấp đầy thanh!</p>
+          </div>
+        </div>
+      </div>
+      <div id="fishPrompt" class="fish-prompt hidden">❗ CÁ CẮN CÂU! Nhấn <b>Space</b> / click ngay!</div>
+
+      <!-- Touch controls -->
+      <div id="joystick" class="joystick" aria-label="Cần di chuyển"><div id="joyKnob"></div></div>
+      <button id="actionBtn" class="action-btn" aria-label="Nút hành động">⚡</button>
+    </div>
+
+    <!-- Hotbar -->
+    <div class="hotbar-wrap">
+      <div id="hotbar" class="hotbar"></div>
+      <div class="seed-picker">🌱 Hạt đang chọn: <b id="seedLabel">Lúa mì</b> <button id="cycleSeedBtn" class="mini-btn" title="Đổi loại hạt (Q)">↻ Đổi hạt</button></div>
+    </div>
+
+    <div class="actions">
+      <button id="invBtn" class="btn brown">🎒 Túi đồ <kbd>I</kbd></button>
+      <button id="shopBtn" class="btn green">🏪 Cửa hàng <kbd>B</kbd></button>
+      <button id="questBtn" class="btn gold-btn">📜 Nhiệm vụ <kbd>J</kbd></button>
+      <button id="sleepBtn" class="btn blue">🛏️ Ngủ qua đêm</button>
+      <button id="soundBtn" class="btn gray">🔊 Âm thanh: Bật</button>
+      <button id="helpBtn" class="btn gray">❓ Cách chơi</button>
+    </div>
+    <p class="hint-line">💡 <b>PC:</b> WASD/Phím mũi tên đi, <b>1–7</b> chọn dụng cụ, <b>Space/E</b> dùng tại ô trước mặt, click vào ô để dùng từ xa. <b>Điện thoại:</b> cần analog + nút ⚡.</p>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>🚜 Vòng lặp nông trại</h3>
+      <ol>
+        <li><b>Cuốc</b> đất → <b>gieo hạt</b> → <b>tưới nước</b></li>
+        <li><b>Ngủ</b> qua đêm: cây lớn theo từng ngày</li>
+        <li><b>Thu hoạch</b> → bán lấy vàng, lên ⭐ cấp</li>
+        <li>Mua <b>gà, bò, cừu, heo</b>, cho ăn & thu sản phẩm</li>
+        <li>Ra <b>ao</b> câu cá, hoàn thành nhiệm vụ</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>🐔 Chuồng trại</h3>
+      <div id="animalSummary">Chưa có vật nuôi. Vào cửa hàng (phím <b>B</b>) mua con gà đầu tiên!</div>
+    </div>
+    <div class="panel">
+      <h3>📊 Thống kê</h3>
+      <ul id="statsList" class="stats"></ul>
+    </div>
+    <div class="panel credits">
+      <h3>🎨 Tài nguyên tham khảo</h3>
+      <p>Pixel-art trong game được <b>vẽ bằng code</b> (gốc 16×16, không dùng asset có bản quyền). Nghiên cứu cơ chế từ các game nổi tiếng:</p>
+      <ul>
+        <li><a href="https://lowbitlab.github.io/stardew-style-tileset/" target="_blank" rel="noopener">Tileset 16×16 kiểu Stardew Valley</a></li>
+        <li><a href="https://lowbitlab-pixelart.itch.io/free-cozy-farm-pixel-starter-honeyfield" target="_blank" rel="noopener">Free Cozy Farm Starter (CC0) — itch.io</a></li>
+        <li><a href="https://github.com/RetsardCo/Pixel-Ponds" target="_blank" rel="noopener">Pixel-Ponds — farm + fishing HTML5</a></li>
+      </ul>
+      <p>Muốn nâng cấp đồ họa: tải pack CC0 ở trên và thay vào hàm vẽ trong <code>js/game.js</code> (xem README).</p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  Nông Trại Pixel RPG · HTML5 Canvas + Capacitor (đóng APK bằng GitHub Actions) · Lưu tự động trên thiết bị · <a href="https://github.com/suneJQK/game-apk" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<!-- Modals -->
+<div id="modalBackdrop" class="backdrop hidden"></div>
+
+<section id="inventoryModal" class="modal hidden" role="dialog" aria-label="Túi đồ">
+  <div class="modal-head"><h2>🎒 Túi đồ</h2><button class="close-btn" data-close>✕</button></div>
+  <p class="modal-sub">Bấm <b>Bán</b> để lấy vàng ngay, <b>Ăn/Uống</b> để hồi năng lượng.</p>
+  <div id="inventoryList" class="item-grid"></div>
+</section>
+
+<section id="shopModal" class="modal hidden" role="dialog" aria-label="Cửa hàng">
+  <div class="modal-head"><h2>🏪 Cửa hàng của Ông Tư</h2><button class="close-btn" data-close>✕</button></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="seeds">🌱 Hạt giống</button>
+    <button class="tab" data-tab="animals">🐄 Vật nuôi</button>
+    <button class="tab" data-tab="supplies">🌾 Thức ăn & bán</button>
+  </div>
+  <p class="modal-sub">Ví của bạn: 🪙 <b id="shopGold">0</b> vàng</p>
+  <div id="shopList" class="item-grid"></div>
+</section>
+
+<section id="questModal" class="modal hidden" role="dialog" aria-label="Nhiệm vụ">
+  <div class="modal-head"><h2>📜 Nhiệm vụ</h2><button class="close-btn" data-close>✕</button></div>
+  <div id="questList"></div>
+</section>
+
+<section id="helpModal" class="modal hidden" role="dialog" aria-label="Cách chơi">
+  <div class="modal-head"><h2>❓ Cách chơi</h2><button class="close-btn" data-close>✕</button></div>
+  <div class="help-body">
+    <h4>⌨️ Điều khiển</h4>
+    <table>
+      <tr><td><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></td><td>Di chuyển</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>7</kbd></td><td>Chọn dụng cụ trên thanh nóng</td></tr>
+      <tr><td><kbd>Space</kbd> / <kbd>E</kbd></td><td>Dùng dụng cụ ở ô trước mặt (giữ khi câu cá)</td></tr>
+      <tr><td>Click / chạm ô đất</td><td>Dùng dụng cụ tại ô đó (trong tầm với mở rộng)</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>Đổi loại hạt giống</td></tr>
+      <tr><td><kbd>I</kbd> / <kbd>B</kbd> / <kbd>J</kbd></td><td>Túi đồ / Cửa hàng / Nhiệm vụ</td></tr>
+    </table>
+    <h4>🌱 Trồng trọt</h4>
+    <p>Cuốc đất (đất tối) → chọn hạt → gieo → tưới (đất ướt sẫm màu). Cây chỉ lớn vào đêm <b>nếu hôm đó đã tưới</b> (trời mưa sẽ tưới giúp). Thu hoạch bằng Tay ✋ khi cây ra quả. Mùa <b>Đông</b> đất đóng băng: cây ngừng lớn, ao đóng băng không câu được.</p>
+    <h4>🐄 Chăn nuôi</h4>
+    <p>Mua vật nuôi ở cửa hàng → chọn <b>Cho ăn 🌾</b> rồi chạm vào con vật (ăn lúa mì/cà rốt trong túi). Sau một lúc con vật có biểu tượng sản phẩm phía trên: gà 🥚 trứng, bò 🥛 sữa, cừu 🧶 len, heo 🍄 nấm cục. Dùng <b>Tay ✋</b> chạm để thu.</p>
+    <h4>🎣 Câu cá</h4>
+    <p>Chọn Cần câu → đến bờ ao/bến gỗ phía đông nam → dùng vào mặt nước. Chờ cá cắn (dấu ❗) rồi nhấn Space/click thật nhanh. Giữ Space để kéo phao lên, đưa phao vào vùng xanh để cá lọt thỏ không thoát!</p>
+    <h4>🛏️ Ngủ & mùa vụ</h4>
+    <p>Ngủ ở giường nhà (ô trước cửa nhà) hoặc nút Ngủ: hồi đầy năng lượng, cây lớn 1 ngày, vật nuôi đói trở lại. Một mùa = 14 ngày. Mùa thay đổi màu cỏ/cây và thời tiết.</p>
+    <button id="resetBtn" class="btn danger">🗑️ Chơi lại từ đầu (xoá lưu)</button>
+  </div>
+</section>
+
+<section id="dialogModal" class="modal small hidden" role="dialog" aria-label="Hội thoại">
+  <div class="modal-head"><h2 id="dialogTitle">💬 Ông Tư</h2><button class="close-btn" data-close>✕</button></div>
+  <p id="dialogText" class="dialog-text"></p>
+  <button id="dialogOk" class="btn green wide">👌 Hiểu rồi!</button>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

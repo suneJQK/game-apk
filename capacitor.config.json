@@ -1,0 +1,9 @@
+{
+  "appId": "com.sunejqk.nongtraipixel",
+  "appName": "Nông Trại Pixel RPG",
+  "webDir": "www",
+  "backgroundColor": "#79c25a",
+  "server": {
+    "androidScheme": "https"
+  }
+}

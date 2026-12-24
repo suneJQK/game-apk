@@ -1,0 +1,20 @@
+{
+  "name": "nong-trai-pixel-rpg",
+  "version": "1.0.0",
+  "description": "Game RPG nông trại pixel: trồng trọt, chăn nuôi, câu cá — HTML5 Canvas đóng gói Android bằng Capacitor.",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "check": "node --check www/js/data.js && node --check www/js/audio.js && node --check www/js/game.js",
+    "icon": "python3 scripts/make-icon.py",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
