@@ -64,6 +64,16 @@ window.GAME_DATA = (() => {
     { id:'van_phu', name:'Vạn Phù Quy Nhất', path:'phu', type:'C', realm:3, cost:55, cd:16, mult:3.2, desc:'Hàng chục lá phù bay quanh rồi bắn đuổi mục tiêu.', color:'#ffd7f2' },
     { id:'thien_loi', name:'Thiên Lôi Chính Pháp', path:'phu', type:'T', realm:4, cost:100, cd:60, mult:6.0, desc:'Tuyệt kỹ: 9 tia lôi giáng liên tiếp trong vùng.', color:'#cfe8ff' },
     { id:'han_tam', name:'Hàn Tâm Quyết', path:'phu', type:'B', realm:2, cost:0, cd:0, mult:0, desc:'Bị động: đòn đánh 15% đóng băng ngắn.', color:'#bfe9ff' },
+
+    // --- Mở rộng v1.2: kỹ năng Hóa Thần+ (GDD mục 5) ---
+    { id:'nhat_kiem', name:'Nhất Kiếm Phá Vạn Pháp', path:'kiem', type:'C', realm:5, cost:40, cd:9, mult:2.4, desc:'Một kiếm xuyên đường dài, sát thương dọc đường lớn, xuyên mọi mục tiêu.', color:'#ffffff' },
+    { id:'phong_kiem', name:'Phong Kiếm Tốc', path:'kiem', type:'B', realm:5, cost:0, cd:0, mult:0, desc:'Bị động: tốc độ đánh +10%.', color:'#aee7ff' },
+    { id:'thien_thu', name:'Thiên Thủ Quyền', path:'the', type:'C', realm:5, cost:30, cd:7, mult:1.8, desc:'5 phát quyền liên hoàn quanh thân, mỗi phát ×0.6, hất tung.', color:'#ffb066' },
+    { id:'liem_than', name:'Liệm Thể Thần Công', path:'the', type:'B', realm:5, cost:0, cd:0, mult:0, desc:'Bị động: giảm 10% sát thương nhận vào.', color:'#e8c07a' },
+    { id:'doc_vong', name:'Vạn Độc Phược Thiên', path:'dan', type:'C', realm:5, cost:45, cd:12, mult:1.6, desc:'Vùng độc lớn 5s, DPS cao, tích độc lên nhiều quái.', color:'#a6ff7e' },
+    { id:'doc_khi', name:'Độc Khí Hộ Thể', path:'dan', type:'B', realm:5, cost:0, cd:0, mult:0, desc:'Bị động: đòn đánh15% gây độc 3s.', color:'#7ee08a' },
+    { id:'bang_tran', name:'Huyền Băng Trận', path:'phu', type:'C', realm:5, cost:40, cd:10, mult:2.2, desc:'Bẫy băng nổ tại mục tiêu: đóng băng 60% & làm chậm vùng lớn.', color:'#bfe9ff' },
+    { id:'thien_co', name:'Thiên Cơ Mệnh Túc', path:'phu', type:'B', realm:5, cost:0, cd:0, mult:0, desc:'Bị động: chí mạng +12%.', color:'#7ec8ff' },
   ];
 
   const GONGFA = [
@@ -71,6 +81,9 @@ window.GAME_DATA = (() => {
     { key:'huyen_o', name:'Huyền Âm Hàn Quyết', grade:'Huyền', realmReq:2, bonus:{mp:0.20, speed:0.10}, desc:'Tâm pháp hệ Thủy của Băng Phong Cốc.' },
     { key:'liet_hoa', name:'Liệt Hỏa Phần Thiên Kinh', grade:'Địa', realmReq:3, bonus:{atk:0.18, crit:0.08}, desc:'Hỏa kinh ma đạo, nóng như lửa.' },
     { key:'thai_hu', name:'Thái Hư Kiếm Điển', grade:'Thiên', realmReq:4, bonus:{atk:0.28, crit:0.12, pierce:0.12}, desc:'Kiếm điển thượng cổ, rơi từ Tâm Ma.' },
+    // --- Mở rộng v1.2 ---
+    { key:'kim_cuong', name:'Kim Cương Bất Hoại Kinh', grade:'Địa', realmReq:3, bonus:{hp:0.25, atk:0.10}, desc:'Thiết thể phật môn — HP +25%, công +10%.' },
+    { key:'dao_hon', name:'Đạo Hồn Thiên Kinh', grade:'Thiên', realmReq:5, bonus:{atk:0.22, crit:0.10, mp:0.15}, desc:'Đạo thư tương truyền từ Tàn Phiến — hấp Tạp Khí hóa chân nguyên. Hạ Triệu Vô Cực để nhận.' },
   ];
 
   const BEASTS = [
@@ -80,6 +93,11 @@ window.GAME_DATA = (() => {
     { key:'xich_tuoc', name:'Xích Hỏa Tước', kind:'Chim lửa', role:'Cưỡi bay', el:'Hỏa', color:'#ff6b4a', catchFrom:'Địa Hỏa Liệt Cốc', skills:['Hỏa Vũ'], desc:'Bay qua dung nham, tăng tốc di chuyển.' },
     { key:'ngu_loi_hau', name:'Ngự Lôi Hầu', kind:'Hầu lôi', role:'Tấn công', el:'Lôi', color:'#ffe066', catchFrom:'Ma Đàn Cổ Điện', skills:['Lôi Kích Liên Hoàn'], desc:'Lôi kích liên hoàn khi chủ Nguyên Anh.' },
     { key:'dao_quang', name:'Dao Quang Lộc', kind:'Lộc linh', role:'Cưỡi đất', el:'Mộc', color:'#d7ffb0', catchFrom:'Thanh Vân Trấn', skills:['Tăng tốc tu luyện'], desc:'Chạy nhanh, linh khí quanh mình.' },
+    // --- Mở rộng v1.2: 4 linh thú map mới ---
+    { key:'bach_ho', name:'Bạch Hổ Kim Thú', kind:'Kim hổ', role:'Tấn công + Chí mạng', el:'Kim', color:'#ffe066', catchFrom:'Vạn Kiếm Mộ Địa tinh anh', skills:['Trảm Phong','Kim Trảo'], desc:'+5% chí mạng cho chủ (×sao). Dệt vằn trắng như tuyết kiếm.' },
+    { key:'xich_long', name:'Xích Long Hỏa Long', kind:'Hỏa long', role:'Tấn công + Cưỡi bay', el:'Hỏa', color:'#ff6b4a', catchFrom:'Quy Khư Biên Giới tinh anh', skills:['Long Hỏa Phun','Hỏa Long Trảo'], desc:'Cưỡi bay qua vực nứt, đòn xa là hỏa cầu.' },
+    { key:'huyen_vu', name:'Huyền Vũ Thần Quy', kind:'Thần quy', role:'Khiên hộ', el:'Thủy', color:'#7ec8ff', catchFrom:'Quy Khư Biên Giới tinh anh', skills:['Huyền Giáp','Trấn Hải'], desc:'Tạo khiên định kỳ lớn hơn Tuyết Quy cho chủ.' },
+    { key:'thien_ma', name:'Thiên Mã Lôi Vân', kind:'Lôi mã', role:'Cưỡi bay', el:'Lôi', color:'#cfe8ff', catchFrom:'Hư Không Tiễn Thủ tinh anh', skills:['Lôi Đạp','Vân Bộ'], desc:'Ngựa sấm bay nhanh nhất — mở bay sớm như Xích Hỏa Tước.' },
   ];
 
   const ITEMS = {
@@ -91,6 +109,13 @@ window.GAME_DATA = (() => {
     bang_nguyen:{ name:'Băng Nguyên Thảo', desc:'Nguyên liệu Trúc Cơ Đan (quest).', price:60, color:'#bfe9ff' },
     yeu_dan:{ name:'Yêu Đan', desc:'Luyện hóa khi đả tọa cho tu vi lớn.', price:50, color:'#ff9a4d' },
     ma_hach:{ name:'Ma Hạch', desc:'Nguyên liệu đột phá Kim Đan.', price:200, color:'#c792ff' },
+    // --- Mở rộng v1.2 (GDD mục 6-8) ---
+    kiem_poi:{ name:'Cổ Kiếm Phôi', desc:'Phôi kiếm vạn năm ở Vạn Kiếm Mộ Địa — dùng cho nhiệm vụ & tế luyện kiếm.', price:180, color:'#cfe4ee' },
+    hon_pha:{ name:'Hồn Phách', desc:'Hồn chất rớt từ vực nứt Quy Khư — nguyên liệu tế luyện pháp bảo.', price:260, color:'#c792ff' },
+    thien_nghe:{ name:'Thiên Ngoại Vẫn Thiết', desc:'Nguyên liệu cường hóa +13→+15 (GDD mục 7) — rất hiếm.', price:800, color:'#9fb4d8' },
+    phuc_mach:{ name:'Phục Mạch Đan', desc:'+25 Độ bền kinh mạch. Dùng ở Túi.', price:200, color:'#7ee08a' },
+    bo_nguyen:{ name:'Bổ Nguyên Đan', desc:'Hồi 100% HP. Dùng ở Túi.', price:150, color:'#ff8fa3' },
+    thien_tho:{ name:'Thiên Thọ Đan', desc:'Giảm 15 tuổi — chống hết thọ nguyên trước hạn.', price:500, color:'#ffd75e' },
   };
 
   const ZONES = [
@@ -100,6 +125,9 @@ window.GAME_DATA = (() => {
     { key:'hoa_coc', name:'Địa Hỏa Liệt Cốc', x:900, y:0, w:700, h:800, ground:'#5b3a2e', ground2:'#4c2f24', decor:'lava', hazard:'lava', desc:'Dung nham — cần Ngự Kiếm bay qua (Trúc Cơ).' },
     { key:'ma_dien', name:'Ma Đàn Cổ Điện', x:1600, y:800, w:800, h:1000, ground:'#3b2b4d', ground2:'#31233f', decor:'ma', desc:'Đấu trường Hộ Pháp Ma Tướng ở trung tâm điện.' },
     { key:'van_hai', name:'Vân Hải Tiên Đảo', x:1600, y:0, w:800, h:800, ground:'#9fc6d8', ground2:'#8fb4c9', decor:'cloud', desc:'Nơi Nguyên Anh xuất khiếu (chương sau).' },
+    // --- Mở rộng v1.2: 2 map cuối (GDD mục 3) ---
+    { key:'van_kiem', name:'Vạn Kiếm Mộ Địa', x:2400, y:0, w:800, h:900, ground:'#4a4560', ground2:'#3f3a52', decor:'ma', realm:4, desc:'Rừng kiếm cắm ngược — Kiếm Ý quét theo nhịp, rớt Cổ Kiếm Phôi. Vào từ Vân Hải Tiên Đảo (cửa đông). Cảnh giới: Kim Đan → Hóa Thần.' },
+    { key:'quy_khu', name:'Quy Khư Biên Giới', x:2400, y:900, w:800, h:900, ground:'#241a33', ground2:'#1c142a', decor:'ma', hazard:'void', realm:5, desc:'Khe nứt Đạo Hồn + Vành Đai Lôi Vực — Triệu Vô Cực trấn giữ Hạch Quy Khư. Vào từ Ma Đàn (cửa đông). Cảnh giới: Hóa Thần → Độ Kiếp.' },
   ];
 
   const QUESTS = [
@@ -112,7 +140,12 @@ window.GAME_DATA = (() => {
     { id:'q6', chapter:'Chương 2 · Trúc Cơ', title:'Hạ Băng Tâm Yêu Vương', desc:'Ở sâu Hàn Băng Tuyết Cốc.', need:{boss:'bang_tam'}, target:{x:450,y:300}, reward:{stones:500, beast:'tuyet_quy', gongfa:'huyen_o', text:'Tuyết Quy + Huyền Âm Hàn Quyết'} },
     { id:'q7', chapter:'Chương 3 · Kim Đan', title:'Kết Đan — qua Địa Hỏa & Ma Đàn', desc:'Đạt Kim Đan, bay qua dung nham tới Ma Đàn Cổ Điện, hạ Hộ Pháp Ma Tướng.', need:{boss:'ho_phap'}, target:{x:2000,y:1300}, reward:{stones:1000, beast:'ngu_loi_hau', text:'Ngự Lôi Hầu gia nhập'} },
     { id:'q8', chapter:'Chương 4 · Nguyên Anh', title:'Đối mặt Tâm Ma tiền thế', desc:'Đột phá Kim Đan Đỉnh → Nguyên Anh: đánh bản sao chính mình (dùng lại build của bạn).', need:{realm:4}, target:{x:2000,y:400}, reward:{gongfa:'thai_hu', text:'Thái Hư Kiếm Điển'} },
+    // --- Mở rộng v1.2: Hồi V-VI (GDD mục 1) ---
+    { id:'q9', chapter:'Chương 5 · Vạn Kiếm', title:'Chém kiếm trong Vạn Kiếm Mộ Địa', desc:'Vào Vạn Kiếm Mộ Địa (cửa đông từ Vân Hải Tiên Đảo), hạ kiếm linh/mộ vệ thu 3 Cổ Kiếm Phôi.', need:{item:'kiem_poi', n:3}, target:{x:2700,y:400}, reward:{stones:600, pill:'tu_khi', text:'600 LT + Tụ Khí Đan'} },
+    { id:'q10', chapter:'Chương 5 · Hóa Thần', title:'Đột phá Hóa Thần', desc:'Tu đủ tu vi rồi đột phá Hóa Thần — Độ Bền Kinh Mạch thấp sẽ kéo tỉ lệ, nhớ Phục Mạch Đan.', need:{realm:5}, target:{x:2800,y:1300}, reward:{stones:1000, text:'1000 LT — Hóa Thần khai mắt'} },
+    { id:'q11', chapter:'Chương 6 · Quy Khư', title:'Hạ Triệu Vô Cực — Hạch Quy Khư', desc:'Ở sâu Quy Khư Biên Giới (cửa đông Ma Đàn). hắn muốn tái sinh Đạo Hồn — chặn hắn trước khi Thiên Kiếp trút xuống.', need:{boss:'trieu_vo_cuc'}, target:{x:2850,y:1350}, reward:{stones:2000, gongfa:'dao_hon', text:'2000 LT + Đạo Hồn Thiên Kinh'} },
+    { id:'q12', chapter:'Chương 6 · Phi Thăng', title:'Vấn Đỉnh Cửu Thiên — Phi Thăng', desc:'Đột phá từ Độ Kiếp lên Chân Tiên viên mãn. Đây là kết Bổ Thiên: tự tay bịt lại Vết Nứt Quy Khư.', need:{realm:10}, target:{x:2000,y:430}, reward:{stones:5000, text:'5000 LT — Chân Tiên viên mãn, kết thúc Bổ Thiên!'} },
   ];
 
-  return { REALMS, BREAK_BASE, ROOTS, PATHS, SKILLS, GONGFA, BEASTS, ITEMS, ZONES, QUESTS, WORLD:{w:2400,h:1800} };
+  return { REALMS, BREAK_BASE, ROOTS, PATHS, SKILLS, GONGFA, BEASTS, ITEMS, ZONES, QUESTS, WORLD:{w:3200,h:1800} };
 })();

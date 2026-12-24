@@ -46,6 +46,10 @@ Hoặc mở trực tiếp `index.html` trên trình duyệt hiện đại (một
 - **Linh thú:** đi theo tự đánh/hỗ trợ/khiên/cưỡi bay, thu phục bằng F.
 - **Luyện đan/phường thị:** mua/bán đan dược, Hồi Nguyên Đan, Tụ Khí Đan, Thanh Tâm Đan, Phá Cảnh Đan.
 - **Âm thanh:** tổng hợp bằng Web Audio (đàn tranh ngũ cung, chuông, kiếm, sấm) — không cần file nhạc.
+- **Mở rộng v1.2:** 2 map cuối (Vạn Kiếm Mộ Địa, Quy Khư Biên Giới) + boss Triệu Vô
+  Cực, nhiệm vụ Hồi V-VI (q9→q12), 8 kỹ năng Hóa Thần+, 4 linh thú, 6 bậc trang bị
+  theo GDD, 6 vật phẩm mới, **Đạo Tâm & Độ bền kinh mạch** trong công thức đột phá.
+  Chi tiết: `docs/tu-tien-pixel/07-mo-rong-noi-dung.md`.
 - **Lưu game:** tự động vào `localStorage`, có nút Tiếp tục khi vào lại.
 - **Đồ họa:** pixel vẽ bằng code Canvas, Y-sorting, ngày/đêm, minimap, mũi tên nhiệm vụ. Chạy được trên GitHub Pages (static).
 

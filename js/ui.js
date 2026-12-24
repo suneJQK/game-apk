@@ -47,6 +47,7 @@ window.UI = (() => {
     $('ageText').textContent=st.age;
     $('demonText').textContent=Math.round(st.innerDemon);
     $('demonText').style.color=st.innerDemon>=80?'#ff8a7a':st.innerDemon>=60?'#ffd75e':'#cfe8d2';
+    if($('daoTamText')){ $('daoTamText').textContent=Math.round(st.daoTam??50); $('daoTamText').style.color=(st.kinhMach??100)<60?'#ff8a7a':(st.daoTam??50)>=70?'#7ee08a':'#cfe8d2'; }
     const full = st.realm<10 && st.cult>=need;
     $('btnBreak').classList.toggle('hidden',!full);
     // nút kỹ năng: tên + hồi chiêu
@@ -74,7 +75,7 @@ window.UI = (() => {
   function updateQuestHUD(){
     const st=S(); if(!st) return;
     const q=D().QUESTS[st.questIdx];
-    if(!q){ $('questTitle').textContent='🌌 Phi Thăng (chương sau)'; $('questDesc').textContent='Tới Vân Hải Tiên Đảo tu luyện Nguyên Anh+ để mở Linh Giới.'; $('questDist').textContent=''; return; }
+    if(!q){ $('questTitle').textContent='🌌 Tiên lộ viên mãn — Luân Hồi?'; $('questDesc').textContent='Đã hết chương hiện có. Tu tiếp tới Chân Tiên, hoặc chơi lại (giữ linh thú/công pháp/linh thạch).'; $('questDist').textContent=''; return; }
     $('questTitle').textContent=q.chapter+' · '+q.title;
     $('questDesc').textContent=q.desc;
     const P=G().player;
@@ -104,6 +105,8 @@ window.UI = (() => {
       ['Linh căn',`${st.rootName} (${st.rootEl}) · tốc ×${st.rootSpeed}`],
       ['Đạo lộ',D().PATHS[st.path].name+' — '+D().PATHS[st.path].perk],
       ['Kim Đan',st.coreGrade||'Chưa kết đan'],['Tâm Ma',Math.round(st.innerDemon)+' / 100'],['Nhân Quả',st.karma],
+      ['Đạo Tâm',Math.round(st.daoTam??50)+' / 100'+((st.daoTam??50)>=70?' · (+tỉ lệ đột phá)':' · làm truyện/đả tọa để lên')],
+      ['Độ bền kinh mạch',Math.round(st.kinhMach??100)+' / 100'+((st.kinhMach??100)<60?' · ⚠ áp lực kéo tỉ lệ đột phá':' · dùng Phục Mạch Đan để hồi')],
       ['— Chiến đấu —',''],['Công kích',der.atk],['Phòng thủ',der.def],
       ['Chí mạng',Math.round(der.crit*100)+'% (DMG ×'+der.critDmg.toFixed(2)+')'],
       ['HP / MP cực đại',`${der.maxHp} / ${der.maxMp}`],
@@ -165,7 +168,7 @@ window.UI = (() => {
     if(tab==='bag'){
       const rows=Object.entries(D().ITEMS).map(([k,it])=>{
         const n=st.items[k]||0;
-        const usable=['hoi_nguyen','tu_khi','thanh_tam'].includes(k);
+        const usable=['hoi_nguyen','tu_khi','thanh_tam','phuc_mach','bo_nguyen','thien_tho'].includes(k);
         return `<div class="card"><h4>${esc(it.name)} × ${n}</h4><small>${esc(it.desc)}</small><br>
         ${usable&&n>0?`<button data-act="useitem" data-id="${k}">Dùng</button>`:''}
         ${n>0&&k!=='hoi_nguyen'?`<button class="sec" data-act="sellitem" data-id="${k}">Bán (${it.price} LT/vật)</button>`:''}</div>`;
@@ -225,7 +228,7 @@ window.UI = (() => {
     $('phaCount').textContent=st.items.pha_canh||0;
     $('breakInfo').innerHTML=`<p><b>${esc(G().realmName(st))}</b> → <b>${esc(isMajor?D().REALMS[st.realm+1].name:D().REALMS[st.realm].subNames[G().isLastSub(st)?0:st.sub+1]||'')}</b></p>
       <p>Tỉ lệ thành công hiện tại: <b style="color:#ffd75e">${Math.round(info.rate*100)}%</b><br>
-      <small>Căn bản ${Math.round(info.base*100)}% + Ngộ tính/Tâm cảnh + bảo hiểm thất bại ${Math.round((st.failAdd||0)*100)}% + ${$('chkPhaCanh').checked?'Phá Cảnh Đan +20%':'chưa dùng đan'}</small></p>
+      <small>Căn bản ${Math.round(info.base*100)}% + Ngộ tính/Tâm cảnh + bảo hiểm thất bại ${Math.round((st.failAdd||0)*100)}% + ${$('chkPhaCanh').checked?'Phá Cảnh Đan +20%':'chưa dùng đan'} · Đạo Tâm ${Math.round(st.daoTam??50)} (${((st.daoTam??50)-50)*0.25>=0?'+':''}${(((st.daoTam??50)-50)*0.25).toFixed(1)}%) · Kinh mạch ${Math.round(st.kinhMach??100)}${(st.kinhMach??100)<60?' (bị áp lực −'+(Math.max(0,60-(st.kinhMach??100))*0.4).toFixed(1)+'%)':''}</small></p>
       ${isMajor?'<p style="color:#bfe9ff">⚡ Đại cảnh có <b>Lôi Kiếp</b> thật trên map (~'+(5+st.realm*1.2).toFixed(0)+' giây) — sống sót rồi mới xét tỉ lệ. Nguyên Anh còn có <b>Tâm Ma</b>.</p>':'<p style="color:#bfe9ff">Tiểu cảnh: vận công 1 giây là đột phá.</p>'}
       <p><small>Thất bại: mất tu vi, Tâm Ma tăng. Thành công mở khóa kỹ năng/công pháp mới.</small></p>`;
     $('breakModal').classList.remove('hidden');

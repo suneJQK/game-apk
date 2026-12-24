@@ -33,7 +33,7 @@ function defaultState(name,gender,path,root){
   return {
     v:1, name, gender, path, rootKey:root.key, rootName:root.name, rootEl:root.el, rootSpeed:root.speed,
     realm:1, sub:0, cult:0, failAdd:0, coreGrade:null,
-    age:16, innerDemon:0, karma:0,
+    age:16, innerDemon:0, karma:0, daoTam:50, kinhMach:100,
     stones:50, items:{hoi_nguyen:3, tu_khi:0, pha_canh:0, thanh_tam:0, linh_thao:0, bang_nguyen:0, yeu_dan:0, ma_hach:0},
     atkBase:{ canCot:12, linhMach:10, linhY:10, ngoTinh:14, tamCanh:10, thanPhap:10, khiVan:10 },
     hp:0, mp:0, hpPct:1,
@@ -74,10 +74,12 @@ function recalc(){
   for(const k in st.gearEquipped){ const g=st.gearEquipped[k]; if(!g) continue;
     gearB.atk+=g.atk||0; gearB.def+=g.def||0; gearB.hp+=g.hp||0; gearB.mp+=g.mp||0; gearB.crit+=g.crit||0; }
   const beast = st.beasts.find(b=>b.key===st.beastActive);
-  let beastDef=0, beastSpeed=0, beastAtk=0;
+  let beastDef=0, beastSpeed=0, beastAtk=0, beastCrit=0;
   if(beast){ const bd=D.BEASTS.find(b=>b.key===beast.key);
     if(bd&&bd.key==='tuyet_quy') beastDef=0.12*beast.star;
+    if(bd&&bd.key==='huyen_vu') beastDef=0.16*beast.star;
     if(bd&&bd.key==='dao_quang') beastSpeed=0.18*beast.star;
+    if(bd&&bd.key==='bach_ho') beastCrit=0.05*beast.star;
     if(bd) beastAtk=0.18*beast.star; }
   const has=(id)=>st.passiveSkills.includes(id);
   const maxHp=Math.round((95 + st.realm*150 + st.sub*35 + A.canCot*7) * (1+(pathBonus.hp||0)) * (1+(gfB.hp||0)) + gearB.hp);
@@ -85,8 +87,9 @@ function recalc(){
   let atk=(12 + st.realm*20 + st.sub*6 + A.linhY*0.9 + A.linhMach*0.4 + gearB.atk) * (1+(gfB.atk||0)+(pathBonus.atk||0));
   if(P.phapTuongT>0) atk*=1.6;
   if(P.haoKietT>0) atk*=0.7;
-  let crit=0.05 + (pathBonus.crit||0) + (gfB.crit||0) + gearB.crit + st.realm*0.008;
+  let crit=0.05 + (pathBonus.crit||0) + (gfB.crit||0) + gearB.crit + st.realm*0.008 + beastCrit;
   if(has('kiem_tam')) crit+=0.10;
+  if(has('thien_co')) crit+=0.12;
   const critDmg=1.5 + (has('kiem_tam')?0.30:0);
   let def=(3 + st.realm*6 + A.canCot*0.45 + gearB.def) * (1+(pathBonus.def||0)) * (1+beastDef);
   if(has('tho_giap')) def*=1.15;
@@ -106,7 +109,8 @@ function buildWorld(){
   const houses=[{x:180,y:1220,w:130,h:90},{x:520,y:1200,w:120,h:85},{x:300,y:1560,w:140,h:95},{x:560,y:1520,w:110,h:80},{x:140,y:1480,w:100,h:80}];
   houses.forEach(h=>{ decor.push({type:'house',...h}); obstacles.push({x:h.x+h.w/2,y:h.y+h.h-14,r:52}); });
   // Bồ đoàn đá thức tỉnh + bồ đoàn đả tọa + NPC
-  decor.push({type:'stone',x:380,y:1380},{type:'mat',x:380,y:1490},{type:'mat',x:1150,y:1550},{type:'mat',x:450,y:760},{type:'mat',x:1250,y:420},{type:'mat',x:2000,y:1250},{type:'mat',x:2000,y:430});
+  decor.push({type:'stone',x:380,y:1380},{type:'mat',x:380,y:1490},{type:'mat',x:1150,y:1550},{type:'mat',x:450,y:760},{type:'mat',x:1250,y:420},{type:'mat',x:2000,y:1250},{type:'mat',x:2000,y:430},
+    {type:'mat',x:2650,y:250},{type:'mat',x:3050,y:1600}); // map mở rộng: bồ đoàn Vạn Kiếm / Quy Khư
   npcs=[
     {name:'Trưởng lão Vân Hạc',x:430,y:1395,color:'#e8e3c8',role:'van_hac'},
     {name:'Sư tỷ Lạc Tuyết',x:350,y:1465,color:'#ffd7ec',role:'lac_tuyet'},
@@ -128,6 +132,8 @@ function buildWorld(){
   addTrees(D.ZONES[4],'pillar',26,[]);
   addTrees(D.ZONES[3],'rock',40,[]);
   addTrees(D.ZONES[5],'cloud',20,[]);
+  addTrees(D.ZONES[6],'pillar',26,[{x:2700,y:400},{x:2650,y:250}]);
+  addTrees(D.ZONES[7],'rock',34,[{x:2850,y:1350},{x:3050,y:1600}]);
   // Hang đỏ Bí cảnh Huyết Nha + Ma Đàn
   decor.push({type:'cave',x:1520,y:1120},{type:'ma_gate',x:2000,y:1050});
   // Thảo dược
@@ -158,6 +164,11 @@ const ETYPES={
   ma_soldier:{name:'Ma binh',hp:280,dmg:24,spd:100,r:19,color:'#8a6bc9',range:'melee'},
   ma_archer:{name:'Ma cung thủ',hp:220,dmg:26,spd:80,r:18,color:'#5e4a8a',range:'ranged'},
   crane:{name:'Vân hạc tiên',hp:420,dmg:32,spd:120,r:20,color:'#f2e9ff',range:'ranged'},
+  // map mở rộng v1.2: Vạn Kiếm Mộ Địa + Quy Khư Biên Giới
+  sword_ghost:{name:'Kiếm Linh',hp:520,dmg:34,spd:115,r:19,color:'#cfe4ee',range:'ranged'},
+  tomb_guard:{name:'Mộ Vệ',hp:640,dmg:40,spd:75,r:24,color:'#8a82a8',range:'melee'},
+  rift_stalker:{name:'Vực Nhung',hp:820,dmg:46,spd:120,r:21,color:'#b48cff',range:'melee'},
+  void_shooter:{name:'Hư Không Tiễn Thủ',hp:600,dmg:44,spd:85,r:19,color:'#7ec8ff',range:'ranged'},
 };
 function spawnEnemy(type,x,y,opts={}){
   const t=ETYPES[type]||ETYPES.boar;
@@ -165,7 +176,7 @@ function spawnEnemy(type,x,y,opts={}){
   const e={type,x,y,ax:x,ay:y,vx:0,vy:0,
     name:opts.name||t.name, maxHp:Math.round(t.hp*scale*(opts.hpMul||1)), hp:0,
     dmg:Math.round(t.dmg*scale*(opts.dmgMul||1)), spd:t.spd, r:opts.r||t.r, color:opts.color||t.color,
-    range:t.range, isBoss:!!opts.boss, bossKey:opts.bossKey||null, phase:1, elite:!!opts.elite,
+    range:t.range, isBoss:!!opts.boss, bossKey:opts.bossKey||null, beastKey:opts.beastKey||null, phase:1, elite:!!opts.elite,
     atkCd:rnd(0.4,1.2), wanderT:rnd(0,2), burnT:0, burnDps:0, poisonT:0, poisonDps:0,
     slowT:0, freezeT:0, stunT:0, dead:false, respawnT:0, flashT:0, patternT:2, patternI:0,
     chargeT:0, chargeDx:0, chargeDy:0, homingProj:null };
@@ -182,11 +193,19 @@ function spawnZonePacks(){
   const z4=D.ZONES[4]; z4.realm=3; put(z4,'ma_soldier',14); put(z4,'ma_archer',8);
   const z5=D.ZONES[5]; z5.realm=4; put(z5,'crane',10);
   put(D.ZONES[0],'boar',3);
+  // map mở rộng v1.2
+  put(D.ZONES[6],'sword_ghost',12); put(D.ZONES[6],'tomb_guard',8);
+  put(D.ZONES[7],'rift_stalker',12); put(D.ZONES[7],'void_shooter',8);
   // Elite mang linh thu (bat bang F khi yeu mau)
   spawnEnemy('bamboo',1000,1500,{name:'Thanh Vũ Linh Hồ',beastKey:'thanh_vu',elite:true,hpMul:3,realm:2});
   spawnEnemy('wolf',700,650,{name:'Tuyết Bối Tiểu Quy',beastKey:'tuyet_quy',elite:true,hpMul:3,realm:2});
   spawnEnemy('imp',1250,500,{name:'Xích Hỏa Tước',beastKey:'xich_tuoc',elite:true,hpMul:3,realm:3});
   spawnEnemy('boar',900,1350,{name:'Dao Quang Lộc',beastKey:'dao_quang',elite:true,hpMul:2.5,realm:1});
+  // tinh anh map mở rộng — thu bằng F khi <25% máu
+  spawnEnemy('sword_ghost',2650,700,{name:'Bạch Hổ Kim Thú',beastKey:'bach_ho',elite:true,hpMul:3,realm:4});
+  spawnEnemy('rift_stalker',3050,1450,{name:'Xích Long Hỏa Long',beastKey:'xich_long',elite:true,hpMul:3.5,realm:5});
+  spawnEnemy('void_shooter',2550,1150,{name:'Huyền Vũ Thần Quy',beastKey:'huyen_vu',elite:true,hpMul:3,realm:5});
+  spawnEnemy('void_shooter',3100,1000,{name:'Thiên Mã Lôi Vân',beastKey:'thien_ma',elite:true,hpMul:3,realm:5});
   // Boss co dinh
   spawnBosses();
 }
@@ -199,6 +218,7 @@ function spawnBosses(){
   mk('huyet_nha','Huyết Nha — Chúa tể Bí Cảnh','bamboo',1540,1250,'#c73e3e',1,9,40);
   mk('bang_tam','Băng Tâm Yêu Vương','ice',450,300,'#bfe9ff',2,12,44);
   mk('ho_phap','Hộ Pháp Ma Tướng','ma_soldier',2000,1250,'#8a2be2',3,16,48);
+  mk('trieu_vo_cuc','Triệu Vô Cực — Chưởng Ngự Hạch Quy Khư','rift_stalker',2850,1350,'#e8e3c8',5,22,50);
 }
 /* ---------- Hieu ung / float / queue ---------- */
 function addFloat(x,y,text,color='#fff',big=false){ floats.push({x,y,text,color,big,t:0,life:big?1.1:0.8}); if(floats.length>60)floats.shift(); }
@@ -241,6 +261,7 @@ function damageEnemy(e,raw,src={}){
   if(crit){ Sfx.crit(); hitstopT(0.05);} else Sfx.hit();
   // bị động Hàn Tâm
   if(src.friendly!==false && S.passiveSkills.includes('han_tam') && Math.random()<0.15) e.freezeT=Math.max(e.freezeT,0.8);
+  if(src.friendly!==false && S.passiveSkills.includes('doc_khi') && Math.random()<0.15){ e.poisonT=3; e.poisonDps=Math.max(e.poisonDps, raw*0.25); addFloat(e.x,e.y-34,'Độc','#a6ff7e'); }
   // hút máu nhẹ cho đạo Hỏa/Đao — dùng chung: dan tu hoi chu khi danh
   if(src.friendly!==false && S.path==='dan') healPlayer(dmg*0.03,true);
   if(e.isBoss) checkBossPhase(e);
@@ -257,6 +278,7 @@ function damagePlayer(raw,srcX,srcY){
   if(trib && trib.phase==='die') return;
   let dmg=raw;
   if(P.batDongT>0) dmg*=0.4;
+  if(S.passiveSkills.includes('liem_than')) dmg*=0.9;
   dmg=Math.max(1, dmg - DER.def*0.45);
   // khiên Hộ Thể
   if(S.passiveSkills.includes('ho_the') && P.shield>0){ const absorb=Math.min(P.shield,dmg); P.shield-=absorb; dmg-=absorb; }
@@ -336,6 +358,7 @@ function tryAttack(){
   }
   P.atkCd=Math.max(0.18, 0.34 - S.realm*0.012);
   if(P.phapTuongT>0) P.atkCd*=0.65;
+  if(S.passiveSkills.includes('phong_kiem')) P.atkCd*=0.9;
   // Đạp Vân (bị động thân pháp của Kiếm qua skill gốc) - chỉ mô tả, dash có sẵn
 }
 function tryDash(){
@@ -384,6 +407,11 @@ function castSkill(id){
     case 'bang_phong': aoeDamage(P.x,P.y,230,baseDmg,{color:col,slow:3,slowF:0.5,freeze:0.35}); Sfx.ice(); break;
     case 'van_phu': P.rage=0; for(let i=0;i<8;i++) after(i*0.14,()=>{ const tt=nearestEnemy(P.x,P.y,620); const aa=tt?angTo(P,tt):P.face+rnd(-0.6,0.6); spawnProj(P.x,P.y-14,aa,baseDmg*0.55,{color:col,type:'fu',homing:0.9,speed:700}); }); centerMsg('📜 VẠN PHÙ QUY NHẤT 📜',1000); break;
     case 'thien_loi': P.rage=0; for(let i=0;i<9;i++) after(i*0.22,()=>{ lightningStrike(P.x+rnd(-260,260),P.y+rnd(-200,200),baseDmg,95); }); addShake(7); centerMsg('🌩 THIÊN LÔI CHÍNH PHÁP 🌩',1200); break;
+    // --- mở rộng v1.2: Hóa Thần+ ---
+    case 'nhat_kiem': spawnProj(P.x,P.y-12,ang,baseDmg,{color:col,type:'sword',pierce:99,speed:1000,r:14,life:1.1}); addShake(6); hitstopT(0.06); centerMsg('⚔ NHẤT KIẾM PHÁ VẠN PHÁP ⚔',900); break;
+    case 'thien_thu': for(let i=0;i<5;i++) after(i*0.12,()=>{ aoeDamage(P.x,P.y,110,baseDmg*0.6,{color:col,knock:P}); }); addShake(4); break;
+    case 'doc_vong': fxZones.push({type:'poison',x:P.x,y:P.y,r:185,t:0,life:5,dps:baseDmg*0.9}); burst(P.x,P.y,col,26,240,0.7,4); Sfx.pill(); break;
+    case 'bang_tran': { const tx=target?target.x:P.x+Math.cos(ang)*200, ty=target?target.y:P.y+Math.sin(ang)*200; telegraph(tx,ty,160,0.5,'rgba(120,200,255,'); after(0.5,()=>{ aoeDamage(tx,ty,160,baseDmg,{color:col,freeze:0.6,slow:3,slowF:0.5}); Sfx.ice(); }); break; }
     default: spawnProj(P.x,P.y-12,ang,baseDmg,{color:col});
   }
   S.skillCd[id]=d.cd||3;
@@ -414,7 +442,9 @@ function breakthroughRate(usePha){
   else base = D.BREAK_BASE[clamp(nextRealm+1,0,9)] ?? 0.5;
   // BREAK_BASE index: luc realm=1 (LuyenKhi last) -> 2 => 0.70 dung.
   let r=base + clamp(S.atkBase.ngoTinh*0.008,0,0.12) + clamp(S.atkBase.tamCanh*0.005,0,0.06)
-      + (usePha?0.20:0) + (S.failAdd||0);
+      + (usePha?0.20:0) + (S.failAdd||0)
+      // GDD mục 2: Đạo Tâm & Độ bền kinh mạch
+      + ((S.daoTam??50)-50)*0.0025 - Math.max(0,60-(S.kinhMach??100))*0.004;
   if((S.rootKey==='thien'||S.rootKey==='bien_di') && S.realm===2 && isMajor) r+=0.10; // khong nut that toi Kim Dan
   if(S.rootKey==='hon_don') r+=0.05;
   return {rate:clamp(r,0.05,0.97), isMajor, base};
@@ -450,6 +480,7 @@ function finishBreakthrough(ok,rate){
         if(S.rootKey==='hon_don') S.coreGrade='Thiên Kiếp Đan (hoa văn kiếp vân)';
       }
       S.atkBase.canCot+=2; S.atkBase.ngoTinh+=2; S.atkBase.tamCanh+=2;
+      S.kinhMach=clamp((S.kinhMach??100)+4,0,100); // đột phá thành công: kinh mạch bền hơn
       centerMsg(`🎉 ĐỘT PHÁ: ${realmName(S)} 🎉\n${S.coreGrade?'Kim Đan: '+S.coreGrade:''}`,2800);
     } else {
       S.sub++;
@@ -466,6 +497,7 @@ function finishBreakthrough(ok,rate){
     const major=isLastSub(S)&&S.realm>=1;
     loseCultivation(major?rnd(0.3,0.6):0.25);
     S.innerDemon=clamp(S.innerDemon+(major?8:5),0,100);
+    S.kinhMach=clamp((S.kinhMach??100)-(major?12:6),0,100); // thất bại làm tổn kinh mạch
     S.failAdd=clamp((S.failAdd||0)+0.12,0,0.36);
     centerMsg('💥 Đột phá thất bại!\nTu vi hao tổn, Tâm Ma tăng. Lần sau +12%.',2400);
     Sfx.hurt(); addShake(8);
@@ -548,10 +580,12 @@ function killEnemy(e,src){
   S.kills++;
   if(zone.key==='truc_hai') S.killsTruc++;
   // Rơi đồ
-  const dropRates={'thanh_truc':0.025,'truc_hai':0.05,'bang_coc':0.09,'hoa_coc':0.10,'ma_dien':0.12,'van_hai':0.13};
+  const dropRates={'thanh_truc':0.025,'truc_hai':0.05,'bang_coc':0.09,'hoa_coc':0.10,'ma_dien':0.12,'van_hai':0.13,'van_kiem':0.14,'quy_khu':0.16};
   if(Math.random()< (dropRates[zone.key]||0.05) || isBoss) giveGear(rollGear(isBoss?1.6:1,isBoss));
   if(Math.random()<0.16) addItem('linh_thao',1);
   if(zone.key==='bang_coc'&&Math.random()<0.3) addItem('bang_nguyen',1);
+  if(zone.key==='van_kiem'&&Math.random()<0.24) addItem('kiem_poi',1);
+  if(zone.key==='quy_khu'&&Math.random()<0.20) addItem('hon_pha',1);
   if(Math.random()<0.04) addItem('hoi_nguyen',1);
   if(Math.random()<0.03) addItem('thanh_tam',1);
   if(isBoss && Math.random()<0.25) addItem('tu_khi',1);
@@ -607,6 +641,7 @@ function checkQuests(){
       if(r.gongfa && !S.gongfaOwned.includes(r.gongfa)){ S.gongfaOwned.push(r.gongfa); toast(`Công pháp mới: ${D.GONGFA.find(g=>g.key===r.gongfa).name}`,'#ffd75e'); }
       toast(`📜 Hoàn thành: ${q.title} — ${r.text||''}`,'#ffd75e');
       centerMsg(`📜 ${q.title}\n${r.text||''}`,2200); Sfx.level();
+      S.daoTam=clamp((S.daoTam??50)+2,0,100); // làm truyện nối Đạo Tâm
       S.questIdx++;
       advanced=true;
     }
@@ -698,14 +733,14 @@ function updateBeast(dt){
   be.x+=(tx-be.x)*Math.min(1,dt*4); be.y+=(ty-be.y)*Math.min(1,dt*4);
   be.atkCd-=dt;
   // hỗ trợ: Tuyết quy tạo khiên định kỳ; Tiểu Hỏa hồi chủ nhẹ
-  if(bd.key==='tuyet_quy' && Math.random()<dt*0.08){ P.shield=clamp(P.shield+DER.maxHp*0.06,0,DER.maxHp*0.5); }
+  if((bd.key==='tuyet_quy'||bd.key==='huyen_vu') && Math.random()<dt*(bd.key==='huyen_vu'?0.10:0.08)){ P.shield=clamp(P.shield+DER.maxHp*(bd.key==='huyen_vu'?0.09:0.06),0,DER.maxHp*0.5); }
   if(bd.key==='tieu_hoa' && Math.random()<dt*0.05) healPlayer(DER.maxHp*0.02,true);
   const target=nearestEnemy(be.x,be.y,360);
   if(target && be.atkCd<=0){
     be.atkCd=2.0 - Math.min(0.8,bd.star*0.15);
     const dmg=DER.atk*DER.beastAtk*2.2*(1+(bd.lv-1)*0.1);
     const a=angTo(be,target);
-    spawnProj(be.x,be.y-8,a,Math.max(4,dmg),{friendly:true,color:def.color,type:bd.key==='tieu_hoa'?'fire':bd.key==='ngu_loi_hau'?'bolt':'bolt',speed:560,src:be});
+    spawnProj(be.x,be.y-8,a,Math.max(4,dmg),{friendly:true,color:def.color,type:(bd.key==='tieu_hoa'||bd.key==='xich_long')?'fire':'bolt',speed:560,src:be});
     be.atkAnim=0.25;
   }
 }
@@ -768,6 +803,10 @@ function usePill(key){
   if(key==='tu_khi'){ gainCultivation(Math.round(cultNeed(S)*0.35)); toast('Tu vi tăng mạnh!','#7ee08a'); }
   if(key==='thanh_tam'){ S.innerDemon=clamp(S.innerDemon-25,0,100); toast('Tâm Ma giảm 25','#7ec8ff'); }
   if(key==='pha_canh'){ toast('Đã mang Phá Cảnh Đan — sẽ +20% ở lần đột phá tới (tích trong túi)','#ffd75e'); S.items[key]++; /* không tiêu ở đây: dùng qua checkbox đột phá */ }
+  // --- mở rộng v1.2 ---
+  if(key==='phuc_mach'){ S.kinhMach=clamp((S.kinhMach??100)+25,0,100); toast('Độ bền kinh mạch +25 → '+Math.round(S.kinhMach),'#7ee08a'); }
+  if(key==='bo_nguyen'){ healPlayer(DER.maxHp); toast('Bổ Nguyên Đan — hồi phục hoàn toàn!','#ff8fa3'); }
+  if(key==='thien_tho'){ S.age=Math.max(16,S.age-15); toast('Thiên Thọ Đan — tuổi trẻ lại 15 năm!','#ffd75e'); }
   Sfx.pill(); burst(P.x,P.y-16,'#ff8fa3',14,150,0.5,3);
   window.UI&&window.UI.renderAll();
 }
@@ -823,8 +862,8 @@ function update(dt){
   if(P.dashT>0) P.dashT-=dt;
   // Địa hình nguy hiểm
   const z=zoneAt(P.x,P.y);
-  if(z.hazard==='lava' && !P.flying){
-    if(Math.random()<dt*2){ damagePlayer(14+z.realm*4,P.x,P.y); P.ifrT=Math.max(P.ifrT,0.4); addFloat(P.x,P.y-54,'Dung nham!','#ff9a4d',true); }
+  if((z.hazard==='lava'||z.hazard==='void') && !P.flying){
+    if(Math.random()<dt*2){ damagePlayer((z.hazard==='void'?18:14)+z.realm*4,P.x,P.y); P.ifrT=Math.max(P.ifrT,0.4); addFloat(P.x,P.y-54,z.hazard==='void'?'Vực nứt đạo hồn!':'Dung nham!',z.hazard==='void'?'#c792ff':'#ff9a4d',true); }
   }
   // Đả tọa: giữ E / nút Tu
   const wantMeditate = (keys.has('e')&&false) || input.meditateHeld;
@@ -833,6 +872,7 @@ function update(dt){
   if(P.meditating){
     P.meditateSec+=dt;
     const density = onMat?1.6:0.7;
+    S.daoTam=clamp((S.daoTam??50)+dt*0.03,0,100); // đả tọa nuôi Đạo Tâm
     let rate=(9+S.realm*7+S.atkBase.linhMach*0.35)*S.rootSpeed*density*(S.passiveSkills.includes('thanh_tam')?1.15:1)*(S.innerDemon>=60?0.5:1);
     if(S.innerDemon>=80) rate*=0.7;
     gainCultivation(rate*dt);
@@ -954,8 +994,11 @@ function drawGround(){
   ctx.strokeStyle='rgba(210,180,120,0.18)'; ctx.lineWidth=26; ctx.beginPath();
   ctx.moveTo(380-cam.x,1420-cam.y); ctx.lineTo(1150-cam.x,1300-cam.y); ctx.lineTo(1520-cam.x,1150-cam.y);
   ctx.moveTo(380-cam.x,1420-cam.y); ctx.lineTo(450-cam.x,700-cam.y);
-  ctx.moveTo(1150-cam.x,900-cam.y); ctx.lineTo(1250-cam.x,420-cam.y); ctx.lineTo(2000-cam.x,1050-cam.y); ctx.lineTo(2000-cam.x,1300-cam.y);
-  ctx.stroke();
+    ctx.moveTo(1150-cam.x,900-cam.y); ctx.lineTo(1250-cam.x,420-cam.y); ctx.lineTo(2000-cam.x,1050-cam.y); ctx.lineTo(2000-cam.x,1300-cam.y);
+    // đường mòn map mở rộng v1.2 (Vạn Kiếm + Quy Khư)
+    ctx.moveTo(2100-cam.x,430-cam.y); ctx.lineTo(2500-cam.x,430-cam.y); ctx.lineTo(2750-cam.x,420-cam.y);
+    ctx.moveTo(2100-cam.x,1300-cam.y); ctx.lineTo(2500-cam.x,1330-cam.y); ctx.lineTo(2850-cam.x,1350-cam.y);
+    ctx.stroke();
 }
 function px(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
 function drawPerson(x,y,o={}){
@@ -1267,7 +1310,7 @@ function tryCaptureBeast(){
 function toggleFly(){
   if(!started||paused) return;
   if(P.flying){ P.flying=false; return; }
-  const hasMount = S.beastActive && ['xich_tuoc','thanh_vu'].includes(S.beastActive);
+  const hasMount = S.beastActive && ['xich_tuoc','thanh_vu','xich_long','thien_ma'].includes(S.beastActive);
   if(S.realm>=2 || hasMount){
     if(P.mp<0.1){ toast('Linh lực quá thấp để ngự kiếm/cưỡi thú','#ff8a7a'); return; }
     P.flying=true; Sfx.swing();

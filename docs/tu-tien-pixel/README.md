@@ -15,6 +15,7 @@
 | [04-boss-linh-thu-phap-bao-luyen-dan.md](04-boss-linh-thu-phap-bao-luyen-dan.md) | Boss (pattern, phase, loot), linh thú (14 con + tiến hóa + cưỡi/biến hình), pháp bảo, luyện đan/luyện khí, tông môn, động phủ | Code content |
 | [05-hieu-ung-am-thanh-tai-nguyen.md](05-hieu-ung-am-thanh-tai-nguyen.md) | VFX, SFX/nhạc, **danh mục tài nguyên tải được**: game mẫu VN mã nguồn mở, asset Xianxia trên itch.io, pack CC0, engine template — kèm license | Tải asset, dựng prototype |
 | [06-lo-trinh-mvp-apk.md](06-lo-trinh-mvp-apk.md) | Lộ trình làm MVP → APK: chọn engine, điều khiển điện thoại, auto-farm, lưu game, thứ tự ưu tiên | Bắt đầu code |
+| [07-mo-rong-noi-dung.md](07-mo-rong-noi-dung.md) | **Mở rộng v1.2 đã code vào game:** Hồi V-VI (q9-q12), 2 map cuối + Triệu Vô Cực, Đạo Tâm/kính mạch, 8 kỹ năng, 4 linh thú, 6 bậc trang bị, 6 vật phẩm mới | Xem nội dung đã triển khai, mở rộng tiếp |
 
 Dữ liệu máy-đọc-được (import thẳng vào game): thư mục [`data/`](data/)
 — `realms.json`, `spirit_roots.json`, `attributes.json`, `skills.json`,
