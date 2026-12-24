@@ -1,0 +1,23 @@
+{
+  "_meta": {"note": "speed multiplier tuong doi so voi Gian Linh Can = 1.0; element_bonus theo mau CN pho bien"},
+  "elements": ["kim", "moc", "thuy", "hoa", "tho"],
+  "mutant_elements": ["loi", "bang", "phong", "am_duong", "hon_don"],
+  "element_counter": {"kim": "moc", "moc": "tho", "tho": "thuy", "thuy": "hoa", "hoa": "kim"},
+  "element_bonus": {"kim": "ATK +8%", "moc": "hoi phuc +15%", "thuy": "MP max +15%", "hoa": "skill dmg +10%", "tho": "nhan dmg -8%"},
+  "roots": [
+    {"key": "thien", "name_vi": "Thiên Linh Căn", "element_count": 1, "speed_mult": 2.5, "note": "khong nut that toi Kim Dan; len cao can he phu tro", "rarity_note": "rat hiem"},
+    {"key": "chan", "name_vi": "Chân Linh Căn", "element_count": 2, "speed_mult": 1.5, "note": "song he, toan dien - chuan tu si tong mon"},
+    {"key": "chan3", "name_vi": "Chân Linh Căn (tam hệ)", "element_count": 3, "speed_mult": 1.2, "note": "can bang"},
+    {"key": "gia4", "name_vi": "Giả Linh Căn (tứ hệ)", "element_count": 4, "speed_mult": 0.9, "note": "cham thoi dau, hau ky hap moi he"},
+    {"key": "gia5", "name_vi": "Giả Linh Căn (ngũ hệ)", "element_count": 5, "speed_mult": 0.8, "note": "archetype nhan vat chinh pham nhan; bi coi phe can"},
+    {"key": "bien_di", "name_vi": "Biến Dị Linh Căn", "element_count": 2, "speed_mult": 2.3, "note": "Loi/Bang/Phong; da trac can thuong khong do duoc -> bi tuong phe can"},
+    {"key": "hon_don", "name_vi": "Hỗn Độn Căn", "element_count": 5, "speed_mult": 3.0, "note": "tu he nao cac he con lai cung tang; thien_loi danh nang hon han"},
+    {"key": "vo_can", "name_vi": "Vô Linh Căn (phàm thể)", "element_count": 0, "speed_mult": 0, "note": "chi tuyen The Tu thuan vo - ngoai MVP"}
+  ],
+  "grades_9": ["Ha Ha", "Ha Trung", "Ha Thuong", "Trung Ha", "Trung Trung", "Trung Thuong", "Thuong Ha", "Thuong Trung", "Thuong Thuong"],
+  "rules": [
+    "hoc cong phap phai tuong hop he linh can; vuot pham linh can -> ton thuong dan dien / tau hoa",
+    "danh theo he khac: x1.25 khi khac che dung, x0.8 khi bi khac (combat modifier)",
+    "Tay Linh Dich / Tay Tuy Dan: do lai linh can, ty le thanh cong 45-60% tuy pham dan"
+  ]
+}
