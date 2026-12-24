@@ -59,7 +59,13 @@ Hoặc mở trực tiếp `index.html` trên trình duyệt hiện đại (một
 - **`STORY` trong `js/data.js`:** intro + 13 thoại chương (q0–q12, hồi I→V) + 3 kết cục (Bổ Thiên / Nghịch Thiên / Quy Khư) — hiển thị qua `#dialogBox`, nút 📖 trong tab Nhiệm vụ.
 - **UI v2 (`index.html` + `js/ui.js`):** title screen, modal tạo nhân vật (giới tính · đạo lộ · linh căn), HUD thanh HP/MP/Tu vi/Nộ, bảng 6 tab, hộp thoại, modal đột phá, overlay kết cục.
 - **Pipeline ảnh:** `tools/key.sh` (chroma-key nền trắng, ImageMagick) → `convert -filter box -resize WxH!` về cell size (hero/npc 72, boss 96, tile 48, linh thú 64, nhà 160…).
-- **Smoke test:** `node tools/smoke-test.js` → **37/37 PASS** (stub DOM/Canvas, nạp data+assets+ui+game thật, chạy vòng lặp,_assert Sprites.draw được gọi, quest/đột phá/boss/UI v2).
+- **Smoke test:** `node tools/smoke-test.js` → **38/38 PASS** (stub DOM/Canvas, nạp data+assets+ui+game thật, chạy vòng lặp,_assert Sprites.draw + đối chiếu ID HTML↔JS, quest/đột phá/boss/UI v2); `node tools/dom-test.js` → **43/43 PASS** (jsdom mô phỏng người chơi thật).
+
+## Bản v2.1 — Map & Motion (vẽ lại bản đồ + chuyển động)
+- **Mạng đường đi thật** (`ROADS` trong game.js): 8 trục đường nối Làng → Trúc Hải/Huyết Nha → Băng Cốc → Vạn Hải → Ma Điện → Vạn Kiếm Mộ Địa → Quy Khư, raster thành **tile lát theo zone** (đất/đá tuyết/slate…), thắng cả nước — chỗ giao = **cầu tre** qua suối Trúc Hải.
+- **Địa hình có thật**: ao làng + suối Trúc Hải (tile nước, viền cát) **chặn di chuyển** bằng vòng chướng ngại, chỉ qua cầu; vách đá viền map; vệt cỏ/đá loang bằng value-noise mượt (không còn checkerboard); Ma Điện đổi sang tile tím tối, Vạn Hải tile xanh biển.
+- **Vật thể dọc đường**: đèn đường phát sáng về đêm, bảng chỉ đường tại ngã ba, cổng đá 4 cửa ải, cầu tre, nhà quay mặt ra đường cái, cây không mọc lên lộ; minimap vẽ luôn đường + nước.
+- **Chuyển động mô hình**: người chơi — thở đứng yên, lunge khi đánh, vệt gió khi lướt (bóng mờ), diễn hoạt 4 khung; quái — spawn hiện dần, chạy nhún theo vận tốc, lao ra khi đánh, co giãn khi cuồngộ; linh thú — nhún + cắn lao + hiệu ứng xuất hiện; NPC — thở nhẹ, dấu ! đập theo nhịp; đèn lấp lánh về đêm.
 
 ## Cấu trúc
 ```
