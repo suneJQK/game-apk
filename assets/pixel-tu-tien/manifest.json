@@ -1,7 +1,7 @@
 {
   "pack": "pixel-tu-tien",
   "title": "Bộ tài nguyên hình ảnh Pixel Tu Tiên — Thiên Khuyết Đạo Lộ",
-  "version": "1.0",
+  "version": "1.1",
   "generated": "2026-12-24",
   "style": "16-bit pixel art, xianxia (tiên hiệp), viền tối, màu rực nhưng giảm bão hòa",
   "tooling": {
@@ -13,45 +13,584 @@
     "renderer": "image-rendering: pixelated khi scale"
   },
   "assets": [
-    { "path": "characters/hero-nam.png", "category": "Nhân vật", "w": 1254, "h": 1254, "cols": 4, "rows": 4, "cell": "313x313", "transparent": true,
-      "content": ["Tu sĩ nam", "hàng 1: xuống", "hàng 2: trái", "hàng 3: phải", "hàng 4: lên", "4 khung đi bộ/hàng"], "gdd": "Nhân vật người chơi" },
-    { "path": "characters/hero-nu.png", "category": "Nhân vật", "w": 1246, "h": 1263, "cols": 4, "rows": 4, "cell": "312x316", "transparent": true,
-      "content": ["Tu sĩ nữ", "4 hướng × 4 khung đi"], "gdd": "Nhân vật người chơi" },
-    { "path": "characters/npc.png", "category": "Nhân vật", "w": 1230, "h": 1278, "cols": 4, "rows": 4, "cell": "308x320", "transparent": true,
-      "content": ["Trưởng lão (hàng 1)", "Luyện đan sư (hàng 2)", "Thương nhân (hàng 3)", "Đệ tử (hàng 4)", "cột: trước/sau/trái/phải"], "gdd": "NPC Thanh Ngưu Trấn, Tàng Kinh Các, Dược Viên" },
-    { "path": "characters/dao-lu.png", "category": "Nhân vật", "w": 971, "h": 1619, "cols": 3, "rows": 5, "cell": "324x324", "transparent": true,
-      "content": ["Kiếm Tu", "Đan Sư", "Ma Tu", "Phù Lục Sư", "Thể Tu", "cột: trước/sau/side"], "gdd": "Mục 5 — 5 lớp nhân vật" },
-    { "path": "monsters/yeu-thu-1.png", "category": "Yêu thú", "w": 1244, "h": 1264, "cols": 4, "rows": 4, "cell": "311x316", "transparent": true,
-      "content": ["Heo rừng yêu thú", "Trúc linh", "Yêu lang băng", "Hàn băng yêu", "4 hướng/hàng"], "gdd": "Quái map Thanh Ngưu Trấn / Huyết U Cốc" },
-    { "path": "monsters/yeu-thu-2.png", "category": "Yêu thú", "w": 1122, "h": 1402, "cols": 4, "rows": 5, "cell": "281x280", "transparent": true,
-      "content": ["Hỏa ma", "Dung nham khôi lỗi", "Ma binh", "Ma cung thủ", "Hạc tiên", "4 hướng/hàng"], "gdd": "Quái Ma đạo / Quy Khư" },
-    { "path": "bosses/bosses.png", "category": "Boss", "w": 1230, "h": 1278, "cols": 4, "rows": 4, "cell": "308x320", "transparent": true,
-      "content": ["Huyết Nha", "Băng Tâm Yêu Vương", "Hộ Pháp Ma Tướng", "Tâm Ma", "4 hướng/hàng"], "gdd": "Boss cốt truyện game hiện tại" },
-    { "path": "bosses/boss-2.png", "category": "Boss", "w": 1230, "h": 1278, "cols": 4, "rows": 4, "cell": "308x320", "transparent": true,
-      "content": ["Triệu Vô Cực (boss cuối)", "Cổ Thú Đầm Máu", "Kiếm Linh Vạn Kiếm Mộ", "Tế Tư Huyết Nguyệt", "4 hướng/hàng"], "gdd": "Mục 1 & 3 — Hồi IV/V, Huyết U Cốc, Vạn Kiếm Mộ Địa" },
-    { "path": "beasts/linh-thu.png", "category": "Linh thú", "w": 1024, "h": 1536, "cols": 3, "rows": 6, "cell": "341x256", "transparent": true,
-      "content": ["Tiểu Hỏa (hỏa hồ)", "Thanh Vũ Linh Hồ", "Tuyết Bối Tiểu Quy", "Xích Hỏa Tước", "Ngự Lôi Hầu", "Dao Quang Lộc", "cột: trước/nghiêng/sau"], "gdd": "Linh thú pet/cưỡi" },
-    { "path": "tiles/ground.png", "category": "Tile", "w": 1774, "h": 887, "cols": 8, "rows": 4, "cell": "222x222", "transparent": false,
-      "content": ["cỏ", "cỏ rừng", "đường đất", "lát đá", "cát", "nước nông", "nước sâu", "bờ nước", "rêu", "đá nứt", "cầu gỗ", "đất nung", "hoa", "sỏi", "mỏm đá", "đất tối"], "gdd": "Nền map cơ bản" },
-    { "path": "tiles/biomes.png", "category": "Tile", "w": 1774, "h": 887, "cols": 8, "rows": 4, "cell": "222x222", "transparent": false,
-      "content": ["sàn rừng trúc", "lòng trúc", "tuyết", "đường tuyết", "băng", "đá núi lửa", "dung nham", "obsidian", "đá ma điện", "đá tế đàn", "mây ngọc", "sàn tiên đảo", "linh ngọc", "sương", "hang", "tinh thể"], "gdd": "Map sinh thái: Trúc Hải / Tuyết Cốc / Địa Hỏa / Ma Đàn / Vân Hải" },
-    { "path": "tiles/biomes-2.png", "category": "Tile", "w": 1774, "h": 887, "cols": 8, "rows": 4, "cell": "222x222", "transparent": false,
-      "content": ["đầm máu", "xương", "đất mồ kiếm", "tro chiến trường", "vực nứt void", "sàn rift sao", "linh tuyền", "hồ trong", "phố lát đá trấn", "ruộng linh mạch", "sàn điện vàng", "thảm đỏ", "sương quỷ", "rêu nguyền", "đá sấm", "nền cửu thiên"], "gdd": "Mục 3 — Huyết U Cốc, Vạn Kiếm Mộ Địa, Quy Khư, Thanh Ngưu Trấn" },
-    { "path": "tiles/props.png", "category": "Tile", "w": 1774, "h": 887, "cols": 4, "rows": 2, "cell": "444x444", "transparent": true,
-      "content": ["bụi trúc", "cây tùng", "tảng đá", "bồ đoàn đả tọa", "đèn lồng", "linh thảo phát sáng", "đá thức tỉnh (bảng rune)", "biển báo gỗ"], "gdd": "Props tương tác: đả tọa, đo linh căn, nhiệm vụ" },
-    { "path": "buildings/kien-truc.png", "category": "Kiến trúc", "w": 1536, "h": 1024, "cols": 3, "rows": 2, "cell": "512x512", "transparent": true,
-      "content": ["nhà trấn + chợ", "điện tông môn", "tháp ba tầng", "cửa hang bí cảnh (cổng đỏ)", "quầy chợ đen", "cổng đá có đèn lồng"], "gdd": "Mục 3 — Thanh Ngưu Trấn, Vân Ẩn Tông, Chợ Đen Hẻm Quỷ, bí cảnh" },
-    { "path": "items/icons.png", "category": "Vật phẩm", "w": 1774, "h": 887, "cols": 8, "rows": 4, "cell": "222x222", "transparent": true,
-      "content": ["hàng 1: đan đỏ, đan xanh, đan vàng, đan lam, hạch tím, hạch cam, hạch tối, ngọc hồn", "hàng 2: 8 thảo dược", "hàng 3: kiếm, pháp bào, giày, nhẫn, ngọc bội, phù, đan lô, cung", "hàng 4: Huyền Thiết Thạch, Tinh Thiết Thạch, Bích Lạc Tinh, Hư Không Thạch, Thiên Ngoại Vẫn Thiết, cổ kiếm phôi, hồn phách, lôi dịch"], "gdd": "Mục 6 & 7 — trang bị 6 bậc, nguyên liệu cường hóa +1→+15" },
-    { "path": "items/dac-trung.png", "category": "Vật phẩm", "w": 1983, "h": 793, "cols": 5, "rows": 2, "cell": "397x397", "transparent": true,
-      "content": ["linh thạch Hạ/Trung/Thượng/Cực phẩm", "tẩy linh thạch", "Tàn Phiến Đạo Thư", "Hồn Đăng", "Dẫn Lôi Châm", "Định Nhân Quả Bàn", "Lôi Kiếp Hộ Phù"], "gdd": "Mục 6 — tiền tệ & vật phẩm đặc trưng" },
-    { "path": "ui/giao-dien.png", "category": "UI", "w": 1536, "h": 1024, "cols": 3, "rows": 2, "cell": "512x512", "transparent": true,
-      "content": ["hộp thoại vàng mây", "panel hành trang tre", "3 nút (bình thường/nhấn/tô sáng)", "thanh HP/MP/EXP", "ô đồ + khung minimap"], "gdd": "UI chung" },
-    { "path": "effects/vfx.png", "category": "Hiệu ứng", "w": 1774, "h": 887, "cols": 4, "rows": 2, "cell": "444x444", "transparent": true,
-      "content": ["lưỡi kiếm lưỡi liềm", "hỏa cầu", "sét đánh", "vòng hồi máu", "mưa kiếm", "băng đâm", "độc vụ", "trận pháp vòng"], "gdd": "Kỹ năng 5 đạo lộ + combo nguyên tố" },
-    { "path": "bg/parallax.png", "category": "Nền", "w": 1942, "h": 809, "cols": 1, "rows": 1, "cell": "full", "transparent": false,
-      "content": ["núi mây 3-4 lớp", "đảo bay", "vết nứt trên trời", "trăng"], "gdd": "Nền parallax / chuyển màn" },
-    { "path": "bg/title.png", "category": "Nền", "w": 1536, "h": 1024, "cols": 1, "rows": 1, "cell": "full", "transparent": false,
-      "content": ["tu sĩ trên vách đá", "sách đạo thư bay", "kiếm phiêu", "thiên khuyết nứt"], "gdd": "Ảnh title màn hình chính" }
-  ]
+    {
+      "path": "characters/hero-nam.png",
+      "category": "Nhân vật",
+      "w": 1254,
+      "h": 1254,
+      "cols": 4,
+      "rows": 4,
+      "cell": "313x313",
+      "transparent": true,
+      "content": [
+        "Tu sĩ nam",
+        "hàng 1: xuống",
+        "hàng 2: trái",
+        "hàng 3: phải",
+        "hàng 4: lên",
+        "4 khung đi bộ/hàng"
+      ],
+      "gdd": "Nhân vật người chơi"
+    },
+    {
+      "path": "characters/hero-nu.png",
+      "category": "Nhân vật",
+      "w": 1246,
+      "h": 1263,
+      "cols": 4,
+      "rows": 4,
+      "cell": "312x316",
+      "transparent": true,
+      "content": [
+        "Tu sĩ nữ",
+        "4 hướng × 4 khung đi"
+      ],
+      "gdd": "Nhân vật người chơi"
+    },
+    {
+      "path": "characters/npc.png",
+      "category": "Nhân vật",
+      "w": 1230,
+      "h": 1278,
+      "cols": 4,
+      "rows": 4,
+      "cell": "308x320",
+      "transparent": true,
+      "content": [
+        "Trưởng lão (hàng 1)",
+        "Luyện đan sư (hàng 2)",
+        "Thương nhân (hàng 3)",
+        "Đệ tử (hàng 4)",
+        "cột: trước/sau/trái/phải"
+      ],
+      "gdd": "NPC Thanh Ngưu Trấn, Tàng Kinh Các, Dược Viên"
+    },
+    {
+      "path": "characters/dao-lu.png",
+      "category": "Nhân vật",
+      "w": 971,
+      "h": 1619,
+      "cols": 3,
+      "rows": 5,
+      "cell": "324x324",
+      "transparent": true,
+      "content": [
+        "Kiếm Tu",
+        "Đan Sư",
+        "Ma Tu",
+        "Phù Lục Sư",
+        "Thể Tu",
+        "cột: trước/sau/side"
+      ],
+      "gdd": "Mục 5 — 5 lớp nhân vật"
+    },
+    {
+      "path": "characters/hero-anim.png",
+      "category": "Nhân vật",
+      "w": 1254,
+      "h": 1254,
+      "cols": 4,
+      "rows": 4,
+      "cell": "313x313",
+      "transparent": true,
+      "content": [
+        "Animation chém kiếm 4 pha: wind-up, strike, follow-through, recover",
+        "hàng 1-4: xuống/trái/phải/lên"
+      ],
+      "gdd": "Frame combat cho nhân vật"
+    },
+    {
+      "path": "monsters/yeu-thu-1.png",
+      "category": "Yêu thú",
+      "w": 1244,
+      "h": 1264,
+      "cols": 4,
+      "rows": 4,
+      "cell": "311x316",
+      "transparent": true,
+      "content": [
+        "Heo rừng yêu thú",
+        "Trúc linh",
+        "Yêu lang băng",
+        "Hàn băng yêu",
+        "4 hướng/hàng"
+      ],
+      "gdd": "Quái map Thanh Ngưu Trấn / Huyết U Cốc"
+    },
+    {
+      "path": "monsters/yeu-thu-2.png",
+      "category": "Yêu thú",
+      "w": 1122,
+      "h": 1402,
+      "cols": 4,
+      "rows": 5,
+      "cell": "281x280",
+      "transparent": true,
+      "content": [
+        "Hỏa ma",
+        "Dung nham khôi lỗi",
+        "Ma binh",
+        "Ma cung thủ",
+        "Hạc tiên",
+        "4 hướng/hàng"
+      ],
+      "gdd": "Quái Ma đạo / Quy Khư"
+    },
+    {
+      "path": "bosses/bosses.png",
+      "category": "Boss",
+      "w": 1230,
+      "h": 1278,
+      "cols": 4,
+      "rows": 4,
+      "cell": "308x320",
+      "transparent": true,
+      "content": [
+        "Huyết Nha",
+        "Băng Tâm Yêu Vương",
+        "Hộ Pháp Ma Tướng",
+        "Tâm Ma",
+        "4 hướng/hàng"
+      ],
+      "gdd": "Boss cốt truyện game hiện tại"
+    },
+    {
+      "path": "bosses/boss-2.png",
+      "category": "Boss",
+      "w": 1230,
+      "h": 1278,
+      "cols": 4,
+      "rows": 4,
+      "cell": "308x320",
+      "transparent": true,
+      "content": [
+        "Triệu Vô Cực (boss cuối)",
+        "Cổ Thú Đầm Máu",
+        "Kiếm Linh Vạn Kiếm Mộ",
+        "Tế Tư Huyết Nguyệt",
+        "4 hướng/hàng"
+      ],
+      "gdd": "Mục 1 & 3 — Hồi IV/V, Huyết U Cốc, Vạn Kiếm Mộ Địa"
+    },
+    {
+      "path": "beasts/linh-thu.png",
+      "category": "Linh thú",
+      "w": 1024,
+      "h": 1536,
+      "cols": 3,
+      "rows": 6,
+      "cell": "341x256",
+      "transparent": true,
+      "content": [
+        "Tiểu Hỏa (hỏa hồ)",
+        "Thanh Vũ Linh Hồ",
+        "Tuyết Bối Tiểu Quy",
+        "Xích Hỏa Tước",
+        "Ngự Lôi Hầu",
+        "Dao Quang Lộc",
+        "cột: trước/nghiêng/sau"
+      ],
+      "gdd": "Linh thú pet/cưỡi"
+    },
+    {
+      "path": "factions/the-luc.png",
+      "category": "Thế lực",
+      "w": 1774,
+      "h": 887,
+      "cols": 4,
+      "rows": 1,
+      "cell": "443x887",
+      "transparent": true,
+      "content": [
+        "Thái Thanh Kiếm Tông (chính đạo)",
+        "Huyền Âm Đan Các",
+        "Cửu U Ma Môn (ma đạo)",
+        "Tán Tu Minh"
+      ],
+      "gdd": "Mục 9 — 4 thế lực & cấp bậc quan hệ"
+    },
+    {
+      "path": "tiles/ground.png",
+      "category": "Tile",
+      "w": 1774,
+      "h": 887,
+      "cols": 8,
+      "rows": 4,
+      "cell": "222x222",
+      "transparent": false,
+      "content": [
+        "cỏ",
+        "cỏ rừng",
+        "đường đất",
+        "lát đá",
+        "cát",
+        "nước nông",
+        "nước sâu",
+        "bờ nước",
+        "rêu",
+        "đá nứt",
+        "cầu gỗ",
+        "đất nung",
+        "hoa",
+        "sỏi",
+        "mỏm đá",
+        "đất tối"
+      ],
+      "gdd": "Nền map cơ bản"
+    },
+    {
+      "path": "tiles/biomes.png",
+      "category": "Tile",
+      "w": 1774,
+      "h": 887,
+      "cols": 8,
+      "rows": 4,
+      "cell": "222x222",
+      "transparent": false,
+      "content": [
+        "sàn rừng trúc",
+        "lòng trúc",
+        "tuyết",
+        "đường tuyết",
+        "băng",
+        "đá núi lửa",
+        "dung nham",
+        "obsidian",
+        "đá ma điện",
+        "đá tế đàn",
+        "mây ngọc",
+        "sàn tiên đảo",
+        "linh ngọc",
+        "sương",
+        "hang",
+        "tinh thể"
+      ],
+      "gdd": "Map sinh thái: Trúc Hải / Tuyết Cốc / Địa Hỏa / Ma Đàn / Vân Hải"
+    },
+    {
+      "path": "tiles/biomes-2.png",
+      "category": "Tile",
+      "w": 1774,
+      "h": 887,
+      "cols": 8,
+      "rows": 4,
+      "cell": "222x222",
+      "transparent": false,
+      "content": [
+        "đầm máu",
+        "xương",
+        "đất mồ kiếm",
+        "tro chiến trường",
+        "vực nứt void",
+        "sàn rift sao",
+        "linh tuyền",
+        "hồ trong",
+        "phố lát đá trấn",
+        "ruộng linh mạch",
+        "sàn điện vàng",
+        "thảm đỏ",
+        "sương quỷ",
+        "rêu nguyền",
+        "đá sấm",
+        "nền cửu thiên"
+      ],
+      "gdd": "Mục 3 — Huyết U Cốc, Vạn Kiếm Mộ Địa, Quy Khư, Thanh Ngưu Trấn"
+    },
+    {
+      "path": "tiles/props.png",
+      "category": "Tile",
+      "w": 1774,
+      "h": 887,
+      "cols": 4,
+      "rows": 2,
+      "cell": "444x444",
+      "transparent": true,
+      "content": [
+        "bụi trúc",
+        "cây tùng",
+        "tảng đá",
+        "bồ đoàn đả tọa",
+        "đèn lồng",
+        "linh thảo phát sáng",
+        "đá thức tỉnh (bảng rune)",
+        "biển báo gỗ"
+      ],
+      "gdd": "Props tương tác: đả tọa, đo linh căn, nhiệm vụ"
+    },
+    {
+      "path": "tiles/instances.png",
+      "category": "Tile",
+      "w": 1774,
+      "h": 887,
+      "cols": 8,
+      "rows": 4,
+      "cell": "222x222",
+      "transparent": false,
+      "content": [
+        "linh tuyền động",
+        "lò luyện đan",
+        "mồ kiếm",
+        "huyễn cảnh",
+        "tế đàn máu",
+        "huyết nguyệt",
+        "thunder rock",
+        "vực nứt",
+        "thư điện",
+        "điện vàng",
+        "hầm crypt",
+        "sương quỷ",
+        "obsidian",
+        "xương"
+      ],
+      "gdd": "Mục 4 — Linh Tuyền Động, Dược Cốc, Luyện Khí Lò, Cổ Mộ, Huyễn Cảnh, Huyết Nguyệt Tế Đàn, Lôi Vực, Khe Nứt"
+    },
+    {
+      "path": "tiles/props-2.png",
+      "category": "Tile",
+      "w": 1774,
+      "h": 887,
+      "cols": 4,
+      "rows": 2,
+      "cell": "444x444",
+      "transparent": true,
+      "content": [
+        "tế đàn máu",
+        "đan lò đồng",
+        "bia cổ",
+        "đài lôi đài",
+        "cổng truyền tống",
+        "chuông đồng",
+        "giá sách",
+        "thùng gỗ"
+      ],
+      "gdd": "Mục 3 & 4 — lôi đài Vấn Đạo, bia cổ Vạn Kiếm Mộ, truyền tống"
+    },
+    {
+      "path": "buildings/kien-truc.png",
+      "category": "Kiến trúc",
+      "w": 1536,
+      "h": 1024,
+      "cols": 3,
+      "rows": 2,
+      "cell": "512x512",
+      "transparent": true,
+      "content": [
+        "nhà trấn + chợ",
+        "điện tông môn",
+        "tháp ba tầng",
+        "cửa hang bí cảnh (cổng đỏ)",
+        "quầy chợ đen",
+        "cổng đá có đèn lồng"
+      ],
+      "gdd": "Mục 3 — Thanh Ngưu Trấn, Vân Ẩn Tông, Chợ Đen Hẻm Quỷ, bí cảnh"
+    },
+    {
+      "path": "items/icons.png",
+      "category": "Vật phẩm",
+      "w": 1774,
+      "h": 887,
+      "cols": 8,
+      "rows": 4,
+      "cell": "222x222",
+      "transparent": true,
+      "content": [
+        "hàng 1: đan đỏ, đan xanh, đan vàng, đan lam, hạch tím, hạch cam, hạch tối, ngọc hồn",
+        "hàng 2: 8 thảo dược",
+        "hàng 3: kiếm, pháp bào, giày, nhẫn, ngọc bội, phù, đan lô, cung",
+        "hàng 4: Huyền Thiết Thạch, Tinh Thiết Thạch, Bích Lạc Tinh, Hư Không Thạch, Thiên Ngoại Vẫn Thiết, cổ kiếm phôi, hồn phách, lôi dịch"
+      ],
+      "gdd": "Mục 6 & 7 — trang bị 6 bậc, nguyên liệu cường hóa +1→+15"
+    },
+    {
+      "path": "items/dac-trung.png",
+      "category": "Vật phẩm",
+      "w": 1983,
+      "h": 793,
+      "cols": 5,
+      "rows": 2,
+      "cell": "397x397",
+      "transparent": true,
+      "content": [
+        "linh thạch Hạ/Trung/Thượng/Cực phẩm",
+        "tẩy linh thạch",
+        "Tàn Phiến Đạo Thư",
+        "Hồn Đăng",
+        "Dẫn Lôi Châm",
+        "Định Nhân Quả Bàn",
+        "Lôi Kiếp Hộ Phù"
+      ],
+      "gdd": "Mục 6 — tiền tệ & vật phẩm đặc trưng"
+    },
+    {
+      "path": "items/skill-icons.png",
+      "category": "Vật phẩm",
+      "w": 1774,
+      "h": 887,
+      "cols": 8,
+      "rows": 4,
+      "cell": "222x222",
+      "transparent": true,
+      "content": [
+        "hàng 1: chiêu Kiếm Tu",
+        "hàng 2: Đan/Độc Tu",
+        "hàng 3: Ma Tu",
+        "hàng 4: Phù Đạo + Thể Tu"
+      ],
+      "gdd": "Mục 5 — kỹ năng 5 đạo lộ"
+    },
+    {
+      "path": "ui/giao-dien.png",
+      "category": "UI",
+      "w": 1536,
+      "h": 1024,
+      "cols": 3,
+      "rows": 2,
+      "cell": "512x512",
+      "transparent": true,
+      "content": [
+        "hộp thoại vàng mây",
+        "panel hành trang tre",
+        "3 nút (bình thường/nhấn/tô sáng)",
+        "thanh HP/MP/EXP",
+        "ô đồ + khung minimap"
+      ],
+      "gdd": "UI chung"
+    },
+    {
+      "path": "ui/he-thong.png",
+      "category": "UI",
+      "w": 1222,
+      "h": 1287,
+      "cols": 2,
+      "rows": 2,
+      "cell": "611x644",
+      "transparent": true,
+      "content": [
+        "cửa sổ cường hóa (ô đồ + 3 ô nguyên liệu)",
+        "cửa sổ luyện đan (lò + ô thảo)",
+        "cửa sổ đột phá (vòng cảnh giới)",
+        "cửa sổ tiệm (lưới 4×2 ô)"
+      ],
+      "gdd": "Mục 7 & 8 — cường hóa, luyện đan, đột phá, shop"
+    },
+    {
+      "path": "effects/vfx.png",
+      "category": "Hiệu ứng",
+      "w": 1774,
+      "h": 887,
+      "cols": 4,
+      "rows": 2,
+      "cell": "444x444",
+      "transparent": true,
+      "content": [
+        "lưỡi kiếm lưỡi liềm",
+        "hỏa cầu",
+        "sét đánh",
+        "vòng hồi máu",
+        "mưa kiếm",
+        "băng đâm",
+        "độc vụ",
+        "trận pháp vòng"
+      ],
+      "gdd": "Kỹ năng 5 đạo lộ + combo nguyên tố"
+    },
+    {
+      "path": "effects/loi-kiep.png",
+      "category": "Hiệu ứng",
+      "w": 1774,
+      "h": 887,
+      "cols": 4,
+      "rows": 2,
+      "cell": "444x444",
+      "transparent": true,
+      "content": [
+        "mây lôi xoáy",
+        "vòng báo trước + tia",
+        "cột sét",
+        "3 tia",
+        "9 tia Cửu Thiên",
+        "Dẫn Lôi Châm",
+        "xoáy hấp lôi",
+        "khiên đỡ lôi"
+      ],
+      "gdd": "Mục 2 — Lôi Kiếp: 3 tia → Cửu Tiêu → Cửu Thiên"
+    },
+    {
+      "path": "bg/parallax.png",
+      "category": "Nền",
+      "w": 1942,
+      "h": 809,
+      "cols": 1,
+      "rows": 1,
+      "cell": "full",
+      "transparent": false,
+      "content": [
+        "núi mây 3-4 lớp",
+        "đảo bay",
+        "vết nứt trên trời",
+        "trăng"
+      ],
+      "gdd": "Nền parallax / chuyển màn"
+    },
+    {
+      "path": "bg/title.png",
+      "category": "Nền",
+      "w": 1536,
+      "h": 1024,
+      "cols": 1,
+      "rows": 1,
+      "cell": "full",
+      "transparent": false,
+      "content": [
+        "tu sĩ trên vách đá",
+        "sách đạo thư bay",
+        "kiếm phiêu",
+        "thiên khuyết nứt"
+      ],
+      "gdd": "Ảnh title màn hình chính"
+    },
+    {
+      "path": "bg/ket-thuc-bo-thien.png",
+      "category": "Nền",
+      "w": 1774,
+      "h": 887,
+      "cols": 1,
+      "rows": 1,
+      "cell": "full",
+      "transparent": false,
+      "content": [
+        "Kết thúc Bổ Thiên: bịt vết nứt trời, bình minh"
+      ],
+      "gdd": "Mục 1 — Hồi V, kết 1/3"
+    },
+    {
+      "path": "bg/ket-thuc-nghich-thien.png",
+      "category": "Nền",
+      "w": 1672,
+      "h": 941,
+      "cols": 1,
+      "rows": 1,
+      "cell": "full",
+      "transparent": false,
+      "content": [
+        "Kết thúc Nghịch Thiên: xé lôi kiếp, trời vỡ"
+      ],
+      "gdd": "Mục 1 — Hồi V, kết 2/3"
+    },
+    {
+      "path": "bg/ket-thuc-quy-khu.png",
+      "category": "Nền",
+      "w": 1672,
+      "h": 941,
+      "cols": 1,
+      "rows": 1,
+      "cell": "full",
+      "transparent": false,
+      "content": [
+        "Kết thúc Quy Khư Chủ Tể: ngai vực nứt, đạo thư bay"
+      ],
+      "gdd": "Mục 1 — Hồi V, kết 3/3 + New Game Plus"
+    }
+  ],
+  "note_v11": "v1.1: +10 file theo GDD (4 thế lực, phụ bản, lôi kiếp, cửa sổ hệ thống, skill icon, animation chém, 3 kết thúc)"
 }
