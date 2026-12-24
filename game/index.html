@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101b31">
+  <meta name="description" content="Bát Hoang Lục — game hành hiệp pixel offline, chơi trên trình duyệt và Android WebView.">
+  <title>Bát Hoang Lục · Hành hiệp trượng nghĩa</title>
+  <link rel="icon" href="assets/icon/sword.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540" aria-label="Màn hình chơi Bát Hoang Lục"></canvas>
+
+  <section id="loading" class="screen loading-screen">
+    <div class="loading-box"><div class="brand-small">BÁT HOANG LỤC</div><div class="loading-bar"><i id="loadFill"></i></div><p>Đang chuẩn bị giang hồ...</p></div>
+  </section>
+
+  <section id="title" class="screen title-screen hidden">
+    <div class="title-content">
+      <div class="eyebrow">MỘT HÀNH TRÌNH HÀNH HIỆP PIXEL</div>
+      <h1>BÁT HOANG<br><span>LỤC</span></h1>
+      <p class="tagline">Ba Linh Ấn bị đánh cắp. Tai ương ngàn năm thức tỉnh.<br>Chỉ có một hiệp khách dám bước qua Bát Hoang.</p>
+      <div class="title-buttons">
+        <button id="newGame" class="primary">Bắt đầu hành trình <span>→</span></button>
+        <button id="continueGame">Tiếp tục <small>Lưu cục bộ</small></button>
+        <button id="howTo" class="ghost">Hướng dẫn chơi</button>
+      </div>
+      <div class="title-foot">OFFLINE · HTML5 · ANDROID WEBVIEW <span>v1.0</span></div>
+    </div>
+    <div class="title-quote">“Kiếm không phải để giết người.<br>Kiếm là để bảo vệ kẻ yếu.”</div>
+  </section>
+
+  <section id="heroSelect" class="screen select-screen hidden">
+    <div class="select-box">
+      <div class="eyebrow">CHỌN NGƯỜI ĐI CÙNG NGƯƠI</div>
+      <h2>Chọn hiệp khách</h2>
+      <p>Mỗi người một phong cách. Có thể đổi trang bị và công pháp sau.</p>
+      <div id="heroCards" class="hero-cards"></div>
+      <button id="heroBack" class="ghost">← Quay lại</button>
+    </div>
+  </section>
+
+  <div id="hud" class="hidden">
+    <div class="player-card hud-panel">
+      <img id="hudPortrait" src="assets/portrait/samurai.png" alt="">
+      <div class="player-bars">
+        <div class="player-heading"><b id="heroName">Lý Thanh Phong</b><span id="heroLevel">Cấp 1</span></div>
+        <div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div>
+        <div class="bar mp"><i id="mpFill"></i><span id="mpText"></span></div>
+        <div class="bar xp"><i id="xpFill"></i><span id="xpText"></span></div>
+      </div>
+    </div>
+    <div class="region-card hud-panel"><span id="regionName">Thanh Vân Thôn</span><b><img src="assets/icon/coin.png" alt=""> <span id="coinText">80</span></b></div>
+    <div class="minimap-card hud-panel"><canvas id="miniMap" width="140" height="90"></canvas><span>BẢN ĐỒ NHỎ · M</span></div>
+    <div id="questTracker" class="hud-panel"><small>NHIỆM VỤ CHÍNH</small><b id="questText"></b></div>
+    <div id="bossBar" class="hidden"><b id="bossName"></b><div><i id="bossFill"></i></div></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="toasts" aria-live="polite"></div>
+
+    <div id="touchControls">
+      <div id="stickzone"><div id="stick"><div id="nub"></div></div><span>DI CHUYỂN</span></div>
+    </div>
+    <div class="action-bar">
+      <button class="action attack" data-action="atk" title="Đánh (J)"><img src="assets/icon/sword.png" alt=""><kbd>J</kbd><span>Đánh</span></button>
+      <button class="action dash" data-action="dash" title="Lướt (K)"><img src="assets/icon/dash_skill.png" alt=""><kbd>K</kbd><span>Lướt</span></button>
+      <button id="skillBtn0" class="action skill" data-action="skill0" title="Công pháp 1"><img src="assets/icon/sword_skill.png" alt=""><kbd>1</kbd></button>
+      <button id="skillBtn1" class="action skill" data-action="skill1" title="Công pháp 2"><img src="assets/icon/fire_skill.png" alt=""><kbd>2</kbd></button>
+      <button id="skillBtn2" class="action skill" data-action="skill2" title="Công pháp 3"><img src="assets/icon/dash_skill.png" alt=""><kbd>3</kbd></button>
+      <button id="skillBtn3" class="action skill" data-action="skill3" title="Công pháp 4"><img src="assets/icon/bolt_skill.png" alt=""><kbd>4</kbd></button>
+      <button class="action interact" data-action="interact" title="Tương tác (E)"><span class="action-symbol">E</span><span>Tương tác</span></button>
+      <button class="action potion red" data-action="potionRed" title="Hồi Xuân Đan (Q)"><img src="assets/icon/potion_red.png" alt=""><kbd>Q</kbd><em id="potionRedCount">3</em></button>
+      <button class="action potion blue" data-action="potionBlue" title="Tụ Khí Đan (R)"><img src="assets/icon/potion_blue.png" alt=""><kbd>R</kbd><em id="potionBlueCount">2</em></button>
+      <button id="ultBtn" class="action ultimate" data-action="ult" title="Tuyệt kỹ (F)"><img src="assets/icon/ult.png" alt=""><kbd>F</kbd><span>Tuyệt kỹ</span></button>
+    </div>
+  </div>
+
+  <div id="dialog" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="dialog-box"><div class="dialog-kicker">ĐỐI THOẠI</div><h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="dialogOptions" class="dialog-options"></div></div>
+  </div>
+
+  <div id="menu" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="menu-box">
+      <header><div><div class="dialog-kicker">HÀNH TRANG CỦA HIỆP KHÁCH</div><h2 id="menuTitle">Hành trang</h2></div><button id="closeMenu" data-menu-action="close" class="close-button" aria-label="Đóng">×</button></header>
+      <nav id="menuTabs"></nav><main id="menuContent"></main>
+    </div>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/render.js"></script>
+</body>
+</html>
