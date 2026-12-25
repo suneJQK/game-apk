@@ -155,6 +155,236 @@ def draw_hair_back(cv, st, d, bob=0):
 
 
 # ---------------------------------------------------------------------------
+#  Đầu kiểu anime (to hơn, mắt lớn) — theo ảnh mẫu nhân vật
+# ---------------------------------------------------------------------------
+
+BHT = 2      # đỉnh tóc
+BFT = 6      # đỉnh trán
+BCH = 16     # cằm
+BL, BR = 15, 25   # mép mặt
+
+
+def draw_head_big(cv, st, d, b=0):
+    skin = st['skin']
+    sd = shade(skin, .80)
+    sdd = deep(skin, .70)
+    sl = light(skin, .17)
+    hair = st['hair']
+    hd = shade(hair, .74)
+    hdd = deep(hair)
+    hl = light(hair, .34)
+    eye = st.get('eye', deep(skin))
+    lip = st.get('lip', shade(skin, .56))
+    scl = st.get('sclera', light(skin, .82))
+    style = st.get('hair_style', 'tie')
+    top = BHT + b
+    ft = BFT + b
+    ch = BCH + b
+    ln, rn = BL, BR
+
+    if d == 1:
+        # ------------------- nhìn sau lưng -------------------
+        cv.rect(ln + 1, top + 1, rn - 1, ft - 1, hair)
+        cv.rect(ln, ft - 1, rn, ch - 1, hair)
+        cv.rect(ln + 1, ch, rn - 1, ch, hair)
+        cv.rect(ln + 2, ch + 1, rn - 2, ch + 1, hd)
+        cv.vline(ln, ft - 1, ch - 1, hair)
+        cv.vline(rn, ft - 1, ch - 1, hd)
+        cv.vline(ln + 1, ft, ch - 2, hl)
+        for x in (ln + 3, ln + 6, rn - 3):
+            cv.vline(x, top + 2, ch - 2, hdd)
+        cv.hline(ln + 3, rn - 3, top + 1, hl)
+        if style == 'bun':
+            cv.rect(ln + 2, top - 1, rn - 2, top, hair)
+            cv.hline(ln + 3, rn - 3, top - 1, hl)
+            cv.hline(ln + 2, rn - 2, top + 1, hd)
+        cv.rect(ln + 3, ch + 1, rn - 3, ch + 2, sd)
+        cv.erase(ln, top + 1)
+        cv.erase(rn, top + 1)
+        return
+
+    if d in (2, 3):
+        # ------------------- nhìn nghiêng -------------------
+        near = 1 if d == 3 else -1
+        # vùng đầu: tóc phía sau + mặt phía trước
+        if near > 0:
+            face0, face1 = ln + 3, rn + 1
+            hair0, hair1 = ln - 1, ln + 4
+            eye_x = rn - 2
+        else:
+            face0, face1 = ln - 1, rn - 3
+            hair0, hair1 = rn - 4, rn + 1
+            eye_x = ln
+        cv.rect(hair0, top + 2, hair1, ft + 1, hair)      # khối tóc trên
+        cv.hline(hair0 + 1, hair1 - 1, top + 1, hair)
+        cv.hline(hair0 + 1, hair1 - 1, top + 2, hl)
+        # lọn tóc buông sau gáy
+        if near > 0:
+            cv.rect(hair0, ft + 1, hair0 + 1, ch - 1, hair)
+            cv.vline(hair0 + 1, ft + 2, ch - 2, hd)
+            cv.px(hair0, ch - 1, hd)
+        else:
+            cv.rect(hair1 - 1, ft + 1, hair1, ch - 1, hair)
+            cv.vline(hair1 - 1, ft + 2, ch - 2, hd)
+            cv.px(hair1, ch - 1, hd)
+        cv.vline(hair1 if near > 0 else hair0, top + 3, ft + 1, hd)
+        # mặt
+        cv.rect(face0, ft + 1, face1, ch - 1, skin)
+        cv.rect(face0 + (1 if near > 0 else 0), ch, face1 - (0 if near > 0 else 1), ch, skin)
+        cv.hline(face0, face1, ch, mix(skin, sd, .38))
+        cv.vline(face1 if near > 0 else face0, ft + 1, ch - 1, mix(skin, sd, .5))
+        # mũi + miệng
+        nx = face1 if near > 0 else face0
+        cv.px(nx, ft + 6, skin)
+        cv.px(nx, ft + 7, mix(skin, sd, .45))
+        cv.px(nx - near, ft + 9, mix(skin, sd, .20))
+        cv.px(nx - near * 2, ft + 9, mix(lip, skin, .25))
+        # mắt to
+        cv.rect(eye_x, ft + 3, eye_x + 1, ft + 6, scl)
+        cv.px(eye_x if near > 0 else eye_x + 1, ft + 3, hdd)
+        cv.px(eye_x if near > 0 else eye_x + 1, ft + 6, hdd)
+        cv.hline(eye_x, eye_x + 1, ft + 2, hdd)
+        cv.rect(eye_x + (0 if near > 0 else 1), ft + 4, eye_x + (1 if near > 0 else 1), ft + 6, eye)
+        cv.px(eye_x + (1 if near > 0 else 0), ft + 4, light(eye, .72))
+        cv.hline(eye_x - 1, eye_x + 2, ft + 1, mix(hd, hdd, .5))
+        # mái + tóc mai
+        if near > 0:
+            cv.hline(face0 - 1, face1, ft, hair)
+            cv.hline(face0, face1, ft - 1, hair)
+            cv.vline(face1, ft + 1, ft + 2, hair)
+            cv.px(face1, ft, hd)
+            cv.vline(hair0, top + 3, ch - 3, hair)
+        else:
+            cv.hline(face0, face1 + 1, ft, hair)
+            cv.hline(face0, face1, ft - 1, hair)
+            cv.vline(face0, ft + 1, ft + 2, hair)
+            cv.px(face0, ft, hd)
+            cv.vline(hair1, top + 3, ch - 3, hd)
+        if style == 'spiky':
+            for x0, hgt in ((hair0 + 1, 3), (hair0 + 4, 5), (hair0 + 7, 4)):
+                cv.poly([(x0, top + 2), (x0 + 1, top + 2 - hgt), (x0 + 2, top + 2)], hair)
+            cv.px(hair0 + 5, top + 1, hl)
+            cv.px(face1 - near, ft, hd)
+            cv.vline(face1 - near * 1, ft - 1, ft + 1, hair)
+        if style == 'bun':
+            bx0 = hair0 if near > 0 else hair0 + 1
+            cv.rect(bx0, top - 2, bx0 + 5, top + 1, hair)
+            cv.hline(bx0 + 1, bx0 + 4, top - 2, hl)
+            cv.hline(bx0, bx0 + 5, top + 1, hd)
+            if st.get('pin'):
+                cv.hline(bx0, bx0 + 5, top, st['pin'])
+        if style in ('long', 'wolf'):
+            cv.rect(hair0, top + 2, hair0 + 2, ch + 5, hair if near > 0 else hd)
+            cv.vline(hair0 + 2 if near > 0 else hair0, ft, ch + 4, hd)
+        cv.rect(face0 + 1, ch + 1, face1 - 1, ch + 1, mix(skin, sd, .3))
+        return
+
+    # ------------------- nhìn thẳng -------------------
+    # khối tóc phía sau
+    cv.rect(ln, ft, rn, ch - 2, hair)
+    # mặt
+    cv.rect(ln + 1, ft, rn - 1, ft, skin)
+    cv.rect(ln, ft + 1, rn, ch - 2, skin)
+    cv.rect(ln + 1, ch - 1, rn - 1, ch - 1, skin)
+    cv.rect(ln + 2, ch, rn - 2, ch, skin)
+    cv.hline(ln + 2, rn - 2, ch, mix(skin, sd, .35))
+    cv.vline(ln, ft + 1, ch - 2, mix(skin, sl, .55))
+    cv.vline(rn, ft + 1, ch - 2, mix(skin, sd, .55))
+    cv.px(ln + 1, ch - 1, sd)
+    cv.px(rn - 1, ch - 1, sdd)
+    # tai
+    cv.rect(ln - 1, ft + 4, ln - 1, ft + 5, mix(skin, sd, .25))
+    cv.rect(rn + 1, ft + 4, rn + 1, ft + 5, mix(skin, sd, .35))
+    # má hồng
+    cv.px(ln + 1, ft + 5, mix(skin, hexc('#e8836a'), .22))
+    cv.px(rn - 1, ft + 5, mix(skin, hexc('#e8836a'), .26))
+    # mắt to 3x4
+    for ex, inward in ((ln + 1, 1), (rn - 3, -1)):
+        cv.rect(ex, ft + 2, ex + 2, ft + 5, scl)
+        cv.rect(ex if inward > 0 else ex + 1, ft + 2, ex + 1 if inward > 0 else ex + 2, ft + 5, eye)
+        cv.px(ex if inward > 0 else ex + 2, ft + 2, light(eye, .78))
+        cv.px(ex if inward > 0 else ex + 2, ft + 3, light(eye, .55))
+        cv.px(ex if inward > 0 else ex + 2, ft + 5, shade(eye, .45))
+        cv.hline(ex, ex + 2, ft + 1, hdd)
+        cv.hline(ex, ex + 2, ft + 6, mix(sd, hdd, .35))
+        cv.px(ex + (2 if inward > 0 else 0), ft + 1, hdd)
+        cv.px(ex + (2 if inward > 0 else 0), ft + 2, hdd)
+        cv.px(ex + (2 if inward > 0 else 0), ft + 5, hdd)
+        cv.px(ex + (0 if inward > 0 else 2), ft + 2, mix(sd, skin, .45))
+    # lông mày
+    cv.hline(ln - 1, ln + 2, ft, hdd)
+    cv.hline(rn - 2, rn + 1, ft, hdd)
+    cv.px(ln + 3, ft, mix(skin, hdd, .35))
+    cv.px(rn - 3, ft, mix(skin, hdd, .35))
+    # mũi, miệng
+    cv.px(CX - 1, ft + 7, mix(skin, sd, .40))
+    cv.px(CX, ft + 7, mix(skin, sd, .22))
+    cv.px(CX - 1, ft + 8, mix(lip, skin, .18))
+    cv.px(CX, ft + 8, mix(lip, skin, .30))
+    cv.px(CX + 1, ft + 8, shade(lip, .9))
+    cv.hline(CX - 1, CX, ft + 9, mix(skin, sd, .32))
+    # tóc
+    if style == 'spiky':
+        # khối tóc sau gáy
+        cv.rect(ln - 1, top + 2, rn + 1, ft + 1, hair)
+        # mũi nhọn trên đỉnh
+        for x0, tp in ((ln - 2, 3), (ln + 1, 5), (ln + 4, 6), (ln + 7, 5), (rn - 1, 3)):
+            x0 = min(max(x0, ln - 2), rn - 1)
+            cv.poly([(x0, top + 3), (x0 + 1, top + 3 - tp), (x0 + 2, top + 3)], hair)
+            cv.px(x0 + 1, top + 2, hl if tp >= 5 else mix(hair, hl, .5))
+        cv.hline(ln - 1, rn + 1, top + 2, hair)
+        cv.hline(ln - 1, rn + 1, top + 3, hd)
+        cv.px(ln - 1, top + 3, hl)
+        cv.px(ln + 2, top + 2, hl)
+        cv.px(rn - 3, top + 2, hl)
+        # mái răng cưa phủ trán
+        cv.hline(ln - 1, rn + 1, ft - 2, hair)
+        cv.hline(ln - 1, rn + 1, ft - 3, hd)
+        for i, x in enumerate(range(ln - 1, rn + 1)):
+            cv.vline(min(x, rn + 1), ft - 2, ft + (0 if i % 3 else 1) - (1 if i % 5 == 2 else 0), hair)
+        cv.px(ln + 3, ft, hd)
+        cv.px(rn - 3, ft, hd)
+        # tóc mai hai bên
+        cv.vline(ln - 1, ft - 2, ch - 4, hair)
+        cv.vline(rn + 1, ft - 2, ch - 5, hd)
+        cv.px(ln - 1, ch - 5, hd)
+        cv.px(rn + 1, ch - 6, hd)
+    elif style == 'bun':
+        cv.rect(ln - 1, top + 2, rn + 1, top + 3, hair)
+        cv.hline(ln - 1, rn + 1, top + 2, hl)
+        cv.hline(ln, rn, ft - 1, hair)
+        cv.hline(ln, rn, ft - 2, hd)
+        cv.rect(ln + 1, top - 2, rn - 1, top + 1, hair)
+        cv.hline(ln + 2, rn - 2, top - 2, hl)
+        cv.hline(ln + 1, rn - 1, top + 1, hd)
+        cv.px(ln + 3, top - 2, light(hair, .55))
+        cv.px(rn - 3, top - 1, hd)
+        if st.get('pin'):
+            pin = st['pin']
+            cv.hline(ln + 3, rn - 5, top, pin)
+            cv.px(ln + 3, top, light(pin, .35))
+            cv.px(rn - 5, top, shade(pin, .7))
+            cv.px(rn - 4, top - 1, pin)
+            cv.vline(rn - 6, top + 2, top + 5, mix(pin, hair, .35))
+        cv.vline(ln - 1, ft, ch - 3, hair)
+        cv.vline(rn + 1, ft, ch - 4, hd)
+        cv.px(ln - 1, ch - 3, hd)
+    else:
+        cv.rect(ln - 1, top + 2, rn + 1, top + 4, hair)
+        cv.hline(ln - 1, rn + 1, top + 2, hl)
+        cv.hline(ln, rn, ft - 1, hair)
+        cv.hline(ln, rn, ft - 2, hd)
+        cv.vline(ln - 1, ft - 1, ch - 3, hair)
+        cv.vline(rn + 1, ft - 1, ch - 4, hd)
+        if style in ('long', 'wolf'):
+            cv.vline(ln - 1, ch - 2, ch + 3, hair)
+            cv.vline(rn + 1, ch - 2, ch + 3, hd)
+    # cổ
+    cv.rect(CX - 2, ch + 1, CX + 1, ch + 1, sd)
+    cv.px(CX - 2, ch + 1, sdd)
+
+
+# ---------------------------------------------------------------------------
 #  Đầu & tóc
 # ---------------------------------------------------------------------------
 
@@ -227,10 +457,20 @@ def draw_head(cv, st, d, bob=0):
         cv.px(fx1 if near > 0 else fx0, fy + 4, mix(skin, sd, .20))
         # mắt 2x2 + lông mày
         ex = fx1 - 3 if near > 0 else fx0 + 2
-        cv.rect(ex, fy + 2, ex + 1, fy + 3, eye)
-        cv.px(ex + (1 if near > 0 else 0), fy + 2, light(eye, .55))
-        cv.px(ex + (0 if near > 0 else 1), fy + 3, shade(eye, .82))
-        cv.hline(ex, ex + 1, fy + 1, mix(hd, eye, .45))
+        if st.get('big_eye'):
+            scl = st.get('sclera', light(skin, .82))
+            cv.rect(ex, fy + 1, ex + 1, fy + 3, scl)
+            cv.rect(ex + (1 if near > 0 else 0), fy + 1, ex + (1 if near > 0 else 0), fy + 3, eye)
+            cv.px(ex + (1 if near > 0 else 0), fy + 1, light(eye, .7))
+            cv.hline(ex, ex + 1, fy, deep(hair))
+            cv.px(ex + (0 if near > 0 else 1), fy, deep(hair))
+            cv.px(ex + 1, fy + 4, mix(skin, sd, .28))
+            cv.hline(ex - 1, ex + 2, fy - 1, deep(hair))
+        else:
+            cv.rect(ex, fy + 2, ex + 1, fy + 3, eye)
+            cv.px(ex + (1 if near > 0 else 0), fy + 2, light(eye, .55))
+            cv.px(ex + (0 if near > 0 else 1), fy + 3, shade(eye, .82))
+            cv.hline(ex, ex + 1, fy + 1, mix(hd, eye, .45))
         # miệng
         mx = fx1 - 2 if near > 0 else fx0 + 2
         cv.px(mx, fy + 6, lip)
@@ -302,18 +542,37 @@ def draw_head(cv, st, d, bob=0):
         cv.px(20, fy, mix(skin, sd, .14))
         cv.px(21, fy, mix(skin, sd, .18))
         # --- mắt ---
-        cv.hline(18, 19, fy + 1, mix(hd, eye, .45))
-        cv.hline(22, 23, fy + 1, mix(hd, eye, .45))
-        cv.px(19, fy + 1, hd)
-        cv.px(22, fy + 1, hd)
-        cv.rect(18, fy + 2, 19, fy + 3, eye)
-        cv.rect(22, fy + 2, 23, fy + 3, eye)
-        cv.px(18, fy + 2, light(eye, .55))
-        cv.px(23, fy + 2, light(eye, .55))
-        cv.px(19, fy + 3, shade(eye, .82))
-        cv.px(22, fy + 3, shade(eye, .82))
-        cv.hline(18, 19, fy + 4, mix(sd, skin, .58))
-        cv.hline(22, 23, fy + 4, mix(sd, skin, .58))
+        if st.get('big_eye'):
+            scl = st.get('sclera', light(skin, .82))
+            for ex, inward in ((17, 1), (22, -1)):
+                ins = ex + 1 if inward > 0 else ex + 1
+                cv.rect(ex, fy + 1, ex + 2, fy + 3, scl)             # lòng trắng 3x3
+                cv.rect(ex + (1 if inward > 0 else 0), fy + 1,
+                        ex + (2 if inward > 0 else 1), fy + 3, eye)   # tròng
+                cv.px(ex + (1 if inward > 0 else 1), fy + 1, light(eye, .70))
+                cv.px(ex + (2 if inward > 0 else 0), fy + 3, shade(eye, .55))
+                cv.hline(ex, ex + 2, fy, deep(hair))                  # mi trên
+                cv.px(ex + (2 if inward > 0 else 0), fy, deep(hair))
+                cv.px(ex + (2 if inward > 0 else 0), fy + 1, deep(hair))  # đuôi mắt
+                cv.px(ex + (0 if inward > 0 else 2), fy + 1, mix(scl, sd, .45))
+                cv.px(ex + 1, fy + 4, mix(skin, sd, .30))
+            cv.hline(15, 19, fy - 1, deep(hair))                      # cung mày
+            cv.hline(21, 25, fy - 1, deep(hair))
+            cv.px(19, fy - 1, mix(skin, deep(hair), .45))
+            cv.px(21, fy - 1, mix(skin, deep(hair), .45))
+        else:
+            cv.hline(18, 19, fy + 1, mix(hd, eye, .45))
+            cv.hline(22, 23, fy + 1, mix(hd, eye, .45))
+            cv.px(19, fy + 1, hd)
+            cv.px(22, fy + 1, hd)
+            cv.rect(18, fy + 2, 19, fy + 3, eye)
+            cv.rect(22, fy + 2, 23, fy + 3, eye)
+            cv.px(18, fy + 2, light(eye, .55))
+            cv.px(23, fy + 2, light(eye, .55))
+            cv.px(19, fy + 3, shade(eye, .82))
+            cv.px(22, fy + 3, shade(eye, .82))
+            cv.hline(18, 19, fy + 4, mix(sd, skin, .58))
+            cv.hline(22, 23, fy + 4, mix(sd, skin, .58))
         # --- mũi, miệng ---
         cv.px(20, fy + 4, sl)
         cv.px(21, fy + 4, sd)
@@ -331,10 +590,26 @@ def draw_head(cv, st, d, bob=0):
         cv.px(22, top - 1, shade(st.get('tie', hair), .82))
         cv.px(21, top - 2, mix(hair, hl, .5))
     elif style == 'bun':
-        cv.rect(18, top - 1, 22, top, hair)
-        cv.hline(19, 21, top - 1, hl)
-        cv.px(22, top, hd)
-        cv.px(17, top + 1, hd)
+        bun = st.get('bun', hair)
+        bl = light(bun, .26)
+        cv.rect(17, top - 3, 23, top - 1, bun)            # búi cao
+        cv.hline(17, 23, top - 3, bl)
+        cv.px(18, top - 3, light(bun, .40))
+        cv.hline(17, 23, top - 1, shade(bun, .74))
+        cv.rect(18, top, 22, top, hair)                   # chân búi
+        cv.hline(16, 25, top + 1, hair)
+        cv.hline(16, 25, top + 2, hd)
+        pin = st.get('pin') or st.get('metal')
+        if pin:
+            cv.hline(16, 22, top - 2, pin)                # trâm cài ngang
+            cv.px(16, top - 2, light(pin, .35))
+            cv.px(22, top - 2, shade(pin, .7))
+            cv.px(23, top - 3, pin)
+            cv.px(18, top - 4, light(pin, .2))
+        for s in (-1, 1):                                  # lọn tóc mai hai bên
+            x = 15 if s < 0 else 26
+            cv.vline(x, top + 3, fy + 3, hair if s < 0 else hd)
+            cv.px(x, fy + 4, hd)
     elif style == 'long':
         if d == 0:
             cv.rect(16, fy, 17, chin + 5, hair)
@@ -351,8 +626,25 @@ def draw_head(cv, st, d, bob=0):
             cv.poly([(bx, fy - 1), (bx + s * 3, top - 4), (bx + s * 4, fy - 1)], hair)
             cv.poly([(bx + s, fy - 1), (bx + s * 3, top - 2), (bx + s * 3, fy - 1)], light(hair, .38))
     elif style == 'spiky':
-        for x in (16, 19, 22, 25):
-            cv.poly([(x, top + 1), (x + 1, top - 2), (x + 2, top + 1)], hair)
+        if d == 1:
+            for x in (16, 19, 22, 25):
+                cv.poly([(x, top + 2), (x + 1, top - 1), (x + 2, top + 2)], hair)
+            cv.hline(16, 25, top + 2, hd)
+        else:
+            for x, tp, hg in ((15, 3, 0), (18, 5, 1), (21, 6, 0), (24, 4, 1)):
+                cv.poly([(x, top + 3), (x + 1, top + 3 - tp), (x + 2, top + 3)], hair)
+                if hg:
+                    cv.px(x + 1, top + 2 - tp // 2, hl)
+            cv.hline(16, 25, top + 3, hair)
+            cv.hline(16, 25, top + 4, hd)
+            for x in (17, 20, 23):
+                cv.vline(x, top + 4, fy - 2, mix(hair, hl, .18) if x == 20 else hd)
+            cv.px(18, top + 2, hl)
+            cv.px(22, top + 1, hl)
+            cv.rect(15, top + 4, 15, fy - 1, hair)
+            cv.rect(26, top + 4, 26, fy - 1, hd)
+            cv.px(15, fy - 2, hd)
+            cv.px(26, fy - 1, hd)
     elif style == 'short':
         cv.rect(16, fy, 16, fy + 2, hair)
         cv.rect(25, fy, 25, fy + 2, hd)
@@ -475,7 +767,26 @@ def rows_shape(cv, rows, base, lit, dark, flip=False):
 def torso_rows(st, d, b=0):
     fem = st.get('female', False)
     side = d in (2, 3)
+    slim = st.get('big_head', False)
     o = []
+    if slim:
+        if side:
+            prof = [(0, 16, 23), (1, 15, 24), (2, 15, 24), (3, 16, 23), (4, 16, 23), (5, 16, 23),
+                    (6, 16, 23), (7, 17, 23), (8, 17, 23), (9, 17, 22), (10, 17, 22), (11, 17, 22),
+                    (12, 16, 23), (13, 16, 23), (14, 15, 24), (15, 15, 24)]
+            if d == 2:
+                prof = [(y, 39 - xr, 39 - xl) for y, xl, xr in prof]
+        elif fem:
+            prof = [(0, 17, 23), (1, 16, 24), (2, 16, 24), (3, 17, 23), (4, 17, 23), (5, 17, 23),
+                    (6, 17, 23), (7, 18, 22), (8, 18, 22), (9, 18, 22), (10, 18, 22), (11, 18, 22),
+                    (12, 18, 22), (13, 17, 23), (14, 17, 23), (15, 16, 24)]
+        else:
+            prof = [(0, 17, 23), (1, 16, 24), (2, 16, 24), (3, 17, 23), (4, 17, 23), (5, 17, 23),
+                    (6, 17, 23), (7, 18, 22), (8, 18, 22), (9, 18, 22), (10, 18, 22), (11, 18, 22),
+                    (12, 18, 22), (13, 17, 23), (14, 17, 23), (15, 16, 24)]
+        for i, (dy2, xl, xr) in enumerate(prof):
+            o.append((SH + b + i - 3, xl, xr))
+        return o
     if side:
         prof = [(0, 15, 24), (1, 14, 25), (2, 14, 25), (3, 15, 24), (4, 15, 24), (5, 15, 24),
                 (6, 15, 24), (7, 16, 24), (8, 16, 24), (9, 16, 23), (10, 16, 23), (11, 16, 23),
@@ -516,8 +827,10 @@ def draw_torso(cv, st, d, bob=0):
     R = torso_rows(st, d, b)
     flip = side and d == 3
 
-    if garment == 'bare':
-        rows_shape(cv, R, skin, sl, sd, flip)
+    if garment in ('bare', 'halter'):
+        soft_l = mix(skin, sl, .45)
+        soft_d = mix(skin, sd, .62)
+        rows_shape(cv, R, skin, soft_l, soft_d, flip)
         if not side:
             for s2 in (-1, 1):
                 cx0, cx1 = (CX - 5, CX - 1) if s2 < 0 else (CX + 1, CX + 4)
@@ -537,7 +850,26 @@ def draw_torso(cv, st, d, bob=0):
             cv.hline(CX + 1, CX + 4, SH + b + 1, sd)
             cv.hline(17, 21, SH + b, mix(skin, sl, .5))
             cv.px(CX + 3, WAIST + b - 3, shade(skin, .88))
+            if garment == 'halter':
+                y0 = CHEST + b + 1
+                cl2 = light(cloth, .10)
+                cv.rect(CX - 4, y0, CX + 3, y0 + 2, cloth)          # dải yếm
+                cv.hline(CX - 4, CX + 3, y0, cl2)
+                cv.hline(CX - 4, CX + 3, y0 + 2, shade(cloth, .76))
+                cv.vline(CX - 1, y0 + 1, y0 + 2, shade(cloth, .85))
+                cv.vline(CX + 2, y0 + 1, y0 + 2, shade(cloth, .90))
+                cv.px(CX - 4, y0 + 1, cl2)
+                for sx in (CX - 4, CX + 3):                          # dây lên cổ
+                    cv.vline(sx, y0 - 3, y0 - 1, cloth)
+                cv.px(CX, y0 - 1, st.get('tie', light(cloth, .18)))
+                cv.hline(CX - 4, CX - 1, WAIST + b - 2, mix(skin, sd, .35))
+                cv.hline(CX + 1, CX + 4, WAIST + b - 2, mix(skin, sd, .35))
         else:
+            if garment == 'halter':
+                y0 = CHEST + b + 1
+                cv.rect(CX - 3, y0, CX + 3, y0 + 2, cloth)
+                cv.hline(CX + (-3 if near > 0 else 0), CX + (3 if near > 0 else 0), y0 + 2, shade(cloth, .78))
+                cv.px(CX - near * 3, y0 - 2, cloth)
             fe = 25 if near > 0 else 14
             cv.vline(fe - near * 3, CHEST + b, WAIST + b - 1, sd)
             cv.hline(fe - near * 8, fe - near, CHEST + b + 3, shade(skin, .9))
@@ -709,6 +1041,8 @@ def draw_arms(cv, st, d, bob=0, phase=0, atk=False, dash=False, which='both'):
             continue
         if side:
             axis = 22 if near > 0 else 17
+            if st.get('big_head'):
+                axis = 23 if near > 0 else 15
             y0, y1 = SH + b + 2, HAND + b
             if not atk and not dash:
                 if s * swing > 0:
@@ -735,6 +1069,8 @@ def draw_arms(cv, st, d, bob=0, phase=0, atk=False, dash=False, which='both'):
         # ------- nhìn thẳng / nhìn lưng -------
         axis = 11 if s < 0 else 28
         if st.get('female'):
+            axis = 12 if s < 0 else 27
+        if st.get('big_head'):
             axis = 12 if s < 0 else 27
         y0, y1 = SH + b + 1, HAND + b
         if not atk and not dash:
@@ -766,6 +1102,8 @@ def draw_arms(cv, st, d, bob=0, phase=0, atk=False, dash=False, which='both'):
             cv.px(axis + (2 if s < 0 else -2), y1, shade(cuff, .72))
             cv.px(axis + (-2 if s < 0 else 2), y1, light(cuff, .28))
             cv.px(axis + (2 if s < 0 else -1), y1 - 3, chl)
+        else:
+            cv.vline(axis + (2 if s < 0 else -2), y0 + 1, y1 - 1, mix(sd, skin, .25))
         if wrap:
             cv.rect(axis - 2, y1 - 4, axis + 2, y1 - 1, wrap)
             cv.hline(axis - 2, axis + 2, y1 - 4, light(wrap, .2))
@@ -781,6 +1119,9 @@ def draw_legs(cv, st, d, bob=0, phase=0, dash=False):
     bl = light(boot, .22)
     bare = st.get('bare_legs', False)
     skin = st['skin']
+    if st.get('barefoot'):
+        boot = skin
+        bl = light(skin, .18)
     b = bob
     near = 1 if d == 3 else -1
     for i, s in enumerate((-1, 1)):
@@ -792,6 +1133,9 @@ def draw_legs(cv, st, d, bob=0, phase=0, dash=False):
         if d in (0, 1):
             x0 = 14 if s < 0 else 21
             x1 = x0 + 5
+            if st.get('big_head'):
+                x0 = 16 if s < 0 else 20
+                x1 = x0 + 3
             far = False
         else:
             far = (s == -near)
@@ -912,12 +1256,37 @@ def draw_lower(cv, st, d, bob=0, phase=0, atk=False, dash=False):
         for x in (-4, 0, 4):
             cv.vline(CX + x + (sway if x > 0 else 0), HIP + 1 + b, hem - 1, shade(cloth, .78))
     elif garment == 'bare':
-        hem = min(FOOT - 2, HIP + b + 9)
-        cv.poly([(CX - 6, HIP - 1 + b), (CX + 6, HIP - 1 + b),
-                 (CX + 6 + sway, hem), (CX - 6 + sway, hem)], cloth)
-        cv.hline(CX - 6 + sway, CX + 6 + sway, hem, shade(cloth, .7))
-        cv.hline(CX - 6 + sway, CX + 6 + sway, HIP, light(cloth, .1))
+        hem = min(FOOT - 2, HIP + b + 6)
+        cv.poly([(CX - 4, HIP - 1 + b), (CX + 4, HIP - 1 + b),
+                 (CX + 5 + sway, hem), (CX - 5 + sway, hem)], cloth)
+        cv.hline(CX - 5 + sway, CX + 5 + sway, hem, shade(cloth, .7))
+        cv.hline(CX - 4, CX + 4, HIP, light(cloth, .1))
+        cv.px(CX - 2, HIP + 3 + b, shade(cloth, .9))
+        cv.px(CX + 2, HIP + 4 + b, shade(cloth, .9))
         cv.px(CX - 5, HIP + 3 + b, light(cloth, .12))
+        # khố trắng: nút buộc bên hông + vạt rủ
+        kx = CX - 6
+        cv.rect(kx, HIP - 1 + b, kx + 1, HIP + 2 + b, light(cloth, .16))
+        cv.px(kx, HIP + 2 + b, shade(cloth, .72))
+        cv.poly([(kx, HIP + 2 + b), (kx - 1, HIP + 6 + b), (kx + 1, HIP + 7 + b),
+                 (kx + 1, HIP + 3 + b)], light(cloth, .05))
+        cv.vline(kx - 1, HIP + 3 + b, HIP + 6 + b, shade(cloth, .80))
+        for i in (2, 5, 8):
+            cv.px(CX + 1, HIP + i + b, light(cloth, .22))
+            cv.px(CX - 2, HIP + i + b - 1, shade(cloth, .88))
+    elif garment == 'halter':
+        hem = min(FOOT - 2, HIP + b + 5)
+        cv.poly([(CX - 4, HIP - 1 + b), (CX + 4, HIP - 1 + b),
+                 (CX + 5 + sway, hem), (CX - 5 + sway, hem)], cloth)
+        cv.hline(CX - 6 + sway, CX + 6 + sway, HIP, light(cloth, .14))
+        cv.poly([(CX - 3, hem + 1), (CX + 3, hem + 1), (CX + 1, hem - 3),
+                 (CX - 1, hem - 3)], shade(cloth, .80))       # chữ V trước
+        cv.hline(CX - 6 + sway, CX - 4 + sway, hem, shade(cloth, .74))
+        cv.hline(CX + 4 + sway, CX + 6 + sway, hem, shade(cloth, .74))
+        cv.vline(CX - 4, HIP + 2 + b, hem - 2, shade(cloth, .9))
+        cv.vline(CX + 3, HIP + 2 + b, hem - 2, shade(cloth, .9))
+        cv.hline(CX - 6, CX + 6, HIP + 4 + b, st.get('tie', shade(cloth, .82)))   # dây lưng
+        cv.px(CX - 6, HIP + 4 + b, light(cloth, .3))
     if st.get('ribbon'):
         rc = st['ribbon']
         side_d = d in (2, 3)
@@ -941,10 +1310,12 @@ def render_frame(st, d, mode='walk', phase=0, outline=True):
         bob = 1
     if dash:
         bob = -1
-    dy = st.get('dy', 0)
+    big = st.get('big_head', False)
+    dy = st.get('dy', 0) + (2 if big else 0)
     ub = bob + dy
     side = d in (2, 3)
-    draw_hair_back(cv, st, d, ub)
+    if not big:
+        draw_hair_back(cv, st, d, ub)
     if side:
         draw_arms(cv, st, d, ub, phase, atk=atk, dash=dash, which='far')
         draw_legs(cv, st, d, ub, phase, dash=dash)
@@ -954,7 +1325,7 @@ def render_frame(st, d, mode='walk', phase=0, outline=True):
         if st.get('cape'):
             c = st['cape']
             cv.poly([(CX - 5, SH + ub), (CX + 7, SH + ub), (CX + 8, 48), (CX - 7, 48)], shade(c, .68))
-        draw_head(cv, st, d, ub)
+        (draw_head_big if big else draw_head)(cv, st, d, ub)
         draw_arms(cv, st, d, ub, phase, atk=atk, dash=dash, which='near')
     else:
         draw_legs(cv, st, d, ub, phase, dash=dash)
@@ -965,7 +1336,7 @@ def render_frame(st, d, mode='walk', phase=0, outline=True):
             c = st['cape']
             cv.poly([(CX - 9, SH + ub), (CX + 9, SH + ub), (CX + 11, 49), (CX - 11, 49)], shade(c, .68))
             cv.poly([(CX - 9, SH + ub), (CX - 4, SH + ub), (CX - 5, 48), (CX - 11, 48)], c)
-        draw_head(cv, st, d, ub)
+        (draw_head_big if big else draw_head)(cv, st, d, ub)
         draw_arms(cv, st, d, ub, phase, atk=atk, dash=dash)
     im = cv.im
     if outline:

@@ -5,6 +5,16 @@
 - `BatHoangLuc.apk`: ứng dụng cũ, mở trang bathoangluc.online.
 - `tools/`: bộ sinh nhân vật bằng Python (`python3 tools/mkchar.py`) — vẽ lại toàn bộ `game/assets/char/` ở tỉ lệ người lớn thật (40×60 mỗi khung, 7 hàng × 4 hướng).
 
+## Tạo hình nhân vật
+
+Ba nhân vật lấy tạo hình theo ảnh mẫu (nam: tóc đen dựng, ở trần, khố trắng; nữ: búi tóc cao, yếm trắng, váy quấn):
+
+- Đầu kiểu anime: `spritelib.draw_head_big()` — đầu to hơn (15/60 khung), mắt lớn 2×3 có lòng trắng/tròng/highlight, lông mày đậm, mũi–miệng nhỏ, tóc dựng nhiều lớp (nam) và búi tóc cài trâm (nữ). Bật bằng `big_head=True` trong `tools/styles.py`.
+- Thân mảnh: `torso_rows()` có bảng riêng cho `big_head` (vai 9px, eo 5px), tay ôm sát thân và có đường phân cách, chân thon, bàn chân đất (`bare_legs`, `barefoot`).
+- Trang phục nền: `garment='bare'` (ở trần + khố trắng có nút buộc và vạt rủ) và `garment='halter'` (dải yếm + váy quấn chữ V). Chín bộ ngoại trang vẫn phủ lên trên và tự che chân trần.
+- Chân dung: `game/assets/face/*.png` và thẻ chọn nhân vật `game/assets/art/*.png` sinh lại từ chính sprite để không lệch tạo hình.
+- Bảng tên + chip cảnh giới/phẩm và nhãn `Yêu thú cấp N` vẽ trên canvas trong `game/js/entities.js`.
+
 ## Tu luyện, đột phá và trang bị (theo hướng Bát Hoang Lục online)
 
 - **Chín cảnh giới × bốn kỳ** = 36 bậc: Luyện Khí → Trúc Cơ → Kim Đan → Nguyên Anh → Hoá Thần →

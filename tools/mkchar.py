@@ -32,6 +32,16 @@ def merge(base, over):
     return st
 
 
+def merge_look(base, over):
+    """Trang phục che chân trần: bỏ cờ bare_legs/barefoot nếu look không khai báo."""
+    st = merge(base, over)
+    if 'bare_legs' not in over:
+        st['bare_legs'] = False
+    if 'barefoot' not in over:
+        st['barefoot'] = False
+    return st
+
+
 def build(style):
     def mk(row, col):
         if row < 4:
@@ -59,7 +69,7 @@ def main():
         save(hero, build(base))
         made += 1
         for look, over in LOOKS.items():
-            st = merge(base, over)
+            st = merge_look(base, over)
             save(f'{hero}_{look}', build(st))
             made += 1
     for npc, base in NPC.items():
