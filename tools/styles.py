@@ -16,8 +16,8 @@ HEROES = {
     )),
     'SorcererBlack': S(dict(
         skin='#f4cfad', hair='#251a35', eye='#6d4fa0', lip='#c86a74',
-        cloth='#3d2a58', inner='#8e3f78', trim='#d8b060', metal='#e8c877',
-        pants='#33244a', boots='#150d1e', tie='#c9a24a', hat='#3a2a52',
+        cloth='#4a3368', inner='#a04d88', trim='#e0bc70', metal='#f0d085',
+        pants='#3b2a54', boots='#1a1024', tie='#d8b060', hat='#443060',
         hair_style='long', garment='gown', headgear=None, female=True,
         ribbon='#7d3e8a', sleeve=True,
     )),
