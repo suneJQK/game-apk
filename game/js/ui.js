@@ -17,7 +17,7 @@ const UI = {
   open: false, set: Object.assign({ shake: true, music: .5, sfx: .7 }, store.get(SET_KEY) || {}), sayState: null, panel: null, focus: 0,
 
   // ----- HUD -----
-  play() { $('#title').hidden = true; $('#title').innerHTML = ''; $('#hud').hidden = false; this.touchMode(); this.cache = {}; },
+  play() { $('#title').hidden = true; $('#title').innerHTML = ''; $('#hud').hidden = false; const bt = $('#buildtag'); if (bt) { bt.hidden = false; bt.textContent = BUILD; } this.touchMode(); this.cache = {}; },
   touchMode() { document.body.classList.toggle('touch', Input.touch); },
   put(k, v, f) { if (this.cache[k] !== v) { this.cache[k] = v; f(v); } },
   hud() {
@@ -269,7 +269,7 @@ const UI = {
 
   // ----- Màn hình chính -----
   title() {
-    G.mode = 'title'; $('#hud').hidden = true; Sound.play('title'); const s = store.get(SAVE_KEY), T = $('#title'); T.hidden = false; const ok = s && (s.v === 1 || s.v === 2) && MAPS[s.map]; T.innerHTML = `<div class="bg"></div><div class="tt"><h1><span>Bát Hoang</span><span>Lục</span></h1><nav>${ok ? `<button data-a="cont">Tiếp tục<small>${HEROES.find(h => h.id === s.hero).name} · ${realmFull(s.lvl)} · ${MAPS[s.map].name}</small></button>` : ''}<button data-a="new">Chơi mới</button><button data-a="set">Cài đặt</button><button data-a="cred">Ghi công</button></nav></div>`; this.back = null;
+    G.mode = 'title'; $('#hud').hidden = true; Sound.play('title'); const s = store.get(SAVE_KEY), T = $('#title'); T.hidden = false; const ok = s && (s.v === 1 || s.v === 2) && MAPS[s.map]; T.innerHTML = `<div class="bg"></div><div class="tt"><h1><span>Bát Hoang</span><span>Lục</span></h1><p class="build">${BUILD}</p><nav>${ok ? `<button data-a="cont">Tiếp tục<small>${HEROES.find(h => h.id === s.hero).name} · ${realmFull(s.lvl)} · ${MAPS[s.map].name}</small></button>` : ''}<button data-a="new">Chơi mới</button><button data-a="set">Cài đặt</button><button data-a="cred">Ghi công</button></nav></div>`; this.back = null;
     const on = (a, f) => { const b = T.querySelector(`[data-a=${a}]`); if (b) b.onclick = () => { Sound.init(); Sound.sfx('ok'); f(); }; }; on('cont', () => G.start(G.migrate(s), 'shrine')); on('new', () => this.pickHero(ok)); on('set', () => { const w = this.show('<div class="head"><h2>Cài đặt</h2><button class="x">Đóng</button></div><div class="pane"></div>', { cls: 'small', noSave: true }); this.settings(w.querySelector('.pane'), true); }); on('cred', () => this.credits());
   },
   credits() { this.show(`<div class="head"><h2>Ghi công</h2><button class="x">Đóng</button></div><div class="pane"><div class="row"><div class="t"><h3>Ninja Adventure Asset Pack</h3><p>Đồ hoạ, nhạc và âm thanh của pixel-boy và AAA, giấy phép CC0 1.0. pixel-boy.itch.io</p></div></div><div class="row"><div class="t"><h3>Handjet</h3><p>Phông chữ của Rosetta, giấy phép SIL Open Font License 1.1.</p></div></div><div class="row"><div class="t"><h3>Tranh minh hoạ</h3><p>Tranh bìa là biểu tượng gốc của ứng dụng Bát Hoang Lục. Tranh nhân vật, bản đồ thế giới và ba hiệu ứng tuyệt kỹ được tạo bằng AI cho game này.</p></div></div></div>`, { cls: 'small' }); },
