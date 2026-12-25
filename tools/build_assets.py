@@ -116,6 +116,32 @@ CHARACTERS = [
         tags=["Cận chiến", "Kiếm khí", "Bạo phát"],
     ),
     dict(
+        id="hero-nam", head=(0.25, 0.75, 0.03, 0.30), name="Lục Hành Chu", title="Tu sĩ nam",
+        role="Nhân vật chính · Tự chọn đường", element="Huyền", frames=5, slice="equal", trim=0.92,
+        height=66, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
+        append=[dict(stem="hero-nam-atk-down", frames=5, slice="equal", trim=0.92,
+                     clips=[("attack", [0, 1, 2, 3, 4])])],
+        rarity="SR",
+        stats={"hp": 1040, "atk": 230, "def": 120, "spd": 176},
+        lore="Hắn sinh ra ở một thôn nhỏ dưới chân núi Hắc Vụ. Đêm tông môn bị đồ, "
+             "hắn chỉ kịp giữ lại một cuốn tâm pháp cháy dở. Đường tu của hắn do chính "
+             "người chơi chọn: kiếm, đan, hay con đường đi ngược lại thiên đạo.",
+        tags=["Nhân vật chính", "Tùy biến", "Cận chiến"],
+    ),
+    dict(
+        id="hero-nu", head=(0.25, 0.75, 0.03, 0.30), name="Yên Vũ Mi", title="Tu sĩ nữ",
+        role="Nhân vật chính · Tự chọn đường", element="Huyền", frames=5, slice="equal", trim=0.92,
+        height=66, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
+        append=[dict(stem="hero-nu-atk-down", frames=5, slice="equal", trim=0.92,
+                     clips=[("attack", [0, 1, 2, 3, 4])])],
+        rarity="SR",
+        stats={"hp": 1000, "atk": 236, "def": 108, "spd": 184},
+        lore="Nàng là đệ tử ngoại môn bị trục xuất vì dám luyện một loại linh khí bị cấm. "
+             "Mái tóc đen dài của nàng ngấm mực từ đáy Vạn Mặc Trì, và chiếc dải ruy băng "
+             "trên tóc chỉ buông xuống khi nàng động sát ý.",
+        tags=["Nhân vật chính", "Tùy biến", "Linh hoạt"],
+    ),
+    dict(
         id="ma-ton", head=(0.56, 0.86, 0.04, 0.3), name="Huyết Ma Tôn", title="Ma đoàn chi chủ",
         role="BOSS · Ma tu", element="Huyết", frames=5, slice="equal", trim=0.9,
         height=112, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4])], avatar_zoom=1.12,
@@ -204,6 +230,14 @@ PRIMARY_DIR = {"yeu-lang": "right", "yeu-ho": "right"}
 DIR_ORDER = ["down", "left", "right", "up"]
 
 VIEWS_EXTRA = {
+    "hero-nam": [
+        dict(dir="up", stem="hero-nam-up", frames=5,
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+    ],
+    "hero-nu": [
+        dict(dir="up", stem="hero-nu-up", frames=5,
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+    ],
     "kiem-tu": [
         dict(dir="up", stem="kiem-tu-up", frames=5,
              clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
@@ -284,6 +318,13 @@ def load_art(path: Path) -> Image.Image:
 
     rgb = np.array(src.convert("RGB")).astype(np.float32)
     mag = np.array([255.0, 0.0, 255.0], dtype=np.float32)
+    # The backdrop drifts: some sheets come back as pink-red (~#FD0482) or
+    # violet-pink rather than pure #FF00FF.  Key against the colour the border
+    # actually has when it is still in the magenta family.
+    edge = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    med = np.median(edge, axis=0)
+    if med[0] > 200 and med[1] < 60 and med[2] > 90:
+        mag = med.astype(np.float32)
     dist = np.sqrt(((rgb - mag) ** 2).sum(axis=2))
 
     # soft alpha from backdrop distance, then straight-colour recovery
@@ -300,7 +341,7 @@ def load_art(path: Path) -> Image.Image:
     # when the sheet really is drawn on white: a magenta-backed sheet may have
     # white *costume* in it (white robes), which must survive.
     border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
-    mag_share = (((border[:, 0] > 200) & (border[:, 1] < 80) & (border[:, 2] > 200))
+    mag_share = (((border[:, 0] > 200) & (border[:, 1] < 80) & (border[:, 2] > 90))
                  .mean() if len(border) else 1.0)
     white_bg = np.zeros(rgb.shape[:2], dtype=bool)
     if mag_share < 0.85:

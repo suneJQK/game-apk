@@ -1,0 +1,42 @@
+{
+  "hero-nam": {
+    "sheet_pattern": "sprites/hero-nam/variants/hero-nam-h-{hair}-o-{outfit}-{dir}-sheet@2x.png",
+    "hair": {
+      "den": "Đen mực",
+      "bac": "Bạc tuyết",
+      "do": "Đỏ thắm",
+      "ngoc": "Ngọc bích",
+      "kim": "Kim sắc"
+    },
+    "outfit": {
+      "cham": "Xanh chàm",
+      "mac": "Huyền đen",
+      "huyet": "Huyết hồng",
+      "tim": "Tử kim"
+    },
+    "default": {
+      "hair": "den",
+      "outfit": "cham"
+    }
+  },
+  "hero-nu": {
+    "sheet_pattern": "sprites/hero-nu/variants/hero-nu-h-{hair}-o-{outfit}-{dir}-sheet@2x.png",
+    "hair": {
+      "den": "Đen mực",
+      "bac": "Bạc tuyết",
+      "do": "Đỏ thắm",
+      "ngoc": "Ngọc bích",
+      "kim": "Kim sắc"
+    },
+    "outfit": {
+      "cham": "Xanh chàm",
+      "mac": "Huyền đen",
+      "huyet": "Huyết hồng",
+      "tim": "Tử kim"
+    },
+    "default": {
+      "hair": "den",
+      "outfit": "cham"
+    }
+  }
+}

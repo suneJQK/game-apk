@@ -16,16 +16,17 @@ nội dung sang hắc đạo tu chân và ép toàn bộ màu về một bảng 
 
 | Nhóm | Số lượng | Ghi chú |
 |---|---|---|
-| Nhân vật | 8 nhân vật · **213 frame** | mỗi hướng một sheet, `1x` + `@2x` |
-| Hướng nhìn | **4 hướng** (↓ ← → ↑) cho Kiếm Tu, Quỷ Nữ Tu, Ma Tôn, Thi Khôi; **3 hướng** cho 2 yêu thú; **2 hướng** (↓ ↑) cho Bạch Vân; 1 hướng cho Hồn Đăng | trái = lật ngang từ phải |
-| Charset 4 hướng | 8 sheet, layout 4 hàng × N cột | dùng trực tiếp cho engine |
-| Avatar UI | 8 ô 48×48 + 1 sheet `@4x` | khung bo góc kiểu ảnh mẫu |
+| Nhân vật | 10 nhân vật · **247 frame** | mỗi hướng một sheet, `1x` + `@2x` |
+| Hướng nhìn | **4 hướng** (↓ ← → ↑) cho Kiếm Tu, Quỷ Nữ Tu, Ma Tôn, Thi Khôi; **3 hướng** cho 2 yêu thú; **2 hướng** (↓ ↑) cho Bạch Vân và 2 nhân vật chính; 1 hướng cho Hồn Đăng | trái = lật ngang từ phải |
+| Charset 4 hướng | 10 sheet, layout 4 hàng × N cột | dùng trực tiếp cho engine |
+| Avatar UI | 10 ô 48×48 + 1 sheet `@4x` | khung bo góc kiểu ảnh mẫu |
 | Chân dung hội thoại | 1 bust 128px (+ `@2x`) | Huyết Kiếm Tu |
 | Linh khí | 9 icon 32×32 + sheet | |
 | Hành động | **5 clip/hướng**: đứng thở, đứng im, thở, đi/chạy, tấn công | xem mục 4 |
 | GIF xem trước | 8 GIF chính + 6 GIF "4 hướng" | |
 | Dữ liệu | `atlas.json`, `characters.json`, `palette.json` | |
 | Gallery | `index.html` | đổi hướng + đổi clip ngay trên web |
+| Tùy biến nhân vật chính | `customize.html` + `sprites/hero-*/variants/` | đổi tóc (5 màu) × trang phục (4 màu) = 20 tổ hợp |
 
 ---
 
@@ -72,6 +73,8 @@ assets/dark-xianxia/
 | `kiem-tu` | 36×68 | 5 clip | 5 clip | 5 clip | 5 clip |
 | `quy-nu-tu` | 70×68 | 5 clip | 4 clip | 4 clip | 4 clip |
 | `bach-van` | 32×68 | 5 clip | — | — | 4 clip |
+| `hero-nam` | 47×68 | 5 clip | — | — | 4 clip |
+| `hero-nu` | 47×68 | 5 clip | — | — | 4 clip |
 | `ma-ton` | 150×114 | 5 clip | 5 clip | 5 clip | 4 clip |
 | `cuong-thi` | 32×68 | 4 clip | 4 clip | 4 clip | 4 clip |
 | `yeu-lang` | 101×62 | 4 clip | 3 clip | 3 clip | — |
@@ -119,6 +122,8 @@ const clip = d.clips['attack'];        // {frames:[…], count:5, fps:13, label:
 | **Tạ Vô Danh** — Huyết Kiếm Tu | Kiếm tu phản đạo | Huyết | SSR |
 | **Lam Yểm** — Quỷ Nữ Tu | Âm dương sư, triệu hồn | Quỷ | SSR |
 | **Lãnh Bạch Vân** — Bạch Vân Kiếm Tu | Kiếm tu chính đạo, tuyết rơi khi rút kiếm | Phong | SSR |
+| **Lục Hành Chu** — Tu sĩ nam (nhân vật chính) | Tự chọn đường, tùy biến tóc/trang phục | Huyền | SR |
+| **Yên Vũ Mi** — Tu sĩ nữ (nhân vật chính) | Tự chọn đường, tùy biến tóc/trang phục | Huyền | SR |
 | **Huyết Ma Tôn** | BOSS | Huyết | BOSS |
 | **Thi Khôi** — Cương Thi | Tạp binh đỡ đòn | Thi | R |
 | **Hắc Lân Yêu Lang** | Yêu thú truy kích | Yêu | SR |
@@ -258,3 +263,31 @@ Thêm hướng mới: thêm ảnh strip nền magenta vào `.work/raw/`, khai b�
 * `source/` chứa ảnh gốc độ phân giải cao đã tách nền — dùng để cắt thêm icon,
   đạo cụ hoặc xuất lại tỉ lệ khác.
 * Toàn bộ asset sinh tự động, dùng thoải mái cho dự án cá nhân và thương mại.
+
+---
+
+## 10. Nhân vật chính: tùy biến tóc và trang phục
+
+Hai nhân vật chính, nam `hero-nam` (Lục Hành Chu) và nữ `hero-nu` (Yên Vũ Mi),
+có **kiểu tóc và trang phục đổi được** bằng màu. Mỗi tổ hợp là **một sheet hoàn
+chỉnh** (cùng layout frame với sheet gốc), nên game chỉ cần đổi file, không cần
+ghép lớp lúc chạy.
+
+| Thành phần | Lựa chọn |
+|---|---|
+| Tóc | Đen mực · Bạc tuyết · Đỏ thắm · Ngọc bích · Kim sắc |
+| Trang phục | Xanh chàm · Huyền đen · Huyết hồng · Tử kim |
+
+* File: `sprites/<hero>/variants/<hero>-h-<tóc>-o-<áo>-<hướng>-sheet[@2x].png`,
+  ví dụ `hero-nam-h-kim-o-tim-down-sheet.png`. Có `down` và `up`, mỗi file có cả `1x` và `@2x`.
+* Bảng tổ hợp: `data/hero-variants.json` (mẫu đường dẫn + nhãn từng lựa chọn).
+* Trang xem thử: [`customize.html`](customize.html). Mở qua máy chủ
+  (`python3 -m http.server`), không mở trực tiếp bằng `file://`.
+* Cách làm: vùng **tóc** là các tông tối phía trên cổ áo; vùng **áo** là các tông
+  vải phía dưới cổ áo đến đế giày; da, cổ áo trắng, dây lưng và giày giữ nguyên.
+  Mỗi tông gốc được ánh xạ sang một tông cùng bậc sáng của màu đích, nên bóng đổ vẫn còn.
+* Giới hạn: đây là đổi **màu**, không đổi **kiểu tóc hay kiểu áo** (hình dáng).
+  Muốn thêm kiểu mới phải vẽ lại strip gốc. Mặt nhân vật được đơn giản hóa
+  (mắt rất nhỏ ở độ phân giải này).
+* Dựng lại: `python3 tools/build_assets.py` rồi `python3 tools/build_hero_variants.py`.
+

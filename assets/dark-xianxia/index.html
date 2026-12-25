@@ -213,8 +213,8 @@
       layout <b>charset 4 hàng</b> kiểu RPG cổ điển để nhét thẳng vào engine.
     </p>
     <div class="chips">
-      <span class="chip"><b>8</b> nhân vật</span>
-      <span class="chip"><b>213</b> khung hình</span>
+      <span class="chip"><b>10</b> nhân vật</span>
+      <span class="chip"><b>247</b> khung hình</span>
       <span class="chip"><b>4</b> hướng / nhân vật</span>
       <span class="chip"><b>9</b> linh khí</span>
       <span class="chip">bảng màu <b>25</b> màu</span>
@@ -298,6 +298,56 @@
             <a href="sprites/bach-van/bach-van-sheet@2x.png" download>sheet @2x</a>
             <a href="preview/bach-van-4dir.gif" download>gif 4 hướng</a>
             <a href="avatars/bach-van.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="hero-nam" data-primary="down">
+        <div class="stage" data-dir="down" data-clip="auto">
+          <div class="sprite"></div>
+          <span class="rarity sr">SR</span>
+          <span class="count">2 hướng · 17 frame</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Nhân vật chính · Tự chọn đường</p>
+          <h3>Tu sĩ nam</h3>
+          <p class="pname">Lục Hành Chu</p>
+          <div class="tags"><span class="tag">Nhân vật chính</span><span class="tag">Tùy biến</span><span class="tag">Cận chiến</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>1.040</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:30%"></i></div><b>230</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:22%"></i></div><b>120</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:66%"></i></div><b>176</b></div></div>
+          <p class="lore">Hắn sinh ra ở một thôn nhỏ dưới chân núi Hắc Vụ. Đêm tông môn bị đồ, hắn chỉ kịp giữ lại một cuốn tâm pháp cháy dở. Đường tu của hắn do chính người chơi chọn: kiếm, đan, hay con đường đi ngược lại thiên đạo.</p>
+          <div class="controls">
+            <div class="dirs"><button class="dbtn on" data-dir="down" title="Nhìn xuống">↓</button><button class="dbtn" data-dir="up" title="Quay lưng">↑</button></div>
+            <div class="clips"></div>
+          </div>
+          <div class="dls">
+            <a href="sprites/hero-nam/hero-nam-charset4.png" download>charset 4 hướng</a>
+            <a href="sprites/hero-nam/hero-nam-sheet@2x.png" download>sheet @2x</a>
+            <a href="preview/hero-nam-4dir.gif" download>gif 4 hướng</a>
+            <a href="avatars/hero-nam.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="hero-nu" data-primary="down">
+        <div class="stage" data-dir="down" data-clip="auto">
+          <div class="sprite"></div>
+          <span class="rarity sr">SR</span>
+          <span class="count">2 hướng · 17 frame</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Nhân vật chính · Tự chọn đường</p>
+          <h3>Tu sĩ nữ</h3>
+          <p class="pname">Yên Vũ Mi</p>
+          <div class="tags"><span class="tag">Nhân vật chính</span><span class="tag">Tùy biến</span><span class="tag">Linh hoạt</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>1.000</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:31%"></i></div><b>236</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:20%"></i></div><b>108</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:69%"></i></div><b>184</b></div></div>
+          <p class="lore">Nàng là đệ tử ngoại môn bị trục xuất vì dám luyện một loại linh khí bị cấm. Mái tóc đen dài của nàng ngấm mực từ đáy Vạn Mặc Trì, và chiếc dải ruy băng trên tóc chỉ buông xuống khi nàng động sát ý.</p>
+          <div class="controls">
+            <div class="dirs"><button class="dbtn on" data-dir="down" title="Nhìn xuống">↓</button><button class="dbtn" data-dir="up" title="Quay lưng">↑</button></div>
+            <div class="clips"></div>
+          </div>
+          <div class="dls">
+            <a href="sprites/hero-nu/hero-nu-charset4.png" download>charset 4 hướng</a>
+            <a href="sprites/hero-nu/hero-nu-sheet@2x.png" download>sheet @2x</a>
+            <a href="preview/hero-nu-4dir.gif" download>gif 4 hướng</a>
+            <a href="avatars/hero-nu.png" download>avatar</a>
           </div>
         </div>
       </article>
@@ -533,7 +583,7 @@
 </div>
 
 <script>
-const PACK = {"frame": 32, "order": ["down", "left", "right", "up"], "labels": {"down": "↓", "left": "←", "right": "→", "up": "↑"}, "cliplabels": {"idle": "Đứng thở", "stand": "Đứng im", "breath": "Thở", "walk": "Đi bộ", "run": "Chạy", "trot": "Chạy", "hop": "Nhảy", "hover": "Lượn", "attack": "Tấn công", "hurt": "Trúng đòn", "death": "Gục ngã"}, "clipfps": {"idle": 4, "stand": 1, "breath": 3, "walk": 10, "run": 13, "trot": 11, "hop": 9, "hover": 8, "attack": 13, "hurt": 10, "death": 7}, "frames": {"kiem-tu": [36, 68], "quy-nu-tu": [70, 68], "bach-van": [32, 68], "ma-ton": [150, 114], "cuong-thi": [32, 68], "yeu-lang": [101, 62], "yeu-ho": [47, 52], "hon-dang": [55, 56]}, "views": {"kiem-tu": {"down": {"sheet": "sprites/kiem-tu/kiem-tu-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4, 1], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/kiem-tu/kiem-tu-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "right": {"sheet": "sprites/kiem-tu/kiem-tu-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "left": {"sheet": "sprites/kiem-tu/kiem-tu-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}}, "quy-nu-tu": {"down": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-down-sheet@2x.png", "clips": {"idle": [0, 1, 2], "stand": [0], "breath": [0, 11], "hover": [3, 4, 5], "attack": [6, 7, 8, 9, 10]}}, "up": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hover": [2, 3, 4, 5]}}, "right": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hover": [2, 3, 4, 5]}}, "left": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hover": [2, 3, 4, 5]}}}, "bach-van": {"down": {"sheet": "sprites/bach-van/bach-van-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/bach-van/bach-van-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 5], "walk": [2, 3, 4]}}}, "ma-ton": {"down": {"sheet": "sprites/ma-ton/ma-ton-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/ma-ton/ma-ton-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 4], "walk": [2, 3]}}, "right": {"sheet": "sprites/ma-ton/ma-ton-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "left": {"sheet": "sprites/ma-ton/ma-ton-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}}, "cuong-thi": {"down": {"sheet": "sprites/cuong-thi/cuong-thi-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 5], "hop": [2, 3, 4]}}, "up": {"sheet": "sprites/cuong-thi/cuong-thi-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hop": [2, 3, 4, 5]}}, "right": {"sheet": "sprites/cuong-thi/cuong-thi-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hop": [2, 3, 4, 5]}}, "left": {"sheet": "sprites/cuong-thi/cuong-thi-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hop": [2, 3, 4, 5]}}}, "yeu-lang": {"right": {"sheet": "sprites/yeu-lang/yeu-lang-right-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "walk": [0, 1, 2, 3, 4]}}, "down": {"sheet": "sprites/yeu-lang/yeu-lang-down-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 8], "walk": [0, 1, 2], "attack": [3, 4, 5, 6, 7]}}, "left": {"sheet": "sprites/yeu-lang/yeu-lang-left-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "walk": [0, 1, 2, 3, 4]}}}, "yeu-ho": {"right": {"sheet": "sprites/yeu-ho/yeu-ho-right-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "trot": [0, 1, 2, 3, 4]}}, "down": {"sheet": "sprites/yeu-ho/yeu-ho-down-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 10], "walk": [0, 1, 2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "left": {"sheet": "sprites/yeu-ho/yeu-ho-left-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "trot": [0, 1, 2, 3, 4]}}}, "hon-dang": {"down": {"sheet": "sprites/hon-dang/hon-dang-down-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 9], "hover": [0, 1, 2, 3], "attack": [4, 5, 6, 7, 8]}}}}, "primary": {"kiem-tu": "down", "quy-nu-tu": "down", "bach-van": "down", "ma-ton": "down", "cuong-thi": "down", "yeu-lang": "right", "yeu-ho": "right", "hon-dang": "down"}};
+const PACK = {"frame": 32, "order": ["down", "left", "right", "up"], "labels": {"down": "↓", "left": "←", "right": "→", "up": "↑"}, "cliplabels": {"idle": "Đứng thở", "stand": "Đứng im", "breath": "Thở", "walk": "Đi bộ", "run": "Chạy", "trot": "Chạy", "hop": "Nhảy", "hover": "Lượn", "attack": "Tấn công", "hurt": "Trúng đòn", "death": "Gục ngã"}, "clipfps": {"idle": 4, "stand": 1, "breath": 3, "walk": 10, "run": 13, "trot": 11, "hop": 9, "hover": 8, "attack": 13, "hurt": 10, "death": 7}, "frames": {"kiem-tu": [36, 68], "quy-nu-tu": [70, 68], "bach-van": [32, 68], "hero-nam": [47, 68], "hero-nu": [40, 68], "ma-ton": [150, 114], "cuong-thi": [32, 68], "yeu-lang": [101, 62], "yeu-ho": [47, 52], "hon-dang": [55, 56]}, "views": {"kiem-tu": {"down": {"sheet": "sprites/kiem-tu/kiem-tu-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4, 1], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/kiem-tu/kiem-tu-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "right": {"sheet": "sprites/kiem-tu/kiem-tu-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "left": {"sheet": "sprites/kiem-tu/kiem-tu-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}}, "quy-nu-tu": {"down": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-down-sheet@2x.png", "clips": {"idle": [0, 1, 2], "stand": [0], "breath": [0, 11], "hover": [3, 4, 5], "attack": [6, 7, 8, 9, 10]}}, "up": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hover": [2, 3, 4, 5]}}, "right": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hover": [2, 3, 4, 5]}}, "left": {"sheet": "sprites/quy-nu-tu/quy-nu-tu-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hover": [2, 3, 4, 5]}}}, "bach-van": {"down": {"sheet": "sprites/bach-van/bach-van-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/bach-van/bach-van-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 5], "walk": [2, 3, 4]}}}, "hero-nam": {"down": {"sheet": "sprites/hero-nam/hero-nam-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/hero-nam/hero-nam-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 5], "walk": [2, 3, 4]}}}, "hero-nu": {"down": {"sheet": "sprites/hero-nu/hero-nu-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/hero-nu/hero-nu-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 5], "walk": [2, 3, 4]}}}, "ma-ton": {"down": {"sheet": "sprites/ma-ton/ma-ton-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "up": {"sheet": "sprites/ma-ton/ma-ton-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 4], "walk": [2, 3]}}, "right": {"sheet": "sprites/ma-ton/ma-ton-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "left": {"sheet": "sprites/ma-ton/ma-ton-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 10], "walk": [2, 3, 4], "attack": [5, 6, 7, 8, 9]}}}, "cuong-thi": {"down": {"sheet": "sprites/cuong-thi/cuong-thi-down-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 5], "hop": [2, 3, 4]}}, "up": {"sheet": "sprites/cuong-thi/cuong-thi-up-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hop": [2, 3, 4, 5]}}, "right": {"sheet": "sprites/cuong-thi/cuong-thi-right-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hop": [2, 3, 4, 5]}}, "left": {"sheet": "sprites/cuong-thi/cuong-thi-left-sheet@2x.png", "clips": {"idle": [0, 1], "stand": [0], "breath": [0, 6], "hop": [2, 3, 4, 5]}}}, "yeu-lang": {"right": {"sheet": "sprites/yeu-lang/yeu-lang-right-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "walk": [0, 1, 2, 3, 4]}}, "down": {"sheet": "sprites/yeu-lang/yeu-lang-down-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 8], "walk": [0, 1, 2], "attack": [3, 4, 5, 6, 7]}}, "left": {"sheet": "sprites/yeu-lang/yeu-lang-left-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "walk": [0, 1, 2, 3, 4]}}}, "yeu-ho": {"right": {"sheet": "sprites/yeu-ho/yeu-ho-right-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "trot": [0, 1, 2, 3, 4]}}, "down": {"sheet": "sprites/yeu-ho/yeu-ho-down-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 10], "walk": [0, 1, 2, 3, 4], "attack": [5, 6, 7, 8, 9]}}, "left": {"sheet": "sprites/yeu-ho/yeu-ho-left-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 5], "trot": [0, 1, 2, 3, 4]}}}, "hon-dang": {"down": {"sheet": "sprites/hon-dang/hon-dang-down-sheet@2x.png", "clips": {"stand": [0], "breath": [0, 9], "hover": [0, 1, 2, 3], "attack": [4, 5, 6, 7, 8]}}}}, "primary": {"kiem-tu": "down", "quy-nu-tu": "down", "bach-van": "down", "hero-nam": "down", "hero-nu": "down", "ma-ton": "down", "cuong-thi": "down", "yeu-lang": "right", "yeu-ho": "right", "hon-dang": "down"}};
 const STEP = 2;          // sheet @2x hiển thị đúng 1:1 (pixel sắc nét, tỉ lệ đúng)
 const FPS = 8;
 

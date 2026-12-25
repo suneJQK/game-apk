@@ -1261,6 +1261,448 @@
         }
       }
     },
+    "hero-nam": {
+      "frame_w": 47,
+      "frame_h": 68,
+      "sheet": "sprites/hero-nam/hero-nam-sheet.png",
+      "frame_w_primary": 47,
+      "primary_dir": "down",
+      "charset4": "sprites/hero-nam/hero-nam-charset4.png",
+      "charset4_rows": [
+        "down",
+        "up"
+      ],
+      "charset4_cols": 11,
+      "directions": {
+        "down": {
+          "sheet": "sprites/hero-nam/hero-nam-down-sheet.png",
+          "sheet2x": "sprites/hero-nam/hero-nam-down-sheet@2x.png",
+          "count": 11,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 4,
+              "label": "Đứng thở"
+            },
+            "stand": {
+              "frames": [
+                0
+              ],
+              "count": 1,
+              "fps": 1,
+              "label": "Đứng im"
+            },
+            "breath": {
+              "frames": [
+                0,
+                10
+              ],
+              "count": 2,
+              "fps": 3,
+              "label": "Thở"
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 10,
+              "label": "Đi bộ"
+            },
+            "attack": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "count": 5,
+              "fps": 13,
+              "label": "Tấn công"
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 47,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 94,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 141,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 188,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 235,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 282,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 329,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 376,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 423,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 470,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            }
+          ]
+        },
+        "up": {
+          "sheet": "sprites/hero-nam/hero-nam-up-sheet.png",
+          "sheet2x": "sprites/hero-nam/hero-nam-up-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 4,
+              "label": "Đứng thở"
+            },
+            "stand": {
+              "frames": [
+                0
+              ],
+              "count": 1,
+              "fps": 1,
+              "label": "Đứng im"
+            },
+            "breath": {
+              "frames": [
+                0,
+                5
+              ],
+              "count": 2,
+              "fps": 3,
+              "label": "Thở"
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 10,
+              "label": "Đi bộ"
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 47,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 94,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 141,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 188,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            },
+            {
+              "x": 235,
+              "y": 0,
+              "w": 47,
+              "h": 68
+            }
+          ]
+        }
+      }
+    },
+    "hero-nu": {
+      "frame_w": 40,
+      "frame_h": 68,
+      "sheet": "sprites/hero-nu/hero-nu-sheet.png",
+      "frame_w_primary": 40,
+      "primary_dir": "down",
+      "charset4": "sprites/hero-nu/hero-nu-charset4.png",
+      "charset4_rows": [
+        "down",
+        "up"
+      ],
+      "charset4_cols": 11,
+      "directions": {
+        "down": {
+          "sheet": "sprites/hero-nu/hero-nu-down-sheet.png",
+          "sheet2x": "sprites/hero-nu/hero-nu-down-sheet@2x.png",
+          "count": 11,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 4,
+              "label": "Đứng thở"
+            },
+            "stand": {
+              "frames": [
+                0
+              ],
+              "count": 1,
+              "fps": 1,
+              "label": "Đứng im"
+            },
+            "breath": {
+              "frames": [
+                0,
+                10
+              ],
+              "count": 2,
+              "fps": 3,
+              "label": "Thở"
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 10,
+              "label": "Đi bộ"
+            },
+            "attack": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "count": 5,
+              "fps": 13,
+              "label": "Tấn công"
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 40,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 80,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 120,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 200,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 240,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 280,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 320,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 360,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 400,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            }
+          ]
+        },
+        "up": {
+          "sheet": "sprites/hero-nu/hero-nu-up-sheet.png",
+          "sheet2x": "sprites/hero-nu/hero-nu-up-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 4,
+              "label": "Đứng thở"
+            },
+            "stand": {
+              "frames": [
+                0
+              ],
+              "count": 1,
+              "fps": 1,
+              "label": "Đứng im"
+            },
+            "breath": {
+              "frames": [
+                0,
+                5
+              ],
+              "count": 2,
+              "fps": 3,
+              "label": "Thở"
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 10,
+              "label": "Đi bộ"
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 40,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 80,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 120,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            },
+            {
+              "x": 200,
+              "y": 0,
+              "w": 40,
+              "h": 68
+            }
+          ]
+        }
+      }
+    },
     "ma-ton": {
       "frame_w": 150,
       "frame_h": 114,

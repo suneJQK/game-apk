@@ -484,6 +484,178 @@
       "preview4": "preview/bach-van-4dir.gif"
     },
     {
+      "id": "hero-nam",
+      "name": "Lục Hành Chu",
+      "title": "Tu sĩ nam",
+      "role": "Nhân vật chính · Tự chọn đường",
+      "element": "Huyền",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "stats": {
+        "hp": 1040,
+        "atk": 230,
+        "def": 120,
+        "spd": 176
+      },
+      "lore": "Hắn sinh ra ở một thôn nhỏ dưới chân núi Hắc Vụ. Đêm tông môn bị đồ, hắn chỉ kịp giữ lại một cuốn tâm pháp cháy dở. Đường tu của hắn do chính người chơi chọn: kiếm, đan, hay con đường đi ngược lại thiên đạo.",
+      "tags": [
+        "Nhân vật chính",
+        "Tùy biến",
+        "Cận chiến"
+      ],
+      "frame_w": 47,
+      "frame_h": 68,
+      "dirs": [
+        "down",
+        "up"
+      ],
+      "primary": "down",
+      "total_frames": 17,
+      "views": {
+        "down": {
+          "sheet": "sprites/hero-nam/hero-nam-down-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          }
+        },
+        "up": {
+          "sheet": "sprites/hero-nam/hero-nam-up-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      },
+      "charset4": "sprites/hero-nam/hero-nam-charset4.png",
+      "sheet": "sprites/hero-nam/hero-nam-sheet.png",
+      "sheet2x": "sprites/hero-nam/hero-nam-sheet@2x.png",
+      "avatar": "avatars/hero-nam.png",
+      "preview": "preview/hero-nam.gif",
+      "preview4": "preview/hero-nam-4dir.gif"
+    },
+    {
+      "id": "hero-nu",
+      "name": "Yên Vũ Mi",
+      "title": "Tu sĩ nữ",
+      "role": "Nhân vật chính · Tự chọn đường",
+      "element": "Huyền",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "stats": {
+        "hp": 1000,
+        "atk": 236,
+        "def": 108,
+        "spd": 184
+      },
+      "lore": "Nàng là đệ tử ngoại môn bị trục xuất vì dám luyện một loại linh khí bị cấm. Mái tóc đen dài của nàng ngấm mực từ đáy Vạn Mặc Trì, và chiếc dải ruy băng trên tóc chỉ buông xuống khi nàng động sát ý.",
+      "tags": [
+        "Nhân vật chính",
+        "Tùy biến",
+        "Linh hoạt"
+      ],
+      "frame_w": 40,
+      "frame_h": 68,
+      "dirs": [
+        "down",
+        "up"
+      ],
+      "primary": "down",
+      "total_frames": 17,
+      "views": {
+        "down": {
+          "sheet": "sprites/hero-nu/hero-nu-down-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          }
+        },
+        "up": {
+          "sheet": "sprites/hero-nu/hero-nu-up-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      },
+      "charset4": "sprites/hero-nu/hero-nu-charset4.png",
+      "sheet": "sprites/hero-nu/hero-nu-sheet.png",
+      "sheet2x": "sprites/hero-nu/hero-nu-sheet@2x.png",
+      "avatar": "avatars/hero-nu.png",
+      "preview": "preview/hero-nu.gif",
+      "preview4": "preview/hero-nu-4dir.gif"
+    },
+    {
       "id": "ma-ton",
       "name": "Huyết Ma Tôn",
       "title": "Ma đoàn chi chủ",
