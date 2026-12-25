@@ -16,14 +16,14 @@ nội dung sang hắc đạo tu chân và ép toàn bộ màu về một bảng 
 
 | Nhóm | Số lượng | Ghi chú |
 |---|---|---|
-| Nhân vật | 7 nhân vật · **196 frame** | mỗi hướng một sheet, `1x` + `@2x` |
-| Hướng nhìn | **4 hướng** (↓ ← → ↑) cho 4 nhân vật người + boss; **3 hướng** cho 2 yêu thú; 1 hướng cho Hồn Đăng | trái = lật ngang từ phải |
-| Charset 4 hướng | 7 sheet, layout 4 hàng × N cột | dùng trực tiếp cho engine |
-| Avatar UI | 7 ô 48×48 + 1 sheet `@4x` | khung bo góc kiểu ảnh mẫu |
+| Nhân vật | 8 nhân vật · **213 frame** | mỗi hướng một sheet, `1x` + `@2x` |
+| Hướng nhìn | **4 hướng** (↓ ← → ↑) cho Kiếm Tu, Quỷ Nữ Tu, Ma Tôn, Thi Khôi; **3 hướng** cho 2 yêu thú; **2 hướng** (↓ ↑) cho Bạch Vân; 1 hướng cho Hồn Đăng | trái = lật ngang từ phải |
+| Charset 4 hướng | 8 sheet, layout 4 hàng × N cột | dùng trực tiếp cho engine |
+| Avatar UI | 8 ô 48×48 + 1 sheet `@4x` | khung bo góc kiểu ảnh mẫu |
 | Chân dung hội thoại | 1 bust 128px (+ `@2x`) | Huyết Kiếm Tu |
 | Linh khí | 9 icon 32×32 + sheet | |
 | Hành động | **5 clip/hướng**: đứng thở, đứng im, thở, đi/chạy, tấn công | xem mục 4 |
-| GIF xem trước | 7 GIF chính + 6 GIF "4 hướng" | |
+| GIF xem trước | 8 GIF chính + 6 GIF "4 hướng" | |
 | Dữ liệu | `atlas.json`, `characters.json`, `palette.json` | |
 | Gallery | `index.html` | đổi hướng + đổi clip ngay trên web |
 
@@ -71,6 +71,7 @@ assets/dark-xianxia/
 |---|---|---|---|---|---|
 | `kiem-tu` | 36×68 | 5 clip | 5 clip | 5 clip | 5 clip |
 | `quy-nu-tu` | 70×68 | 5 clip | 4 clip | 4 clip | 4 clip |
+| `bach-van` | 32×68 | 5 clip | — | — | 4 clip |
 | `ma-ton` | 150×114 | 5 clip | 5 clip | 5 clip | 4 clip |
 | `cuong-thi` | 32×68 | 4 clip | 4 clip | 4 clip | 4 clip |
 | `yeu-lang` | 101×62 | 4 clip | 3 clip | 3 clip | — |
@@ -117,6 +118,7 @@ const clip = d.clips['attack'];        // {frames:[…], count:5, fps:13, label:
 |---|---|---|---|
 | **Tạ Vô Danh** — Huyết Kiếm Tu | Kiếm tu phản đạo | Huyết | SSR |
 | **Lam Yểm** — Quỷ Nữ Tu | Âm dương sư, triệu hồn | Quỷ | SSR |
+| **Lãnh Bạch Vân** — Bạch Vân Kiếm Tu | Kiếm tu chính đạo, tuyết rơi khi rút kiếm | Phong | SSR |
 | **Huyết Ma Tôn** | BOSS | Huyết | BOSS |
 | **Thi Khôi** — Cương Thi | Tạp binh đỡ đòn | Thi | R |
 | **Hắc Lân Yêu Lang** | Yêu thú truy kích | Yêu | SR |
@@ -218,8 +220,8 @@ python -m venv .venv && .venv/bin/pip install pillow numpy scipy
 Pipeline:
 
 1. **Tách nền** magenta `#FF00FF` có *despill* (trừ phần nền lẫn vào pixel viền),
-   đồng thời key luôn nền trắng thuần và các vạch separator trắng mà model đôi
-   khi vẽ chen giữa các pose.
+   chỉ key nền trắng/vạch separator khi ảnh thực sự vẽ trên nền trắng — ảnh nền
+   magenta có thể chứa **áo trắng của nhân vật**, phải giữ lại.
 2. **Cắt frame**: dò cột trống; pose dính nhau thì cắt theo tâm khối alpha;
    nhân vật 4 chân (nhiều khe hở giữa chân) dùng cắt đều + lọc thủ công (`keep`).
 3. **Pixel hoá**: ép màu về bảng chung ở độ phân giải gốc rồi bầu chọn màu trội
@@ -238,6 +240,9 @@ Thêm hướng mới: thêm ảnh strip nền magenta vào `.work/raw/`, khai b�
 * Giới hạn 10 ảnh sinh mỗi lượt. Đã có: **4 hướng** cho 4 nhân vật người/boss,
   **3 hướng** cho 2 yêu thú, **attack** cho 6/7 nhân vật.
 * Còn thiếu:
+  * `bach-van`: hướng **← →**. Model liên tục quay mặt về phía camera khi được yêu
+    cầu vẽ profile 90°, nên lượt này chỉ có ↓ và ↑ (nhân vật vẫn đánh được, đòn
+    `attack` là chính diện dùng cho mọi hướng).
   * `cuong-thi`: clip **attack** (lượt sinh ảnh đã hết hạn mức, bị chặn nội dung
     1 lần) — chỉ có idle/hop/stand/breath.
   * `attack` cho các hướng còn lại: `quy-nu-tu` (↑←→), `ma-ton` (↑),

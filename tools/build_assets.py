@@ -102,6 +102,20 @@ CHARACTERS = [
         tags=["Tầm xa", "Triệu hồi", "Khống chế"],
     ),
     dict(
+        id="bach-van", head=(0.12, 0.86, 0.02, 0.40), name="Lãnh Bạch Vân", title="Bạch Vân Kiếm Tu",
+        role="Kiếm tu · Chính đạo", element="Phong", frames=5, slice="equal", trim=0.92,
+        height=66, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
+        append=[dict(stem="bach-van-atk-down", frames=5, slice="equal", trim=0.92,
+                     clips=[("attack", [0, 1, 2, 3, 4])])],
+        rarity="SSR",
+        stats={"hp": 1120, "atk": 258, "def": 118, "spd": 172},
+        lore="Hắn là đệ tử cuối cùng của Vân Kiếm Tông trước khi tông môn bị đồ sạch. "
+             "Mái tóc trắng không phải vì tuổi, mà vì một đêm hắn đứng giữa kiếm trận "
+             "của sư phụ để giữ lại thanh kiếm duy nhất còn nguyên vẹn. Từ đó hắn chỉ "
+             "đi một mình, và mỗi lần rút kiếm, tuyết lại rơi dù trời đang hạ.",
+        tags=["Cận chiến", "Kiếm khí", "Bạo phát"],
+    ),
+    dict(
         id="ma-ton", head=(0.56, 0.86, 0.04, 0.3), name="Huyết Ma Tôn", title="Ma đoàn chi chủ",
         role="BOSS · Ma tu", element="Huyết", frames=5, slice="equal", trim=0.9,
         height=112, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4])], avatar_zoom=1.12,
@@ -206,6 +220,10 @@ VIEWS_EXTRA = {
         dict(dir="right", stem="quy-nu-tu-right", frames=6,
              clips=[("idle", [0, 1]), ("hover", [2, 3, 4, 5])]),
     ],
+    "bach-van": [
+        dict(dir="up", stem="bach-van-up", frames=5,
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+    ],
     "ma-ton": [
         dict(dir="up", stem="ma-ton-up", frames=6, slice="equal", trim=0.94,
              keep=[0, 2, 3, 5], clips=[("idle", [0, 1]), ("walk", [2, 3])]),
@@ -278,8 +296,15 @@ def load_art(path: Path) -> Image.Image:
     # The artwork itself never uses pure white (its lightest tone is bone
     # #E8E1D3), so pure white can be keyed out everywhere, plus any thin white
     # separator rules the model may have drawn inside the image.
-    # near-white with almost no saturation = backdrop / gutter
-    white_bg = (rgb.min(axis=2) > 235) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 22)
+    # near-white with almost no saturation = backdrop / gutter.  Only applied
+    # when the sheet really is drawn on white: a magenta-backed sheet may have
+    # white *costume* in it (white robes), which must survive.
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    mag_share = (((border[:, 0] > 200) & (border[:, 1] < 80) & (border[:, 2] > 200))
+                 .mean() if len(border) else 1.0)
+    white_bg = np.zeros(rgb.shape[:2], dtype=bool)
+    if mag_share < 0.85:
+        white_bg = (rgb.min(axis=2) > 235) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 22)
     lab_w, _ = ndimage.label(white_bg)
     for i, sl in enumerate(ndimage.find_objects(lab_w)):
         if sl is None:
