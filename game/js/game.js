@@ -9,7 +9,7 @@ const G = {
   get portal() { return this.portals[0] || null; },
   free() { return this.S.main >= STEP.free; }, reached(id) { return !id || this.S.main >= STEP[id]; },
   look() { const o = this.S.eq.outfit; return 'char/' + this.S.hero + (o ? '_' + ITEMS[o].look : ''); },
-  faceKey() { return this.look().slice(5); },
+  faceKey() { const k = this.look().slice(5); return IMG['face/' + k] ? k : this.S.hero; },  // ngoại trang mới dùng chân dung gốc
   low() { const g = UI.set.gfx || 'auto'; return g === 'low' || (g === 'auto' && this.slowGpu); },
   playing() { return this.mode === 'play' && !UI.open && !this.busy; },
   foes() { return this.boss && this.boss.awake && this.boss.alpha > .2 && !this.boss.dead ? [...this.mobs.filter(m => !m.hid), this.boss] : this.mobs.filter(m => !m.hid); },

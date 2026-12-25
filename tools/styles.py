@@ -50,6 +50,16 @@ LOOKS = {
     'royal': dict(garment='robe', cloth='#c8a02e', inner='#8e2a2a', trim='#6a2a1a',
                   metal='#f0d074', pants='#7a2a20', boots='#3a1e14', headgear='crown',
                   hat='#c8a02e', gem='#d84a3a', ribbon='#e8c05a', sleeve=True),
+    # Ba bộ ngoại trang mới (theo hướng Bát Hoang Lục online)
+    'tuyet': dict(garment='robe', cloth='#e8eef6', inner='#9fc6e0', trim='#6f9cc4',
+                  metal='#d8e6f2', pants='#c8d8e8', boots='#8fa8bf', headgear='circlet',
+                  hat='#f2f7fc', ribbon='#bcd8ee', sleeve=True),
+    'huyet': dict(garment='robe', cloth='#2a1016', inner='#8c1f28', trim='#c9a24a',
+                  metal='#e6c46a', pants='#3a1620', boots='#16090c', headgear='horns',
+                  horn='#efe6d2', hat='#2a1016', ribbon='#a02030', sleeve=True),
+    'kimlong': dict(garment='robe', cloth='#14233a', inner='#e8c25a', trim='#f0d074',
+                    metal='#fff0b8', pants='#1b2c46', boots='#0b1420', headgear='crown',
+                    hat='#14233a', gem='#7fd3ac', ribbon='#f0d074', sleeve=True),
 }
 
 # ---------------------------------------------------------------------------

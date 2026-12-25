@@ -5,6 +5,19 @@
 - `BatHoangLuc.apk`: ứng dụng cũ, mở trang bathoangluc.online.
 - `tools/`: bộ sinh nhân vật bằng Python (`python3 tools/mkchar.py`) — vẽ lại toàn bộ `game/assets/char/` ở tỉ lệ người lớn thật (40×60 mỗi khung, 7 hàng × 4 hướng).
 
+## Tu luyện, đột phá và trang bị (theo hướng Bát Hoang Lục online)
+
+- **Chín cảnh giới × bốn kỳ** = 36 bậc: Luyện Khí → Trúc Cơ → Kim Đan → Nguyên Anh → Hoá Thần →
+  Luyện Hư → Hợp Thể → Đại Thừa → Độ Kiếp, mỗi cảnh giới có Sơ · Trung · Hậu · Viên mãn.
+- **Đột phá**: tu vi đầy ở kỳ Viên mãn thì dừng lại, mở tab Nhân vật → nút *Đột phá*. Cửa sổ Đột phá
+  có bảng kiểm, tỉ lệ `X% ~ Y%` và màn **độ kiếp né sét** (Tam Cửu → Cửu Cửu); né càng nhiều phẩm càng cao.
+  Hỏng thì mất 10% tu vi và +1 đạo tâm (5 đạo tâm thì lần sau chắc chắn thành).
+- **Vật phẩm độ kiếp**: Định Tâm Hương (+2 đạo tâm), Hộ Đạo Phù (hỏng không mất tu vi),
+  Nguyên Khí Châu (+6% tỉ lệ mỗi viên). Khí vận tăng dần theo số yêu quái đã diệt, giúp ra đồ phẩm cao.
+- **Phẩm trang bị**: Phàm · Linh · Bảo · Tiên · Thần phẩm (chỉ số nhân theo phẩm), **Tinh luyện** +1…+10,
+  **Hoán Phôi** đổi phẩm bằng linh thạch + Huyền Thiết; yêu vương rơi đồ có phẩm ngẫu nhiên.
+- **Yêu thú 16 bậc**, Yêu lục ghi bậc từng loài và bậc của yêu vương.
+
 ## Sửa game
 
 - `game/js/data.js`: chỉ số, vật phẩm, trang phục, công pháp, quái, trùm.

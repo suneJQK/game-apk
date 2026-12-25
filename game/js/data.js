@@ -83,6 +83,9 @@ const ITEMS = {
   o_fox: { name: 'Linh Hồ Vũ Y', type: 'outfit', look: 'fox', icon: 'bag', crit: .06, spd: 4, price: 0, sell: 400, desc: 'Vũ y của hồ tộc, có đôi tai cáo.' },
   o_flame: { name: 'Xích Viêm Chiến Giáp', type: 'outfit', look: 'flame', icon: 'bag', atkp: .08, price: 0, sell: 700, desc: 'Giáp đỏ rèn từ lõi núi lửa.' },
   o_nether: { name: 'U Minh Ma Bào', type: 'outfit', look: 'nether', icon: 'bag', atkp: .06, leech: .015, price: 0, sell: 900, desc: 'Ma bào tím có sừng, đánh trúng thì hồi máu.' },
+  o_tuyet: { name: 'Tuyết Dạ Bạch Y', type: 'outfit', look: 'tuyet', icon: 'bag', mp: 60, regen: 2, spd: 4, price: 1800, desc: 'Bạch y như tuyết đêm, khí lạnh hộ thân, hồi linh lực nhanh.' },
+  o_huyet: { name: 'Huyết Anh Ma Bào', type: 'outfit', look: 'huyet', icon: 'bag', atkp: .1, leech: .02, crit: .05, price: 0, sell: 1200, desc: 'Ma bào đỏ máu, sừng trắng, đánh trúng thì hút sinh lực.' },
+  o_kimlong: { name: 'Kim Long Giáng Thế', type: 'outfit', look: 'kimlong', icon: 'bag', atkp: .12, hpp: .12, crit: .06, price: 0, sell: 2600, desc: 'Long bào xanh thẫm thêu kim tuyến, bộ ngoại trang của bậc đế vương.' },
   o_royal: { name: 'Kim Long Đế Bào', type: 'outfit', look: 'royal', icon: 'bag', atkp: .08, hpp: .1, crit: .04, price: 0, sell: 2000, desc: 'Bát Hoang dâng tặng người bình định thiên hạ.' },
   // Pháp tướng: hiệu ứng sau lưng hoặc quanh thân
   b_lotus: { name: 'Bộ Bộ Sinh Liên', type: 'back', fx: 'lotus', icon: 'bag', regen: 2, price: 0, sell: 300, desc: 'Mỗi bước chân nở một đoá hoả liên.' },
@@ -116,7 +119,7 @@ const enhCost = n => ({ coin: Math.round(35 * Math.pow(n + 1, 1.8)), ore: 1 + Ma
 
 const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'g_green', 'g_yellow', 'g_purple'];
 const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'ore'];
-const SHOP_SILK = ['o_bamboo', 'o_crane'];
+const SHOP_SILK = ['o_bamboo', 'o_crane', 'o_tuyet'];
 const SHOP_TRADE = ['w_axe', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'a_fire'];
 const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3' };   // mốc cốt truyện để mở bán
 const RECIPES = [
@@ -249,8 +252,8 @@ const BOSSES = {
   samurai: { name: 'Xích Diệm Võ Tướng', title: 'Đao khách sa đoạ', lvl: 16, hp: 25600, atk: 98, exp: 1200, coin: 800, r: 18, fw: 96, s: 1.15, fy: 19, el: 'fire', part: 'fire', moves: ['cuts', 'rush', 'wall'], rage: 'fire', drops: { w_katana: 1, ore: 6, seal3: 1 }, intro: 'Rút kiếm đi. Sa mạc này chỉ chôn kẻ yếu.' },
   flame: { name: 'Viêm Ngục Ma Thần', title: 'Lõi lửa bất diệt', lvl: 19, hp: 35600, atk: 114, exp: 1700, coin: 1100, r: 24, fw: 50, s: 1.9, fy: 20, el: 'fire', part: 'fire', moves: ['pillars', 'ember', 'burnrush'], rage: 'inferno', drops: { w_hammer: 1, o_flame: 1, ore: 7, fcore: 1 }, intro: 'CHÁY... TẤT CẢ... PHẢI CHÁY...' },
   tengu: { name: 'Thiên Cẩu Ma Tôn', title: 'Kẻ phản bội Cửu Thiên', lvl: 22, hp: 48000, atk: 130, exp: 2400, coin: 1500, r: 18, fw: 82, s: 1.15, fy: 34, el: 'thunder', part: 'fire', moves: ['feather', 'behind', 'storm'], rage: 'orbs', drops: { w_tengu: 1, a_thunder: 1 }, intro: 'Ba Linh Ấn đã tụ. Đa tạ ngươi mang chúng tới tận cửa cho ta!' },
-  cyclop: { name: 'U Minh Quỷ Vương', title: 'Chúa tể cõi chết', lvl: 25, hp: 62000, atk: 144, exp: 3200, coin: 2000, r: 24, fw: 50, s: 1.9, fy: 23, el: 'dark', part: 'fire', moves: ['gaze', 'stomp', 'boulders'], rage: 'eyes', drops: { w_wand: 1, o_nether: 1, ore: 8 }, intro: 'Người sống... không có đường về từ U Minh Giới.' },
-  dragon: { name: 'Cửu U Ma Long', title: 'Tai ương ngàn năm', lvl: 28, hp: 83700, atk: 156, exp: 5000, coin: 4000, r: 20, el: 'dark', moves: ['sweep', 'breath', 'meteor'], rage: 'nova', drops: { b_dark: 1, exp: 3 }, intro: 'BÁT HOANG... SẼ TRỞ VỀ... HƯ VÔ!' },
+  cyclop: { name: 'U Minh Quỷ Vương', title: 'Chúa tể cõi chết', lvl: 25, hp: 62000, atk: 144, exp: 3200, coin: 2000, r: 24, fw: 50, s: 1.9, fy: 23, el: 'dark', part: 'fire', moves: ['gaze', 'stomp', 'boulders'], rage: 'eyes', drops: { w_wand: 1, o_nether: 1, o_huyet: 1, ore: 8 }, intro: 'Người sống... không có đường về từ U Minh Giới.' },
+  dragon: { name: 'Cửu U Ma Long', title: 'Tai ương ngàn năm', lvl: 28, hp: 83700, atk: 156, exp: 5000, coin: 4000, r: 20, el: 'dark', moves: ['sweep', 'breath', 'meteor'], rage: 'nova', drops: { b_dark: 1, o_kimlong: 1, exp: 3 }, intro: 'BÁT HOANG... SẼ TRỞ VỀ... HƯ VÔ!' },
   // Trùm của Vạn Yêu Tháp, chỉ số tính theo tầng
   slime: { name: 'Lam Dịch Yêu Vương', title: 'Thủ hộ Vạn Yêu Tháp', lvl: 9, hp: 6200, atk: 60, exp: 400, coin: 300, r: 20, fw: 62, s: 1.5, fy: 36, el: 'water', part: 'snow', moves: ['hops', 'splash', 'splitoff'], rage: 'hops', drops: {}, tower: true },
   racoon: { name: 'Kim Mao Hồ Vương', title: 'Thủ hộ Vạn Yêu Tháp', lvl: 15, hp: 14000, atk: 90, exp: 800, coin: 500, r: 21, fw: 60, s: 1.3, fy: 32, el: 'gold', part: 'maple', moves: ['rake', 'pounce', 'coins'], rage: 'pounce', drops: {}, tower: true },
