@@ -7,13 +7,14 @@
 
 ## Tạo hình nhân vật
 
-Ba nhân vật lấy tạo hình theo ảnh mẫu (nam: tóc đen dựng, ở trần, khố trắng; nữ: búi tóc cao, yếm trắng, váy quấn):
+Sprite nhân vật vẽ ở khung **20 × 30** (bằng nửa khung 40 × 60 trước đây), sheet 80 × 210 gồm 4 hướng × 7 hàng.
 
-- Đầu kiểu anime: `spritelib.draw_head_big()` — đầu to hơn (15/60 khung), mắt lớn 2×3 có lòng trắng/tròng/highlight, lông mày đậm, mũi–miệng nhỏ, tóc dựng nhiều lớp (nam) và búi tóc cài trâm (nữ). Bật bằng `big_head=True` trong `tools/styles.py`.
-- Thân mảnh: `torso_rows()` có bảng riêng cho `big_head` (vai 9px, eo 5px), tay ôm sát thân và có đường phân cách, chân thon, bàn chân đất (`bare_legs`, `barefoot`).
-- Trang phục nền: `garment='bare'` (ở trần + khố trắng có nút buộc và vạt rủ) và `garment='halter'` (dải yếm + váy quấn chữ V). Chín bộ ngoại trang vẫn phủ lên trên và tự che chân trần.
-- Chân dung: `game/assets/face/*.png` và thẻ chọn nhân vật `game/assets/art/*.png` sinh lại từ chính sprite để không lệch tạo hình.
-- Bảng tên + chip cảnh giới/phẩm và nhãn `Yêu thú cấp N` vẽ trên canvas trong `game/js/entities.js`.
+- Bộ vẽ riêng cho cỡ nhỏ: `tools/mini.py` — vẽ thẳng ở 20 × 30 (không thu nhỏ ảnh lớn, nên vẫn giữ được mắt, tóc, khố/váy).
+- Đầu kiểu anime: tóc dựng nhiều mũi (nam) / búi cài trâm (nữ), mắt 2 × 2 có lòng trắng – tròng – highlight, lông mày, mũi, miệng, má hồng; nhìn nghiêng có sống mũi.
+- Trang phục nền: `garment='bare'` (ở trần + khố trắng có nút buộc), `garment='halter'` (yếm + váy quấn), `robe/gown/tunic/armor` cho ngoại trang và dân làng; mũ/mão/sừng vẽ gọn trong `mini.gear()`.
+- Chân dung `game/assets/face/*.png` và thẻ chọn nhân vật `game/assets/art/*.png` vẫn lấy từ bản vẽ lớn 40 × 60 (`tools/mkportraits.py`) để nét hơn.
+- Sinh lại toàn bộ: `python3 tools/mkchar.py && python3 tools/mkportraits.py`.
+- Bảng tên + chip cảnh giới/phẩm và nhãn `Yêu thú cấp N` vẽ trên canvas trong `game/js/entities.js`; vũ khí, khiên, hào quang, cánh pháp tướng tự co theo chiều cao sprite (`Player.kc()`).
 
 ## Tu luyện, đột phá và trang bị (theo hướng Bát Hoang Lục online)
 

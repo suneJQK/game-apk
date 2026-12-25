@@ -81,20 +81,21 @@ class Player {
   frame() { return this.poseT > 0 ? [1, 6] : this.atkT > 0 ? [this.dir, 4] : this.dashT > 0 ? [this.dir, 5] : [this.dir, this.moving ? Math.floor(this.t * 8) % 4 : 0]; }
   // Cánh, kiếm luân
   drawBack(g, front) {
-    const b = G.S.eq.back && ITEMS[G.S.eq.back].fx; if (!b || b === 'lotus') return; const up = this.dir === 1; if (front !== up) return; const x = Math.round(this.x), y = Math.round(this.y - (this.ch - 1));
-    if (b === 'swords') { const w = IMG['item/hand_' + ITEMS[G.S.eq.weapon].hand]; Vfx.glow(g, x, y - 4, 26, '#ffd36a', .35); for (let i = 0; i < 6; i++) { const a = this.t * 1.3 + i / 6 * TAU; g.save(); g.translate(x + Math.cos(a) * 18, y - 4 + Math.sin(a) * 15); g.rotate(a - Math.PI / 2); g.globalAlpha = .9; g.drawImage(w, -w.width * .75, -w.height * .75, w.width * 1.5, w.height * 1.5); g.restore(); } return; }
-    const im = IMG['fx/wing_' + b], f = Math.sin(this.t * (this.moving ? 11 : 4)), col = { phoenix: '#ff7a2a', azure: '#8fd8ff', dark: '#9a5cf0' }[b]; Vfx.glow(g, x, y - 2, 26, col, .4 + f * .08);
-    for (const s of this.dir === 2 ? [1] : this.dir === 3 ? [-1] : [-1, 1]) { g.save(); g.translate(x + s * (this.dir > 1 ? 3 : 5), y - 2); g.scale(s, 1); g.rotate(-f * .28 - .05); g.drawImage(im, 0, -26, 34, 31); g.restore(); }
+    const b = G.S.eq.back && ITEMS[G.S.eq.back].fx; if (!b || b === 'lotus') return; const up = this.dir === 1; if (front !== up) return; const x = Math.round(this.x), y = Math.round(this.y - (this.ch - 1) * this.kc());
+    if (b === 'swords') { const k = this.kc(), w = IMG['item/hand_' + ITEMS[G.S.eq.weapon].hand]; Vfx.glow(g, x, y - 4 * k, 26 * k, '#ffd36a', .35); for (let i = 0; i < 6; i++) { const a = this.t * 1.3 + i / 6 * TAU; g.save(); g.translate(x + Math.cos(a) * 18 * k, y - 4 * k + Math.sin(a) * 15 * k); g.rotate(a - Math.PI / 2); g.globalAlpha = .9; g.drawImage(w, -w.width * .75 * k, -w.height * .75 * k, w.width * 1.5 * k, w.height * 1.5 * k); g.restore(); } return; }
+    const k = this.kc(), im = IMG['fx/wing_' + b], f = Math.sin(this.t * (this.moving ? 11 : 4)), col = { phoenix: '#ff7a2a', azure: '#8fd8ff', dark: '#9a5cf0' }[b]; Vfx.glow(g, x, y - 2 * k, 26 * k, col, .4 + f * .08);
+    for (const s of this.dir === 2 ? [1] : this.dir === 3 ? [-1] : [-1, 1]) { g.save(); g.translate(x + s * (this.dir > 1 ? 3 : 5) * k, y - 2 * k); g.scale(s, 1); g.rotate(-f * .28 - .05); g.drawImage(im, 0, -26 * k, 34 * k, 31 * k); g.restore(); }
   }
+  kc() { return charFrame(G.look())[1] / 60; }   // 1 = khung 60px gốc, 0.5 = khung 30px
   draw(g) {
-    const im = G.look(), [FW, FH] = charFrame(im), H = FH, BX = Math.round(this.x - FW / 2), BY = Math.round(this.y + 4 - FH), cy = this.y - FH * .44;
-    g.globalCompositeOperation = 'lighter'; for (const q of this.ghost) { g.globalAlpha = q.t * 2.4; g.drawImage(whiteOf(im), q.dir * FW, 5 * H, FW, H, Math.round(q.x - FW / 2), Math.round(q.y + 4 - H), FW, H); g.globalAlpha = q.t * 1.6; g.drawImage(Vfx.dot('#4ab0ff'), q.x - 12, q.y - FH * .5, 24, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    shadow(g, this.x, this.y, 1.5); if (this.dead) { g.save(); g.translate(Math.round(this.x), Math.round(this.y - FH * .25)); g.rotate(Math.PI / 2); g.drawImage(IMG[im], 0, 0, FW, H, -FW / 2, -H + 3, FW, H); g.restore(); return; }
-    if ((G.S.fury || 0) >= 100 && G.S.lvl >= ULT_LVL) { Vfx.glow(g, this.x, cy, 24 + Math.sin(this.t * 8) * 2, '#ffb52e', .45); drawStrip(g, 'fx/aura', 25, Math.floor(this.t * 10) % 5, this.x, cy + 2, { a: .5 }); }
+    const im = G.look(), [FW, FH] = charFrame(im), H = FH, K = FH / 60, BX = Math.round(this.x - FW / 2), BY = Math.round(this.y + 4 - FH), cy = this.y - FH * .44;
+    g.globalCompositeOperation = 'lighter'; for (const q of this.ghost) { g.globalAlpha = q.t * 2.4; g.drawImage(whiteOf(im), q.dir * FW, 5 * H, FW, H, Math.round(q.x - FW / 2), Math.round(q.y + 4 - H), FW, H); g.globalAlpha = q.t * 1.6; g.drawImage(Vfx.dot('#4ab0ff'), q.x - 12 * K, q.y - FH * .5, 24 * K, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    shadow(g, this.x, this.y, 1.5 * K); if (this.dead) { g.save(); g.translate(Math.round(this.x), Math.round(this.y - FH * .25)); g.rotate(Math.PI / 2); g.drawImage(IMG[im], 0, 0, FW, H, -FW / 2, -H + 3, FW, H); g.restore(); return; }
+    if ((G.S.fury || 0) >= 100 && G.S.lvl >= ULT_LVL) { Vfx.glow(g, this.x, cy, (24 + Math.sin(this.t * 8) * 2) * K, '#ffb52e', .45); drawStrip(g, 'fx/aura', 25 * K, Math.floor(this.t * 10) % 5, this.x, cy + 2, { a: .5 }); }
     if (this.inv > 0 && this.dashT <= 0 && this.poseT <= 0 && Math.floor(this.inv * 16) % 2) g.globalAlpha = .35; const ga = g.globalAlpha;
-    const w0 = ITEMS[G.S.eq.weapon], en = G.S.enh[G.S.eq.weapon] || 0, [c, r] = this.frame(), dw = () => { if (this.atkT <= 0) return; const w = IMG['item/hand_' + w0.hand], p = 1 - this.atkT / this.atkDur, sw = (this.combo === 1 ? 1 : -1) * lerp(1.1, -1.1, clamp(p * 1.6, 0, 1)), a = this.atkA + sw, X = this.x + Math.cos(a) * 14, Y = cy + Math.sin(a) * 11; if (en >= 4) Vfx.glow(g, X + Math.cos(a) * 8, Y + Math.sin(a) * 8, 10 + en, ELEM[w0.el || 'none'][0], .35 + en * .05); g.save(); g.translate(Math.round(X), Math.round(Y)); g.rotate(a - Math.PI / 2); g.drawImage(w, -w.width * .75, -3, w.width * 1.5, w.height * 1.5); g.restore(); };
+    const w0 = ITEMS[G.S.eq.weapon], en = G.S.enh[G.S.eq.weapon] || 0, [c, r] = this.frame(), dw = () => { if (this.atkT <= 0) return; const w = IMG['item/hand_' + w0.hand], p = 1 - this.atkT / this.atkDur, sw = (this.combo === 1 ? 1 : -1) * lerp(1.1, -1.1, clamp(p * 1.6, 0, 1)), a = this.atkA + sw, X = this.x + Math.cos(a) * 14 * K, Y = cy + Math.sin(a) * 11 * K; if (en >= 4) Vfx.glow(g, X + Math.cos(a) * 8 * K, Y + Math.sin(a) * 8 * K, (10 + en) * K, ELEM[w0.el || 'none'][0], .35 + en * .05); g.save(); g.translate(Math.round(X), Math.round(Y)); g.rotate(a - Math.PI / 2); g.drawImage(w, -w.width * .75 * K, -3 * K, w.width * 1.5 * K, w.height * 1.5 * K); g.restore(); };
     this.drawBack(g, false); g.globalAlpha = ga; if (this.dir === 1) dw(); g.drawImage(IMG[im], c * FW, r * H, FW, H, BX, BY, FW, H); if (this.slow > 0) { g.globalAlpha = .35; g.globalCompositeOperation = 'lighter'; g.drawImage(Vfx.dot('#4ab0ff'), this.x - 16, cy - 12, 32, 32); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = 1; if (this.dir !== 1) dw(); this.drawBack(g, true);
-    const s = this.shield; if (s) { const k = s.hp / s.max, a = s.t < 1 && Math.floor(s.t * 10) % 2 ? .25 : .75, R = 21; g.save(); g.translate(this.x, cy); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .4; g.drawImage(Vfx.dot('#ffb52e'), -R * 1.5, -R * 1.5, R * 3, R * 3); g.globalAlpha = a; g.strokeStyle = '#ffd36a'; g.lineWidth = 1 + k * 1.6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.strokeStyle = '#fff6d0'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = this.t * 2 + i / 6 * TAU; g.beginPath(); g.arc(0, 0, R, q, q + .35); g.stroke(); } g.restore(); }
+    const s = this.shield; if (s) { const k = s.hp / s.max, a = s.t < 1 && Math.floor(s.t * 10) % 2 ? .25 : .75, R = 21 * K; g.save(); g.translate(this.x, cy); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .4; g.drawImage(Vfx.dot('#ffb52e'), -R * 1.5, -R * 1.5, R * 3, R * 3); g.globalAlpha = a; g.strokeStyle = '#ffd36a'; g.lineWidth = 1 + k * 1.6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.strokeStyle = '#fff6d0'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = this.t * 2 + i / 6 * TAU; g.beginPath(); g.arc(0, 0, R, q, q + .35); g.stroke(); } g.restore(); }
     this.plate(g, BY);
   }
   // Bảng tên và chip cảnh giới/phẩm trên đầu nhân vật
@@ -102,16 +103,16 @@ class Player {
     const S = G.S; if (G.mode !== 'play') return;
     const nm = HEROES.find(h => h.id === S.hero).name;
     const chip = realmOf(S.lvl) + (S.pin ? ' ' + PIN[S.pin - 1] : '');
-    const cx = Math.round(this.x), ty = Math.round(BY - 3);
+    const cx = Math.round(this.x), ty = Math.round(BY - 2);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     // chip cảnh giới/phẩm nằm trên, tên ngay dưới (đầu nhân vật đã to hơn)
-    g.font = '700 6px system-ui,sans-serif';
-    const w = Math.round(g.measureText(chip).width) + 6, h = 8, x0 = Math.round(cx - w / 2), y0 = ty - 15;
+    g.font = '700 5px system-ui,sans-serif';
+    const w = Math.round(g.measureText(chip).width) + 5, h = 7, x0 = Math.round(cx - w / 2), y0 = ty - 12;
     g.fillStyle = '#2b1704'; g.fillRect(x0, y0, w, h);
     g.fillStyle = '#f0c25a'; g.fillRect(x0, y0, w, h - 1);
     g.fillStyle = '#ffe9a8'; g.fillRect(x0 + 1, y0 + 1, w - 2, 1);
-    g.fillStyle = '#2b1704'; g.fillText(chip, cx, y0 + 6);
-    g.font = '700 7px system-ui,sans-serif'; g.lineWidth = 2.4; g.strokeStyle = '#04101d';
+    g.fillStyle = '#2b1704'; g.fillText(chip, cx, y0 + 5);
+    g.font = '700 6px system-ui,sans-serif'; g.lineWidth = 2.2; g.strokeStyle = '#04101d';
     g.strokeText(nm, cx, ty); g.fillStyle = '#f4f7f4'; g.fillText(nm, cx, ty);
     g.textAlign = 'left';
   }

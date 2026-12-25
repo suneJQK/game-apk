@@ -331,12 +331,12 @@ def draw_head_big(cv, st, d, b=0):
         for x0, tp in ((ln - 2, 3), (ln + 1, 5), (ln + 4, 6), (ln + 7, 5), (rn - 1, 3)):
             x0 = min(max(x0, ln - 2), rn - 1)
             cv.poly([(x0, top + 3), (x0 + 1, top + 3 - tp), (x0 + 2, top + 3)], hair)
-            cv.px(x0 + 1, top + 2, hl if tp >= 5 else mix(hair, hl, .5))
+            cv.px(x0 + 1, top + 2, mix(hair, hl, .42) if tp >= 5 else mix(hair, hl, .22))
         cv.hline(ln - 1, rn + 1, top + 2, hair)
         cv.hline(ln - 1, rn + 1, top + 3, hd)
-        cv.px(ln - 1, top + 3, hl)
-        cv.px(ln + 2, top + 2, hl)
-        cv.px(rn - 3, top + 2, hl)
+        cv.px(ln - 1, top + 3, mix(hair, hl, .5))
+        cv.px(ln + 2, top + 2, mix(hair, hl, .35))
+        cv.px(rn - 3, top + 2, mix(hair, hl, .3))
         # mái răng cưa phủ trán
         cv.hline(ln - 1, rn + 1, ft - 2, hair)
         cv.hline(ln - 1, rn + 1, ft - 3, hd)
@@ -1345,12 +1345,42 @@ def render_frame(st, d, mode='walk', phase=0, outline=True):
     return im
 
 
+def down2(im):
+    """Thu nhỏ 2 lần kiểu pixel-art: mỗi ô 2x2 giữ màu xuất hiện nhiều nhất (bỏ trong suốt)."""
+    w, h = im.size
+    px = im.load()
+    out = Image.new('RGBA', (w // 2, h // 2), (0, 0, 0, 0))
+    o = out.load()
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            cnt = {}
+            for dy in (0, 1):
+                for dx in (0, 1):
+                    c = px[x + dx, y + dy]
+                    if c[3] > 110:
+                        cnt[c] = cnt.get(c, 0) + 1
+            if not cnt:
+                continue
+            o[x // 2, y // 2] = max(cnt.items(), key=lambda kv: kv[1])[0]
+    return out
+
+
+def render_small(st, d, mode='walk', phase=0, outline=True):
+    """Vẽ ở khung đầy rồi thu 1/2 — sprite 20x30, viền vẽ lại cho sắc nét."""
+    im = render_frame(st, d, mode, phase, outline=False)
+    im = down2(im)
+    if outline:
+        im = outline_pass(im, k=.5)
+    return im
+
+
 def sheet(build, dirs=4, rows=7):
-    im = Image.new('RGBA', (W * dirs, H * rows), (0, 0, 0, 0))
+    cells = [[build(r, c) for c in range(dirs)] for r in range(rows)]
+    fw, fh = cells[0][0].size
+    im = Image.new('RGBA', (fw * dirs, fh * rows), (0, 0, 0, 0))
     for r in range(rows):
         for c in range(dirs):
-            f = build(r, c)
-            im.paste(f, (c * W, r * H), f)
+            im.paste(cells[r][c], (c * fw, r * fh), cells[r][c])
     return im
 
 

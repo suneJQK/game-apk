@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image
 
 import spritelib as S
+from mini import render_mini
 from styles import HEROES, LOOKS, NPC
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'assets', 'char')
@@ -45,12 +46,12 @@ def merge_look(base, over):
 def build(style):
     def mk(row, col):
         if row < 4:
-            return S.render_frame(style, col, 'walk', row)
+            return render_mini(style, col, 'walk', row)
         if row == 4:
-            return S.render_frame(style, col, 'atk')
+            return render_mini(style, col, 'atk')
         if row == 5:
-            return S.render_frame(style, col, 'dash')
-        return S.render_frame(style, col, 'pose')
+            return render_mini(style, col, 'dash')
+        return render_mini(style, col, 'pose')
     return S.sheet(mk)
 
 
