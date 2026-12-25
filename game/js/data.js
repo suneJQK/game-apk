@@ -5,7 +5,7 @@ const TILE = 16;
 const HEROES = [
   { id: 'SamuraiBlue', name: 'Lý Trường Phong', title: 'Kiếm Tu', desc: 'Kiếm tu băng lãnh, phi kiếm như điện, chiêu thức cân bằng.', hp: 110, mp: 60, atk: 11, crit: 0.08, spd: 84 },
   { id: 'SorcererBlack', name: 'Huyền Mị', title: 'Yêu Nữ', desc: 'Hồ ly tu thành, mị hoặc cổ quái, hay ra đòn chí mạng.', hp: 90, mp: 85, atk: 10, crit: 0.16, spd: 88 },
-  { id: 'Monk2', name: 'Thái Hư Tử', title: 'Lão Đạo', desc: 'Đạo nhân râu tóc bạc, pháp thuật thâm hậu, đòn đánh nặng.', hp: 145, mp: 45, atk: 12, crit: 0.05, spd: 79 },
+  { id: 'Monk2', name: 'Thạch Hùng', title: 'Thể Tu', desc: 'Thể tu kiên cường, quyền cước phá địa, sinh lực phòng thủ cực cao nhưng linh lực yếu.', hp: 165, mp: 38, atk: 13, crit: 0.04, spd: 76, def: 6 },
 ];
 
 const REALMS = [[1, 'Phàm Nhân'], [2, 'Luyện Khí'], [5, 'Trúc Cơ'], [9, 'Kim Đan'], [13, 'Nguyên Anh'], [17, 'Hoá Thần'], [22, 'Luyện Hư'], [27, 'Hợp Thể'], [32, 'Đại Thừa'], [38, 'Độ Kiếp']];
@@ -102,13 +102,25 @@ const SKILLS = {
   blade: { name: 'Kiếm Tu', icon: 's_blade', passive: true, desc: 'Nội công: +5% công lực mỗi tầng.' },
   body: { name: 'Thể Tu', icon: 's_body', passive: true, desc: 'Nội công: +7% sinh lực mỗi tầng.' },
   swift: { name: 'Khinh Công', icon: 's_swift', passive: true, desc: 'Nội công: +2% tốc độ, +1% chí mạng mỗi tầng.' },
+  kim: { name: 'Kim Thân', icon: 's_def', passive: true, desc: 'Nội công: +7% phòng thủ mỗi tầng.' },
+  linh: { name: 'Thông Linh', icon: 's_spirit', passive: true, desc: 'Nội công: +10% sát thương chiêu, +0,3 hồi linh lực mỗi tầng.' },
 };
 const ACTIVE = ['wave', 'fire', 'step', 'thunder', 'ice', 'guard', 'dragon', 'swords'];
 const SKILL_MAX = 5, SLOTS = 4, ULT_LVL = 5;
+// Điểm tiềm năng: +3 mỗi cấp, +5 khi đột phá cảnh giới (kèm +1 điểm ngộ đạo). Mỗi chỉ số tối đa 40 điểm.
+const POT_PER_LEVEL = 3, POT_REALM_BONUS = 5, POT_MAX = 40;
+const realmIdx = l => REALMS.filter(r => l >= r[0]).length - 1;
+const POT_STATS = [
+  { k: 'luc', name: 'Lực', desc: '+2 công lực' },
+  { k: 'the', name: 'Thể', desc: '+16 sinh lực, +0,5 phòng thủ' },
+  { k: 'than', name: 'Thân', desc: '+1 tốc độ, +0,2% chí mạng' },
+  { k: 'linh', name: 'Linh', desc: '+10 linh lực, +1% sát thương chiêu' },
+  { k: 'van', name: 'Vận', desc: '+0,3% chí mạng, +1% tu vi' },
+];
 const ULTS = {
   SamuraiBlue: { name: 'Thanh Long Phá Thiên', desc: 'Rồng xanh quét ba lượt, chém mọi kẻ địch trong tầm mắt.' },
   SorcererBlack: { name: 'Huyền Mị Nghiệp Hoả', desc: 'Hồ ly hoả liên khổng lồ thiêu đốt liên tục quanh thân.' },
-  Monk2: { name: 'Thái Hư Thần Chưởng', desc: 'Bàn tay vàng giáng từ trời, làm choáng và hồi sinh lực.' },
+  Monk2: { name: 'Kim Cang Phá Địa', desc: 'Một quyền phá địa chấn nứt mặt đất, làm choáng kẻ địch và hồi sinh lực.' },
 };
 
 // ai: melee | hop | shoot | charge | fly | bomb (tự nổ) | burrow (độn thổ) | mage (gọi vùng phép)

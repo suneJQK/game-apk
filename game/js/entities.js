@@ -68,7 +68,7 @@ class Player {
   skill(k) {
     const s = SKILLS[k], l = G.S.skills[k] || 0; if (!l) { UI.toast(s.book ? 'Chưa học được chiêu này' : `${s.name} mở ở cấp ${s.lvl}`); return; }
     if (this.cd[k] > 0) return; if (G.S.mp < s.mp) { UI.toast('Không đủ linh lực'); Sound.sfx('cancel', .5); this.cd[k] = .4; return; }
-    G.S.mp -= s.mp; this.cd[k] = s.cd; this.cdMax = this.cdMax || {}; this.cdMax[k] = s.cd; this.castN = (this.castN || 0) + 1; CAST[k](this, s.mul(l), l);
+    G.S.mp -= s.mp; this.cd[k] = s.cd; this.cdMax = this.cdMax || {}; this.cdMax[k] = s.cd; this.castN = (this.castN || 0) + 1; CAST[k](this, s.mul(l) * (1 + (G.st.skillp || 0)), l);
   }
   ult() {
     const S = G.S; if (this.dead) return; if (S.lvl < ULT_LVL) { UI.toast(`Tuyệt kỹ mở ở cấp ${ULT_LVL}`); return; } if ((S.fury || 0) < 100) { UI.toast('Nộ khí chưa đầy, đánh trúng địch để tích'); Sound.sfx('cancel', .5); return; }
