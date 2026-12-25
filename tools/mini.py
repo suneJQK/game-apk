@@ -80,6 +80,7 @@ def pal(st):
         eye=st.get('eye', deep(skin)), lip=st.get('lip', shade(skin, .6)),
         cloth=cloth, cd=shade(cloth, .80), cl=light(cloth, .16), cdd=shade(cloth, .66),
         trim=trim, trl=light(trim, .24), trd=shade(trim, .70),
+        col=(st.get('collar') or light(cloth, .15)), cold=shade(st.get('collar') or light(cloth, .15), .74),
         boots=st.get('boots', shade(cloth, .5)), metal=st.get('metal', hexc('#c9a24a')),
         blade=st.get('blade', hexc('#a82a3c')), blade_l=hexc('#ff6a6a'),
     )
@@ -96,17 +97,6 @@ def hair_back(cv, st, d, bob=0, mode='walk', phase=0):
     long = style in ('flow', 'long')
     sway = 1 if (mode in ('walk', 'dash') and phase in (1, 3)) else 0
 
-    if d == 1:                                     # nhìn sau: tóc bạc phủ tới đai
-        cv.box(5, t + 1, 14, 11 + sway, hair)
-        cv.vr(5, t + 1, 11 + sway, hd)
-        cv.vr(14, t + 1, 11 + sway, hd)
-        cv.box(6, 12 + sway, 13, 13 + sway, hair)
-        cv.hr(4, 15, 11 + sway, hd)
-        cv.hr(6, 13, 13 + sway, hd)
-        cv.px(8, 4 + sway, hl)
-        cv.px(11, 9 + sway, hd)
-        return
-
     if d in (2, 3):                                # nghiêng: đuôi tóc sau gáy
         if not long:
             return
@@ -115,7 +105,21 @@ def hair_back(cv, st, d, bob=0, mode='walk', phase=0):
         cv.vr(bx, 10 + sway, 12 + sway, hd)
         return
 
-    # nhìn thẳng: lọn dài hai bên được vẽ đè lên vai trong head()
+    # nhìn thẳng: lọn dài buông ngoài vai, vẽ trước thân nên nằm sau tay áo
+    if long:
+        sway = 1 if (mode in ('walk', 'dash') and phase in (1, 3)) else 0
+        cv.hr(4, 4, 9, hair)
+        cv.hr(4, 4, 10, hair)
+        cv.hr(4, 5, 11, hair)
+        cv.hr(4, 5, 12 + sway, mix(hair, hd, .2))
+        cv.px(4, 13 + sway, hd)
+        cv.px(5, 13 + sway, hd)
+        cv.hr(15, 15, 9, mix(hair, hd, .35))
+        cv.hr(15, 15, 10, mix(hair, hd, .2))
+        cv.hr(14, 15, 11, mix(hair, hd, .3))
+        cv.hr(14, 15, 12, mix(hair, hd, .45))
+        cv.px(15, 13, hd)
+        cv.px(14, 13, hd)
     if style == 'bun':
         cv.box(8, t - 1 if t else t, 11, t + 1, hair)
 
@@ -123,7 +127,7 @@ def hair_back(cv, st, d, bob=0, mode='walk', phase=0):
 # ---------------------------------------------------------------------------
 #  Đầu: 10 hàng (0-9)
 # ---------------------------------------------------------------------------
-def head(cv, st, d, bob=0):
+def head(cv, st, d, bob=0, arm_out=False):
     p = pal(st)
     skin, sd, sdd, sl = p['skin'], p['sd'], p['sdd'], p['sl']
     hair, hd, hdd, hl = p['hair'], p['hd'], p['hdd'], p['hl']
@@ -133,26 +137,29 @@ def head(cv, st, d, bob=0):
     bald = style in ('bald', 'shaved')
 
     if d == 1:                                       # ---- sau lưng
-        tie = st.get('trim', hexc('#9b3350'))
-        cv.hr(9, 10, 0, hair)                        # chỏm buộc
+        band = mix(hair, p['cdd'], .62)
+        cv.hr(9, 10, 0, hair)                        # búi tóc buộc
         cv.hr(8, 11, 1, hair)
-        cv.hr(8, 11, 2, tie)                         # dây buộc tóc
-        cv.hr(5, 14, 3, hair)                        # đỉnh đầu (bo góc)
-        cv.hr(4, 15, 4, hair)
-        cv.box(4, 5, 15, 9, hair)                    # mảng tóc chính
-        cv.hr(5, 14, 10, hair)
-        cv.hr(5, 14, 11, mix(hair, hd, .35))
-        cv.hr(6, 13, 12, hair)                       # đuôi tóc thuôn
-        cv.hr(7, 12, 13, hd)
-        cv.hr(8, 11, 14, hd)
-        cv.vr(4, 5, 10, hd)                          # mép tối
-        cv.vr(15, 5, 10, hd)
-        cv.vr(5, 6, 11, mix(hair, hd, .3))
-        cv.vr(14, 6, 11, mix(hair, hd, .3))
-        cv.vr(9, 5, 12, mix(hair, hd, .55))          # đường ngôi giữa
-        cv.vr(10, 6, 12, mix(hair, hd, .25))
-        cv.hr(6, 9, 5, hl)                           # vệt sáng
-        cv.px(12, 5, light(hair, .12))
+        cv.px(8, 1, mix(hair, hl, .35))
+        cv.hr(7, 12, 2, hair)
+        cv.hr(9, 10, 2, band)                        # dây buộc tối
+        cv.hr(6, 13, 3, hair)
+        cv.hr(5, 14, 4, hair)
+        cv.box(5, 5, 14, 7, hair)                    # mảng tóc sau đầu
+        cv.hr(5, 14, 8, mix(hair, hl, .16))          # vệt sáng ngang
+        cv.hr(5, 14, 9, hair)
+        cv.hr(6, 13, 10, hair)                       # thuôn xuống gáy
+        cv.hr(6, 13, 11, mix(hair, hd, .22))
+        cv.hr(7, 12, 12, hair)                       # đuôi tóc
+        cv.hr(8, 11, 13, mix(hair, hd, .35))
+        cv.vr(5, 5, 9, hd)                           # mép tối hai bên
+        cv.vr(14, 5, 9, hd)
+        cv.vr(6, 10, 11, hd)
+        cv.vr(13, 10, 11, hd)
+        cv.vr(9, 4, 12, mix(hair, hd, .5))           # đường ngôi giữa
+        cv.vr(10, 6, 12, mix(hair, hd, .2))
+        cv.px(7, 5, hl)
+        cv.px(12, 6, mix(hair, hd, .3))
         gear(cv, st, d, bob)
         return
 
@@ -202,22 +209,26 @@ def head(cv, st, d, bob=0):
         return
 
     # ---- nhìn thẳng
-    # tóc: chỏm buộc + khối trên đầu bo tròn
-    cv.hr(9, 10, 0, hair)                         # chóp buộc
+    # tóc: búi tóc buộc trên đỉnh (như ảnh mẫu) + khối trên đầu bo tròn
+    cv.hr(9, 10, 0, hair)                         # búi tóc thon
     cv.hr(8, 11, 1, hair)
-    cv.hr(6, 13, 2, hair)
-    cv.hr(5, 14, 3, hair)
+    cv.px(9, 0, hl)                               # sáng đỉnh búi
+    cv.px(8, 1, mix(hair, hl, .45))
+    cv.px(11, 1, mix(hair, hd, .45))
+    cv.hr(7, 12, 2, hair)                         # vòm đầu (thu 1px)
+    cv.hr(6, 13, 3, hair)
     cv.hr(5, 14, 4, hair)                         # mái phủ trán
     cv.px(9, 0, hl)
     cv.px(9, 1, hl)
-    cv.px(8, 2, mix(hair, hl, .6))
+    cv.px(9, 0, mix(hair, hl, .8))
     cv.px(6, 3, hd)                               # góc bo tối
     cv.px(13, 3, hd)
     cv.hr(7, 9, 4, mix(hair, hd, .45))            # tách mái
     cv.px(13, 4, mix(hair, hd, .35))
-    cv.hr(6, 13, 2, mix(hair, hl, .3))            # vệt sáng đỉnh (mềm)
-    cv.px(7, 2, mix(hair, hl, .18))
+    cv.hr(6, 13, 3, mix(hair, hl, .18))           # vệt sáng đỉnh (mềm)
+    cv.px(8, 2, mix(hair, hl, .22))
     cv.hr(6, 13, 4, mix(hair, hd, .22))           # chân tóc tối nhẹ
+    cv.hr(9, 10, 2, mix(hair, p['cdd'], .62))     # dây buộc búi tóc (tối)
     # mặt: 6..13, cằm thu 7..12
     cv.box(6, 5, 13, 8, skin)
     cv.hr(7, 12, 9, skin)                         # cằm thu (mềm)
@@ -236,27 +247,24 @@ def head(cv, st, d, bob=0):
         cv.px(14, 8, mix(hair, hd, .6))
         cv.hr(5, 14, 5, mix(hair, hd, .25))
     else:
-        cv.vr(5, 4, 9, hair)                      # lọn tóc mai
-        cv.vr(14, 4, 9, mix(hair, hd, .45))
-        cv.px(5, 8, mix(hair, hd, .35))
-        cv.px(14, 9, mix(hair, hd, .6))
-        # lọn tóc dài rủ qua vai (vẽ sau thân nên nằm trên áo)
-        cv.vr(5, 10, 13 + (1 if st.get('_sway') else 0), hair)
-        cv.vr(14, 10, 13, mix(hair, hd, .4))
-        cv.px(5, 14, hd)
-        cv.px(14, 14, hd)
-        cv.px(5, 11, mix(hair, hd, .25))
-        cv.px(14, 11, hd)
+        cv.vr(5, 4, 8, hair)                      # lọn tóc mai sát mặt
+        cv.vr(14, 4, 8, mix(hair, hd, .45))
+        cv.px(5, 7, mix(hair, hd, .3))
+        cv.px(14, 8, mix(hair, hd, .6))
+        cv.px(5, 9, hair)                         # bắt đầu buông ra ngoài
+        cv.px(14, 9, mix(hair, hd, .35))
+        cv.px(5, 9, hair)                         # đuôi lọn tóc mai
     # mắt to 2x2 + điểm sáng, mí mềm
     for ex in (7, 11):
-        cv.hr(ex, ex + 1, 5, eye)
-        cv.px(ex, 5, light(eye, .6))
-        cv.hr(ex, ex + 1, 6, mix(eye, deep(eye), .55))
-        cv.px(ex + 1, 6, deep(eye))
+        cv.hr(ex, ex + 1, 5, deep(eye, .55))            # mí trên (lông mi)
+        cv.hr(ex, ex + 1, 6, eye)                       # tròng đỏ
+        cv.px(ex + 1, 6, light(eye, .45))               # điểm sáng góc ngoài
+        cv.px(ex + 1, 5, mix(deep(eye, .55), eye, .35))
+        cv.px(ex, 6, mix(eye, deep(eye), .35))
         cv.px(ex, 7, mix(skin, sd, .22))          # bọng mắt nhẹ
         cv.px(ex + 1, 7, mix(skin, sd, .22))
-    cv.px(6, 7, mix(skin, hexc('#e08f80'), .32))  # má hồng
-    cv.px(13, 7, mix(skin, hexc('#e08f80'), .32))
+    cv.px(6, 7, mix(skin, hexc('#e08f80'), .18))  # má hồng (nhẹ)
+    cv.px(13, 7, mix(skin, hexc('#e08f80'), .18))
     cv.px(9, 7, mix(skin, sd, .4))                # mũi
     cv.px(10, 7, mix(skin, sd, .18))
     cv.hr(9, 10, 8, mix(lip, skin, .32))          # miệng
@@ -365,13 +373,18 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
         cv.hr(x0, x1, sash, st.get('pants', trim))
         cv.hr(x0, x1, sash + 1, shade(st.get('pants', trim), .8))
     else:
-        # cổ áo chéo kiểu áo choàng: viền đỏ chạy chéo
-        cv.hr(x0 + 1, x1 - 1, sh, light(main, .3))
-        cv.px(x0 + 2, sh + 1, trim)
-        cv.px(x0 + 3, sh + 1, trim)
-        cv.px(x0 + 4, sh + 1, trl)
-        cv.vr(x0 + 2, sh + 2, waist, trim)
-        cv.vr(x0 + 3, sh + 2, waist, trd)
+        # cổ áo chéo kiểu kimono, màu xám sáng như ảnh mẫu
+        col, cold = p['col'], p['cold']
+        cv.hr(x0 + 1, x1 - 1, sh, light(main, .26))
+        cv.hr(x0 + 2, x1 - 2, sh + 1, mix(main, cd, .55))     # hõm cổ tối
+        cv.hr(x0 + 1, x0 + 2, sh + 1, col)                    # vạt cổ trái
+        cv.hr(x1 - 2, x1 - 1, sh + 1, cold)                   # vạt cổ phải
+        cv.hr(x0 + 2, x0 + 3, sh + 2, col)                    # chéo vào giữa
+        cv.hr(x1 - 3, x1 - 2, sh + 2, cold)
+        cv.hr(CX - 1, CX, waist, col)                         # chụm xuống đai
+        cv.px(CX, waist, cold)
+        cv.px(x0 + 1, sh + 1, light(col, .35))                # sáng mép cổ áo
+        cv.px(x1 - 1, sh + 1, light(col, .18))
         cv.px(x1 - 1, sh + 1, p['metal'])
         cv.hr(x0, x1, waist, cd)
         # đai lưng
@@ -379,9 +392,13 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
         cv.hr(x0 - 1, x1 + 1, sash + 1, trd)
         cv.px(x0 + 2, sash, trl)
         cv.px(x1 - 2, sash + 1, trd)
+        cv.hr(CX - 1, CX, sash, mix(trim, hexc('#ffffff'), .18))   # nút đai giữa
+        cv.px(CX - 1, sash + 1, trd)
         if not side or near < 0:
             cv.vr(x0 - 1, sash, sash + 2, trim)          # mối đai buông
             cv.px(x0 - 1, sash + 2, trd)
+        cv.vr(x1 - 1, sash + 2, sash + 4, trim)          # dải đai buông bên phải
+        cv.px(x1 - 1, sash + 4, trd)
 
     # ---- vạt áo dài / khố
     if bare:
@@ -390,12 +407,14 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
     else:
         f = sash + 2
         for y in range(f, LEG + b - 1):
-            w = 0 if y < SKIRT + b + 2 else 1
-            cv.hr(x0 - w, x1 + w, y, main)
-            cv.px(x0 - w, y, cl)
-            cv.px(x1 + w, y, main_d)
-        cv.hr(x0 - 1, x1 + 1, LEG + b - 2, cdd)
-        cv.hr(x0 - 2, x1 + 2, LEG + b - 1, cd)
+            cv.hr(x0, x1, y, main)                    # vạt suông, không loe
+            cv.px(x0, y, cl)
+            cv.px(x1, y, main_d)
+        cv.hr(x0 - 1, x0, LEG + b - 1, main)          # gấu áo hơi mở
+        cv.hr(x1, x1 + 1, LEG + b - 1, main_d)
+        cv.px(x0 - 1, LEG + b - 1, cl)
+        cv.hr(x0, x1, LEG + b - 1, cdd)               # gấu tối
+        cv.vr(CX, f, LEG + b - 2, mix(main, cdd, .5)) # đường xẻ vạt giữa
         cv.vr(CX - 1, f, LEG + b - 1, cdd)
         if skirt := st.get('skirt'):
             cv.vr(x0 - 1, f, LEG + b - 2, main_d)
@@ -409,14 +428,17 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
                 cv.px(ax, sh + 3, skin)
                 continue
             if ph in (0, 1):        # lấy đà: tay co lên
-                cv.hr(x1 + 1, x1 + 2, sh, main_d)
-                cv.hr(x1 + 3, x1 + 3, sh + 1, skin)
+                cv.hr(x1 + 1, x1 + 2, sh + 1, main)
+                cv.hr(x1 + 1, x1 + 2, sh + 2, mix(main, cl, .25))
+                cv.px(x1 + 3, sh + 1, skin)
             elif ph in (2, 3):      # vung ngang
-                cv.hr(x1 + 1, x1 + 4, sh + 1, main_d)
-                cv.hr(x1 + 5, x1 + 5, sh + 2, skin)
+                cv.hr(x1 + 1, x1 + 4, sh + 1, main)
+                cv.hr(x1 + 1, x1 + 3, sh + 2, mix(main, cl, .25))
+                cv.px(x1 + 5, sh + 1, skin)
             elif ph == 4:           # duỗi hết đà
-                cv.hr(x1 + 1, x1 + 5, sh + 2, main_d)
-                cv.hr(x1 + 6, x1 + 6, sh + 3, skin)
+                cv.hr(x1 + 1, x1 + 5, sh + 2, main)
+                cv.hr(x1 + 1, x1 + 4, sh + 3, mix(main, cl, .25))
+                cv.px(x1 + 6, sh + 2, skin)
             else:                   # thu tay
                 cv.hr(x1 + 1, x1 + 2, sh + 1, main_d)
                 cv.px(x1 + 3, sh + 2, skin)
@@ -448,7 +470,7 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
 
     # ---- kiếm đỏ chéo trước người (trừ khung chém do engine vẽ vũ khí)
     if mode in ('idle', 'walk', 'pose', 'dash') and st.get('sword', False):
-        sword(cv, st, d, x1, waist)
+        sword(cv, st, d, x1, waist, x0 - 1)
 
     # ---- chân / ủng
     leg_y = LEG + b
@@ -487,7 +509,8 @@ def render_mini(st, d, mode='walk', phase=0, outline=True):
         bob = -1
     hair_back(cv, st, d, bob, mode, phase)
     body(cv, st, d, bob, phase, mode)
-    head(cv, st, d, bob if mode != 'atk' else (0 if phase == 0 else -1))
+    head(cv, st, d, bob if mode != 'atk' else (0 if phase == 0 else -1),
+         arm_out=mode in ('atk', 'hurt'))
     if mode == 'cast':
         cast_orb(cv, st, d, phase)
     cv.dx = 0
@@ -501,24 +524,28 @@ def cast_orb(cv, st, d, phase):
     """Cầu lửa đỏ tụ trước ngực (vẽ sau đầu để không bị che)."""
     p = pal(st)
     k = (phase or 0) / 4
-    r = 1 + int(k > .35) + int(k > .7)
-    oy = WAIST - 1 - int(2 * k)
+    r = 1 + int(k > .4) + int(k > .75)
+    oy = WAIST - (1 if k >= .5 else 0)
     cx = CX + (1 if d == 3 else -1 if d == 2 else 0)
-    dark = mix(p['blade'], hexc('#2a0b12'), .5)
-    cv.hr(cx - r, cx + r - 1, oy, dark)
-    cv.hr(cx - r + 1, cx + r - 2, oy, p['blade'])
-    cv.px(cx, oy - 1, p['blade'])
+    dark = mix(p['blade'], hexc('#2a0b12'), .55)
+    core = hexc('#ffd9a8')
+    cv.hr(cx - r, cx + r - 1, oy, dark)              # quầng
+    cv.hr(cx - r + 1, cx + r - 2, oy, p['blade'])    # thân lửa
+    cv.px(cx, oy - 1, p['blade'])                    # ngọn
     cv.px(cx - r + 1, oy, p['blade_l'])
     cv.px(cx + r - 2, oy, p['blade_l'])
-    if k > .6:
-        cv.px(cx, oy + 1, mix(p['blade_l'], p['blade'], .4))
+    cv.px(cx, oy, core if k > .5 else p['blade_l'])  # lõi sáng
+    if k > .3:
+        cv.px(cx - 1, oy - 1, mix(p['blade_l'], core, .4))
 
 
-def sword(cv, st, d, x1, waist):
-    """Kiếm đỏ cầm chéo: chuôi ở tay phải, mũi chĩa xuống trước chân trái."""
+def sword(cv, st, d, x1, waist, lx=None):
+    """Hai thanh kiếm đỏ: mỗi tay một thanh, mũi chĩa xuống hai bên (như ảnh mẫu)."""
     p = pal(st)
     blade, bl = p['blade'], p['blade_l']
     grip = st.get('metal', hexc('#c9a24a'))
+    if lx is None:
+        lx = x1 - 8
     if d in (2, 3):
         near = 1 if d == 3 else -1
         x = x1 + 2 if near > 0 else x1 - 6          # ngoài vạt áo, phía trước
@@ -527,12 +554,14 @@ def sword(cv, st, d, x1, waist):
         cv.hr(x - 1, x, waist + 2, grip)            # hộ thủ nối bàn tay
         cv.px(x, waist + 1, shade(grip, .8))        # chuôi
         return
-    hy = waist + 2                       # hông phải
-    for i in range(7):
-        cv.px(x1 + 1 - i, hy + i, blade if i < 6 else bl)
-    cv.px(x1 + 1, hy, bl)
-    cv.hr(x1, x1 + 1, hy - 1, grip)      # hộ thủ
-    cv.px(x1 + 1, hy - 2, grip)          # chuôi
+    hy = waist + 2                                  # hàng bàn tay
+    for ax, sgn in ((lx, -1), (x1 + 1, 1)):
+        cv.px(ax, hy + 1, shade(grip, .8))          # hộ thủ dưới tay
+        for i in range(4):
+            x, y = ax + sgn * (i + 1), hy + 2 + i
+            cv.px(x, y, mix(blade, deep(blade), .45))                # sống lưỡi
+            cv.px(x, y + 1, mix(blade, bl, .18) if i < 2 else bl)    # thân lưỡi
+        cv.px(ax + sgn * 4, hy + 6, mix(bl, blade, .45))             # mũi lưỡi
 
 
 def dying(cv, st, d, phase):
@@ -545,15 +574,27 @@ def dying(cv, st, d, phase):
     boots = p['boots']
     blade = p['blade']
     if phase == 0:                                   # ---- quỵ gối
-        cv.box(5, 6, 14, 13, hair)                   # tóc cúi
-        cv.hr(5, 14, 6, hd)
-        cv.box(7, 9, 12, 13, skin)                   # mặt
-        cv.px(8, 10, mix(p['eye'], hd, .45))
-        cv.px(11, 10, mix(p['eye'], hd, .45))
-        cv.px(9, 12, mix(p['lip'], skin, .35))
-        cv.vr(5, 7, 13, hd)
-        cv.vr(14, 7, 13, hd)
-        cv.box(6, 14, 13, 19, cloth)                 # thân
+        cv.hr(8, 11, 4, hair)                        # búi tóc cúi rủ
+        cv.hr(7, 12, 5, hair)
+        cv.box(6, 6, 13, 11, hair)                   # mảng tóc trùm đầu
+        cv.hr(6, 13, 12, hair)
+        cv.hr(7, 12, 13, hair)
+        cv.hr(8, 11, 14, hair)
+        cv.px(8, 6, hl)
+        cv.px(11, 8, mix(hair, hd, .3))
+        cv.vr(6, 6, 11, hd)
+        cv.vr(13, 6, 11, hd)
+        cv.vr(8, 4, 13, mix(hair, hd, .45))          # đường ngôi
+        cv.box(7, 8, 12, 11, skin)                   # mặt cúi
+        cv.hr(6, 13, 7, mix(hair, hd, .3))           # mái phủ trán
+        cv.vr(7, 8, 10, hair)
+        cv.vr(12, 8, 10, mix(hair, hd, .4))
+        cv.hr(9, 10, 12, mix(skin, sd, .35))         # cằm/cổ
+        cv.px(8, 9, mix(p['eye'], hd, .4))
+        cv.px(11, 9, mix(p['eye'], hd, .4))
+        cv.hr(9, 10, 11, mix(p['lip'], skin, .3))
+        cv.hr(8, 11, 14, cloth)
+        cv.box(6, 15, 13, 19, cloth)                 # thân
         cv.vr(6, 14, 19, p['cl'])
         cv.vr(13, 14, 19, cd)
         cv.hr(5, 14, 17, trim)                       # đai
@@ -565,14 +606,22 @@ def dying(cv, st, d, phase):
         cv.hr(5, 14, 23, shade(boots, .75))
         cv.hr(3, 17, 21, blade)                      # kiếm rơi ngang
     elif phase == 1:                                 # ---- ngã nghiêng
-        cv.box(1, 11, 8, 18, hair)                   # tóc xoà ngang
+        cv.hr(2, 9, 10, hair)                        # tóc xoà ngang
+        cv.box(1, 11, 8, 17, hair)
+        cv.hr(2, 8, 18, hair)
+        cv.hr(3, 7, 19, hair)
         cv.hr(1, 8, 11, hd)
-        cv.vr(1, 11, 18, hd)
+        cv.vr(1, 11, 17, hd)
         cv.px(5, 11, hl)
-        cv.box(3, 13, 8, 17, skin)                   # mặt nghiêng
+        cv.px(7, 15, mix(hair, hd, .3))
+        cv.box(4, 14, 7, 15, skin)                   # mặt nghiêng (nhỏ)
+        cv.hr(5, 7, 16, mix(skin, sd, .3))
+        cv.px(8, 14, mix(hair, hd, .3))
+        cv.hr(4, 7, 17, mix(skin, sd, .3))
+        cv.hr(2, 8, 12, mix(hair, hd, .22))          # mái phủ
         cv.px(4, 14, deep(hair))
-        cv.px(6, 14, deep(hair))
-        cv.px(3, 16, mix(p['lip'], skin, .35))
+        cv.px(7, 14, deep(hair))
+        cv.px(4, 16, mix(p['lip'], skin, .35))
         cv.box(8, 13, 16, 19, cloth)                 # thân
         cv.vr(8, 14, 19, cdd)
         cv.hr(9, 16, 16, trim)                       # đai
@@ -585,13 +634,20 @@ def dying(cv, st, d, phase):
         cv.px(2, 20, p['blade_l'])
         cv.hr(3, 12, 22, cdd)                        # vạt áo
     else:                                            # ---- nằm sấp
-        cv.box(0, 14, 8, 19, hair)                   # tóc xoà sang trái
-        cv.hr(0, 8, 14, hd)
-        cv.vr(0, 14, 19, hd)
-        cv.hr(3, 6, 14, hl)
-        cv.box(1, 16, 7, 19, skin)                   # mặt nghiêng
-        cv.px(2, 17, deep(hair))
-        cv.px(4, 17, deep(hair))
+        cv.hr(1, 8, 13, hair)                        # tóc xoà sang trái
+        cv.box(0, 14, 7, 18, hair)
+        cv.hr(1, 7, 19, hair)
+        cv.hr(2, 6, 20, hair)
+        cv.hr(1, 8, 14, hd)
+        cv.vr(0, 14, 18, hd)
+        cv.hr(2, 5, 13, hl)
+        cv.px(6, 16, mix(hair, hd, .3))
+        cv.box(2, 16, 5, 17, skin)                   # mặt nghiêng (nhỏ)
+        cv.hr(3, 6, 18, mix(skin, sd, .3))
+        cv.px(6, 16, mix(hair, hd, .3))
+        cv.hr(1, 7, 15, mix(hair, hd, .25))          # mái phủ
+        cv.px(3, 17, deep(hair))
+        cv.px(5, 16, deep(hair))
         cv.hr(2, 5, 19, mix(skin, sd, .45))
         cv.box(7, 15, 16, 21, cloth)                 # thân
         cv.vr(7, 16, 21, cdd)
