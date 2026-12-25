@@ -8,10 +8,46 @@ const HEROES = [
   { id: 'Monk2', name: 'Thạch Hùng', title: 'Thể Tu', desc: 'Thể tu kiên cường, quyền cước phá địa, sinh lực phòng thủ cực cao, chiêu thức tốn linh lực thấp.', hp: 165, mp: 50, atk: 13, crit: 0.04, spd: 82, def: 6 },
 ];
 
-const REALMS = [[1, 'Phàm Nhân'], [2, 'Luyện Khí'], [5, 'Trúc Cơ'], [9, 'Kim Đan'], [13, 'Nguyên Anh'], [17, 'Hoá Thần'], [22, 'Luyện Hư'], [27, 'Hợp Thể'], [32, 'Đại Thừa'], [38, 'Độ Kiếp']];
-const realmOf = l => REALMS.filter(r => l >= r[0]).pop()[1];
+// ===== Tu luyện: chín cảnh giới, mỗi cảnh giới bốn kỳ (Sơ · Trung · Hậu · Viên mãn) = 36 bậc =====
+const REALM_NAMES = ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hoá Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp'];
+const STAGES = ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Viên mãn'];
+const REALM_TITLE = ['Tán Nhân', 'Chân Nhân', 'Kim Đan Chân Nhân', 'Nguyên Anh Chân Nhân', 'Hoá Thần Chân Quân', 'Luyện Hư Chân Quân', 'Hợp Thể Đạo Quân', 'Đại Thừa Đạo Quân', 'Độ Kiếp Tiên Tôn'];
+const PIN = ['Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu'];
+const MAX_LEVEL = REALM_NAMES.length * 4;
+const stageIdx = l => (l - 1) % 4;
+const realmIdx = l => clamp(Math.floor((l - 1) / 4), 0, REALM_NAMES.length - 1);
+const realmOf = l => REALM_NAMES[realmIdx(l)];
+const realmFull = l => `${realmOf(l)} · ${STAGES[stageIdx(l)]}`;
+const realmTitle = l => REALM_TITLE[realmIdx(l)];
+const isRealmEnd = l => stageIdx(l) === 3;          // Viên mãn: phải Đột phá mới lên cảnh giới mới
 const expNeed = l => Math.round(40 + 26 * Math.pow(l, 1.5));
-const MAX_LEVEL = 45;
+// Thiên kiếp: cảnh giới càng cao càng nhiều đạo sét và càng nhanh
+const KIEPS = [
+  { name: 'Tam Cửu Thiên Kiếp', bolts: 6, speed: .9 },
+  { name: 'Lục Cửu Thiên Kiếp', bolts: 7, speed: 1.0 },
+  { name: 'Cửu Cửu Thiên Kiếp', bolts: 9, speed: 1.12 },
+  { name: 'Tứ Cửu Thiên Kiếp', bolts: 9, speed: 1.22 },
+  { name: 'Ngũ Cửu Tâm Ma Kiếp', bolts: 9, speed: 1.32 },
+  { name: 'Lục Cửu Tâm Ma Kiếp', bolts: 9, speed: 1.4 },
+  { name: 'Thất Cửu Thiên Kiếp', bolts: 9, speed: 1.48 },
+  { name: 'Bát Cửu Thiên Kiếp', bolts: 9, speed: 1.56 },
+  { name: 'Cửu Cửu Độ Kiếp', bolts: 9, speed: 1.64 },
+];
+const kiepOf = l => KIEPS[clamp(realmIdx(l) - 1, 0, KIEPS.length - 1)];
+
+// ===== Phẩm trang bị (Hoán Phôi đổi được) =====
+const QUAL = [
+  { k: 'pham', name: 'Phàm phẩm', c: '#cfd7d1', mul: 1.00, w: 54 },
+  { k: 'linh', name: 'Linh phẩm', c: '#5aa8d8', mul: 1.30, w: 26 },
+  { k: 'bao', name: 'Bảo phẩm', c: '#a87cf0', mul: 1.65, w: 12 },
+  { k: 'tien', name: 'Tiên phẩm', c: '#f0a03c', mul: 2.10, w: 6 },
+  { k: 'than', name: 'Thần phẩm', c: '#e0533f', mul: 2.70, w: 2 },
+];
+const qualOf = i => QUAL[clamp(i | 0, 0, QUAL.length - 1)];
+// Bậc yêu thú 1..16 theo cấp quái
+const tierOf = l => clamp(Math.ceil(l / 2), 1, 16);
+// Cấp của bản đồ đầu tiên có loài quái này
+const lvOf = t => { for (const m in MAPS) if ((MAPS[m].mobs || []).some(q => q[0] === t)) { const n = /(\d+)/.exec(MAPS[m].lv || ''); return n ? +n[1] : 1; } return 1; };
 
 // type: weapon | armor | gem | outfit | back | use | mat | key.  el: nguyên tố của vũ khí
 const ITEMS = {
@@ -59,6 +95,9 @@ const ITEMS = {
   hp2: { name: 'Hoàn Hồn Tửu', type: 'use', heal: .8, price: 70, desc: 'Hồi 80% sinh lực.' },
   mp: { name: 'Tụ Khí Đan', type: 'use', mana: .5, price: 22, desc: 'Hồi 50% linh lực.' },
   exp: { name: 'Phá Cảnh Đan', type: 'use', exp: .5, price: 0, sell: 90, desc: 'Nhận nửa thanh tu vi của cấp hiện tại.' },
+  hdao: { name: 'Hộ Đạo Phù', type: 'use', keep: true, price: 0, sell: 700, desc: 'Dán trước khi độ kiếp: đột phá hỏng vẫn giữ nguyên tu vi.' },
+  dinhtam: { name: 'Định Tâm Hương', type: 'use', dao: 2, price: 0, sell: 450, desc: 'Đốt trước khi độ kiếp: +2 đạo tâm, tăng mạnh tỉ lệ đột phá.' },
+  khi: { name: 'Nguyên Khí Châu', type: 'use', odds: 6, price: 0, sell: 900, icon: 'g_purple', desc: 'Giữ trong túi khi độ kiếp: mỗi viên +6% tỉ lệ đột phá, tiêu hao một viên.' },
 
   herb: { name: 'Linh Thảo', type: 'mat', price: 8, desc: 'Nguyên liệu luyện đan.' },
   ore: { name: 'Huyền Thiết', type: 'mat', price: 16, desc: 'Nguyên liệu cường hoá.' },
@@ -85,6 +124,8 @@ const RECIPES = [
   { out: 'mp', n: 2, need: { herb: 2, core: 1 } },
   { out: 'hp2', n: 1, need: { herb: 4, core: 2 } },
   { out: 'exp', n: 1, need: { herb: 5, core: 6 } },
+  { out: 'dinhtam', n: 1, need: { herb: 3, silk: 2 } },
+  { out: 'hdao', n: 1, need: { silk: 3, core: 4 } },
 ];
 
 // Nguyên tố: màu hiệu ứng [viền, lõi]
@@ -128,7 +169,6 @@ const HERO_KIT = {
 const SKILL_MAX = 5, SLOTS = 4, ULT_LVL = 5;
 // Điểm tiềm năng: +3 mỗi cấp, +5 khi đột phá cảnh giới (kèm +1 điểm ngộ đạo). Mỗi chỉ số tối đa 40 điểm.
 const POT_PER_LEVEL = 3, POT_REALM_BONUS = 5, POT_MAX = 40;
-const realmIdx = l => REALMS.filter(r => l >= r[0]).length - 1;
 const POT_STATS = [
   { k: 'luc', name: 'Lực', desc: '+2 công lực' },
   { k: 'the', name: 'Thể', desc: '+16 sinh lực, +0,5 phòng thủ' },

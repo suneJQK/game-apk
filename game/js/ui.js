@@ -25,7 +25,7 @@ const UI = {
     this.put('face', G.faceKey(), v => { q('#face img').src = `assets/face/${v}.png`; });
     this.put('hp', S.hp / st.hp, v => { q('#me .hp i').style.width = v * 100 + '%'; }); this.put('hpt', `${Math.ceil(S.hp)}/${st.hp}`, v => q('#me .hp em').textContent = v);
     this.put('mp', Math.round(S.mp / st.mp * 200), v => q('#me .mp i').style.width = v / 2 + '%'); this.put('mpt', `${Math.floor(S.mp)}/${st.mp}`, v => q('#me .mp em').textContent = v);
-    this.put('xp', S.lvl >= MAX_LEVEL ? 1 : S.exp / expNeed(S.lvl), v => q('#me .xp i').style.width = v * 100 + '%'); this.put('lvl', S.lvl, v => { q('#lvl').textContent = 'Cấp ' + v; q('#realm').textContent = realmOf(v); }); this.put('coin', S.coin, v => q('#coin').innerHTML = icon('item/coin', 1.6) + fmt(v));
+    this.put('xp', S.lvl >= MAX_LEVEL ? 1 : S.exp / expNeed(S.lvl), v => q('#me .xp i').style.width = v * 100 + '%'); this.put('lvl', S.lvl, v => { q('#lvl').textContent = 'Cấp ' + v; q('#realm').textContent = realmFull(v); }); this.put('coin', S.coin, v => q('#coin').innerHTML = icon('item/coin', 1.6) + fmt(v));
     this.put('sp', S.sp, v => q('#menubtn').textContent = v ? `Túi đồ (${v})` : 'Túi đồ'); this.put('wp', S.eq.weapon, v => { const im = q('.a-atk img'), i = IMG['item/' + v], k = Input.touch ? 3 : 2; im.src = `assets/item/${v}.png`; im.style.height = Math.min(i.height * k, Input.touch ? 60 : 34) + 'px'; im.style.transform = 'rotate(45deg)'; });
     for (let i = 0; i < SLOTS; i++) {
       const k = S.slots[i], b = q(`[data-act=s${i}]`), c = k ? Math.max(0, P.cd[k] || 0) : 0, m = (P.cdMax || {})[k] || 1; this.put('sl' + i, k || '', v => { b.classList.toggle('lock', !v); const im = b.querySelector('img'); im.hidden = !v; if (v) { im.src = `assets/ui/${SKILLS[v].icon}.png`; b.setAttribute('aria-label', SKILLS[v].name); } });
@@ -78,6 +78,7 @@ const UI = {
   move(d) { const b = this.btns(), i = b.indexOf(document.activeElement); this.setFocus(i < 0 ? 0 : i + d); Sound.sfx('move', .4); },
   key(c) {
     if (this.sayState) { if (['Enter', 'Space', 'KeyE', 'KeyJ'].includes(c)) { if (this.sayState.done && this.sayState.opts) { if (c !== 'Enter' || document.activeElement.tagName !== 'BUTTON') (this.btns().find(b => b === document.activeElement) || this.btns()[0]).click(); } else this.tapLine(); } else if (c === 'Escape') { const s = this.sayState; if (s.opts) this.endLine(s.opts.length - 1); else { s.full(); this.endLine(); } } else if (/^Digit[1-9]$/.test(c) && this.sayState.done && this.sayState.opts) { const i = +c[5] - 1; if (i < this.sayState.opts.length) this.endLine(i); } else if (c.startsWith('Arrow')) this.move(c === 'ArrowLeft' || c === 'ArrowUp' ? -1 : 1); return true; }
+    if (this.panel && this.kiepHit && (c === 'Space' || c === 'Enter' || c === 'KeyJ')) { this.kiepHit(); return true; }
     if (this.panel || G.mode === 'title') { if (c === 'Escape' || (this.panel && (c === 'KeyM' || c === 'KeyB' || c === 'KeyI'))) { if (this.panel && !this.panel.lock) this.close(); else if (this.back) this.back(); } else if (c.startsWith('Arrow') && document.activeElement.tagName !== 'INPUT') this.move(c === 'ArrowLeft' || c === 'ArrowUp' ? -1 : 1); else if (c === 'Space') { const b = document.activeElement; if (b.tagName === 'BUTTON') b.click(); } return true; }
     if (G.mode === 'play' && !G.busy && !G.P.dead) { const t = { Escape: 'sys', KeyB: 'bag', KeyC: 'me', KeyT: 'look', KeyV: 'skill', KeyL: 'quest', KeyM: 'map' }[c]; if (t) { this.menu(t); return true; } } return false;
   },
@@ -92,8 +93,13 @@ const UI = {
   menu(tab = 'bag') {
     if (G.mode !== 'play' || G.busy || (G.P.dead)) return; const w = this.show(`<div class="head"><div class="tabs">${this.TABS.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}${t[0] === 'skill' && G.S.sp ? ` <i>${G.S.sp}</i>` : ''}</button>`).join('')}</div><button class="x">Đóng</button></div><div class="pane"></div>`, { tab }); w.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { Sound.sfx('move', .5); this.menu(b.dataset.t); }); const on = w.querySelector('.tabs .on'); on.scrollIntoView({ inline: 'center', block: 'nearest' }); this['tab_' + tab](w.querySelector('.pane'));
   },
-  lines(id) { const it = ITEMS[id], e = G.S.enh[id] || 0, k = 1 + .12 * e, r = []; if (it.atk) r.push(['Công lực', '+' + one(it.atk * (it.type === 'weapon' ? k : 1))]); if (it.type === 'weapon') r.push(['Tầm đánh', it.reach], ['Tốc độ', (1 / it.cd).toFixed(1).replace('.', ',') + ' nhát/giây']); if (it.def) r.push(['Phòng thủ', '+' + one(it.def * k)]); if (it.el) r.push(['Dị tính', { fire: 'Có thể gây bỏng', ice: 'Làm chậm', thunder: 'Sét lan', dark: 'Hút sinh lực', wood: 'Mộc', water: 'Thuỷ' }[it.el]]); if (it.atkp) r.push(['Công lực', '+' + Math.round(it.atkp * 100) + '%']); if (it.hpp) r.push(['Sinh lực', '+' + Math.round(it.hpp * 100) + '%']); if (it.spd) r.push(['Tốc độ chạy', '+' + it.spd]); if (it.leech) r.push(['Hút sinh lực', one(it.leech * 100) + '%']); if (it.hp) r.push(['Sinh lực', '+' + it.hp]); if (it.mp) r.push(['Linh lực', '+' + it.mp]); if (it.crit) r.push(['Chí mạng', '+' + Math.round(it.crit * 100) + '%']); if (it.regen) r.push(['Hồi linh lực', '+' + one(it.regen) + '/giây']); return r.map(q => `<div class="stat"><span>${q[0]}</span><b>${q[1]}</b></div>`).join(''); },
-  iname(id) { const e = G.S.enh[id] || 0; return ITEMS[id].name + (e ? ` +${e}` : ''); },
+  lines(id) { const it = ITEMS[id], e = G.S.enh[id] || 0, k = 1 + .12 * e, qm = G.qMul(id), r = []; if (!['use', 'mat', 'key'].includes(it.type)) r.push(['Phẩm', G.qName(id).name]); if (it.atk) r.push(['Công lực', '+' + one(it.atk * qm * (it.type === 'weapon' ? k : 1))]); if (it.type === 'weapon') r.push(['Tầm đánh', it.reach], ['Tốc độ', (1 / it.cd).toFixed(1).replace('.', ',') + ' nhát/giây']); if (it.def) r.push(['Phòng thủ', '+' + one(it.def * qm * k)]); if (it.el) r.push(['Dị tính', { fire: 'Có thể gây bỏng', ice: 'Làm chậm', thunder: 'Sét lan', dark: 'Hút sinh lực', wood: 'Mộc', water: 'Thuỷ' }[it.el]]); if (it.atkp) r.push(['Công lực', '+' + Math.round(it.atkp * 100) + '%']); if (it.hpp) r.push(['Sinh lực', '+' + Math.round(it.hpp * 100) + '%']); if (it.spd) r.push(['Tốc độ chạy', '+' + it.spd]); if (it.leech) r.push(['Hút sinh lực', one(it.leech * 100) + '%']); if (it.hp) r.push(['Sinh lực', '+' + Math.round(it.hp * qm)]); if (it.mp) r.push(['Linh lực', '+' + Math.round(it.mp * qm)]); if (it.crit) r.push(['Chí mạng', '+' + Math.round(it.crit * 100) + '%']); if (it.regen) r.push(['Hồi linh lực', '+' + one(it.regen) + '/giây']); return r.map(q => `<div class="stat"><span>${q[0]}</span><b>${q[1]}</b></div>`).join(''); },
+  iname(id) {
+    const it = ITEMS[id], e = G.S.enh[id] || 0, plain = ['use', 'mat', 'key'].includes(it.type);
+    const q = plain ? null : G.qName(id);
+    return `<span${q ? ` style="color:${q.c}"` : ''}>${it.name}${q && G.qOf(id) ? ` · ${q.name}` : ''}</span>${e ? ` <b style="color:var(--gold2)">+${e}</b>` : ''}`;
+  },
+  qBadge(id) { const it = ITEMS[id]; if (['use', 'mat', 'key'].includes(it.type)) return ''; const q = G.qName(id); return `<span class="qb" style="--qc:${q.c}">${q.name}</span>`; },
   cell(id, n, sel) { const S = G.S, eq = Object.values(S.eq).includes(id); return `<button class="cell${sel ? ' sel' : ''}" data-i="${id}" aria-label="${ITEMS[id].name}">${itemIcon(id, ITEMS[id].type === 'weapon' && IMG[itemKey(id)].height < 18 ? 3 : 2)}${n > 1 ? `<s>${n}</s>` : ''}${eq ? '<span class="e">E</span>' : ''}</button>`; },
   order(a, b) { const o = ['weapon', 'armor', 'gem', 'outfit', 'back', 'use', 'mat', 'key'], x = o.indexOf(ITEMS[a].type) - o.indexOf(ITEMS[b].type); return x || Object.keys(ITEMS).indexOf(a) - Object.keys(ITEMS).indexOf(b); },
   tab_bag(p, sel) {
@@ -101,13 +107,20 @@ const UI = {
     p.innerHTML = `<div class="cols"><div class="pane"><div class="grid">${ids.map(i => this.cell(i, S.inv[i], i === sel)).join('')}</div></div><div class="info"><h3>${this.iname(sel)}</h3><p>${it.desc}</p>${this.lines(sel)}<div class="acts"></div></div></div>`;
     p.querySelectorAll('.cell').forEach(b => b.onclick = () => { Sound.sfx('move', .5); this.tab_bag(p, b.dataset.i); }); const a = p.querySelector('.acts'), add = (t, f, d) => { const b = el('button', 'btn', t); b.disabled = !!d; b.onclick = f; a.append(b); };
     if (wear) add(on ? (it.type === 'weapon' ? 'Đang dùng' : 'Tháo ra') : 'Trang bị', () => { S.eq[it.type] = on ? null : sel; Sound.sfx('ok2'); G.calc(); this.tab_bag(p, sel); }, on && it.type === 'weapon'); if (it.type === 'use') add('Dùng', () => { G.use(sel); this.tab_bag(p, sel); this.hud(); });
+    if (wear) { const q = G.qOf(sel), c = { coin: 120 + 60 * q, ore: 2 + q }, rich = S.coin >= c.coin && (S.inv.ore || 0) >= c.ore;
+      add('Hoán Phôi', () => { const r = G.hoanPhoi(sel); if (!r) return; if (r.no) { this.toast(`Cần ${fmt(r.no.coin)} linh thạch và ${r.no.ore} Huyền Thiết`); return; } Sound.sfx('power', .7); this.toast('Hoán Phôi: ' + qualOf(r.q).name, null); this.tab_bag(p, sel); this.hud(); }, !rich); }
   },
   tab_me(p) {
     const S = G.S, st = G.st, h = HEROES.find(q => q.id === S.hero), slot = (t, n) => { const id = S.eq[t]; return `<div>${id ? this.cell(id, 1) : '<div class="cell"></div>'}<small>${n}</small></div>`; };
     const pot = S.pot || {}, potCost = 200 + Object.values(pot).reduce((n, v) => n + (v || 0), 0) * 15, potHtml = `<div class="pot"><h3>Điểm tiềm năng: <span>${S.potPts || 0}</span></h3><p>Mỗi cấp +${POT_PER_LEVEL} điểm, đột phá cảnh giới +${POT_REALM_BONUS} điểm. Tối đa ${POT_MAX} mỗi chỉ số. Tẩy điểm tốn ${fmt(potCost)} linh thạch.</p>${POT_STATS.map(q => { const v = pot[q.k] || 0; return `<div class="prow"><span><b>${q.name}</b> ${v}/${POT_MAX}<small>${q.desc} mỗi điểm</small></span><button class="btn" data-pot="${q.k}" ${(S.potPts || 0) < 1 || v >= POT_MAX ? 'disabled' : ''}>+</button></div>`; }).join('')}<button class="btn" id="potReset">Tẩy tiềm năng</button></div>`;
-    p.innerHTML = `<div class="hero"><div class="portrait"><canvas width="48" height="48"></canvas><h3>${h.name}</h3><p>${h.title}, ${realmOf(S.lvl)}</p><div class="slots">${slot('weapon', 'Vũ khí')}${slot('armor', 'Phù')}${slot('gem', 'Châu')}${slot('outfit', 'Y phục')}${slot('back', 'Pháp tướng')}</div></div><div>${[['Cấp', `${S.lvl}`], ['Tu vi', S.lvl >= MAX_LEVEL ? 'Viên mãn' : `${fmt(S.exp)} / ${fmt(expNeed(S.lvl))}`], ['Sinh lực', `${Math.ceil(S.hp)} / ${st.hp}`], ['Linh lực', `${Math.floor(S.mp)} / ${st.mp}`], ['Công lực', fmt(st.atk)], ['Phòng thủ', `${st.def} (giảm ${Math.round(100 - 10000 / (100 + st.def * 2))}% sát thương)`], ['Chí mạng', Math.round(st.crit * 100) + '%'], ['Sát thương chiêu', `+${Math.round((st.skillp || 0) * 100)}%`], ['Yêu quái đã diệt', fmt(S.kills)], ['Thời gian chơi', this.clock(S.time)]].map(r => `<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>`;
-    p.innerHTML += potHtml; this.anim(p.querySelector('canvas'), G.look(), S.eq.back && ITEMS[S.eq.back].fx); p.querySelectorAll('.cell[data-i]').forEach(b => b.onclick = () => { if (isLook(b.dataset.i)) { this.menu('look'); return; } this.menu('bag'); this.tab_bag($('#layer .pane'), b.dataset.i); });
+    p.innerHTML = `<div class="hero"><div class="portrait"><canvas width="48" height="48"></canvas><h3>${h.name}</h3><p>${h.title} · ${realmFull(S.lvl)}</p><p class="rtitle">${realmTitle(S.lvl)}${S.pin ? ` · Kim Đan ${PIN[S.pin - 1]} phẩm` : ''}</p><div class="slots">${slot('weapon', 'Vũ khí')}${slot('armor', 'Phù')}${slot('gem', 'Châu')}${slot('outfit', 'Y phục')}${slot('back', 'Pháp tướng')}</div></div><div>${[['Cảnh giới', realmFull(S.lvl)], ['Cấp bậc', `${S.lvl} / ${MAX_LEVEL}`], ['Tu vi', S.lvl >= MAX_LEVEL ? 'Đại viên mãn' : `${fmt(S.exp)} / ${fmt(expNeed(S.lvl))}`], ['Khí vận', fmt(S.luck || 0)], ['Đạo tâm', `${S.dao || 0} / 5`], ['Sinh lực', `${Math.ceil(S.hp)} / ${st.hp}`], ['Linh lực', `${Math.floor(S.mp)} / ${st.mp}`], ['Công lực', fmt(st.atk)], ['Phòng thủ', `${st.def} (giảm ${Math.round(100 - 10000 / (100 + st.def * 2))}% sát thương)`], ['Chí mạng', Math.round(st.crit * 100) + '%'], ['Sát thương chiêu', `+${Math.round((st.skillp || 0) * 100)}%`], ['Yêu quái đã diệt', fmt(S.kills)], ['Thời gian chơi', this.clock(S.time)]].map(r => `<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>`;
+    p.innerHTML += potHtml;
+    if (isRealmEnd(S.lvl) || S.breakReady) {
+      const kp = kiepOf(S.lvl), [x, y] = G.breakOdds();
+      p.innerHTML += `<div class="bkwrap"><h3>Đột phá cảnh giới</h3><p>Tu vi ${realmFull(S.lvl)} đã viên mãn. ${S.breakReady ? `Vượt ${kp.name} để lên ${realmFull(Math.min(MAX_LEVEL, S.lvl + 1))}.` : 'Hãy tích đầy thanh tu vi trước.'}</p><div class="bkrow"><span class="odds">Tỉ lệ <b>${x}% ~ ${y}%</b></span><button class="btn" data-break ${S.breakReady ? '' : 'disabled'}>Đột phá</button></div></div>`;
+    } this.anim(p.querySelector('canvas'), G.look(), S.eq.back && ITEMS[S.eq.back].fx); p.querySelectorAll('.cell[data-i]').forEach(b => b.onclick = () => { if (isLook(b.dataset.i)) { this.menu('look'); return; } this.menu('bag'); this.tab_bag($('#layer .pane'), b.dataset.i); });
     p.querySelectorAll('[data-pot]').forEach(b => b.onclick = () => { const k = b.dataset.pot; if ((S.potPts || 0) < 1 || ((S.pot || {})[k] || 0) >= POT_MAX) return; S.pot = S.pot || {}; S.pot[k] = (S.pot[k] || 0) + 1; S.potPts--; Sound.sfx('power', .6); G.calc(); this.tab_me(p); });
+    const bk = p.querySelector('[data-break]'); if (bk) bk.onclick = () => { Sound.sfx('power', .6); this.breakWindow(); };
     const pr = p.querySelector('#potReset'); if (pr) pr.onclick = () => { const tot = Object.values(S.pot || {}).reduce((n, v) => n + (v || 0), 0); if (!tot) return; if (S.coin < potCost) { this.toast(`Cần ${fmt(potCost)} linh thạch để tẩy điểm`); return; } S.coin -= potCost; S.potPts = (S.potPts || 0) + tot; S.pot = {}; Sound.sfx('ok2'); G.calc(); this.toast('Đã tẩy toàn bộ điểm tiềm năng'); this.tab_me(p); };
   },
   clock(t) { const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return h ? `${h} giờ ${m} phút` : `${m} phút`; },
@@ -131,6 +144,74 @@ const UI = {
     // xem thử cả món chưa có
     const key = it.type === 'outfit' ? `char/${S.hero}_${it.look}` : G.look(), back = it.type === 'back' ? it.fx : S.eq.back && ITEMS[S.eq.back].fx, c = p.querySelector('canvas'), D = [0, 2, 1, 3]; let d = 0; this.anim(c, key, back); p.querySelector('[data-turn]').onclick = () => { d++; this.anim(c, key, back, D[d % 4]); Sound.sfx('move', .5); };
     p.querySelectorAll('.cell').forEach(b => b.onclick = () => { Sound.sfx('move', .5); this.tab_look(p, b.dataset.i); }); p.querySelector('[data-w]').onclick = () => { S.eq[it.type] = on ? null : sel; Sound.sfx('ok2'); G.calc(); this.tab_look(p, sel); };
+  },
+  // ----- Đột phá: bảng kiểm, tỉ lệ, độ kiếp né sét -----
+  breakWindow() {
+    const S = G.S, kp = kiepOf(S.lvl), [x, y] = G.breakOdds(), next = Math.min(MAX_LEVEL, S.lvl + 1);
+    const rows = [
+      ['Tu vi viên mãn', S.breakReady, `${fmt(S.exp)} / ${fmt(expNeed(S.lvl))}`],
+      ['Khí vận', (S.luck || 0) >= 20, fmt(S.luck || 0)],
+      ['Đạo tâm', true, `${S.dao || 0} / 5`],
+      ['Phá Cảnh Đan', !!S.inv.exp, S.inv.exp ? `×${S.inv.exp}` : 'không có'],
+    ];
+    const w = this.show(`<div class="head"><h2>Đột phá · ${realmFull(S.lvl)}</h2><button class="x">✕</button></div>
+      <div class="pane"><div class="bk"><p class="bkt">${realmFull(S.lvl)} → <b>${realmFull(next)}</b></p>
+      <div class="bklist">${rows.map(r => `<div class="stat"><span>${r[1] ? '✓' : '·'} ${r[0]}</span><b>${r[2]}</b></div>`).join('')}</div>
+      <p class="bkh">${kp.name}: ${kp.bolts} đạo sét, mỗi đạo báo trước. Né càng nhiều, phẩm càng cao. Trúng sét mất 12% sinh lực; gục là hỏng đột phá.</p>
+      <div class="bkuse">${['dinhtam', 'hdao', 'khi'].map(id => S.inv[id] ? `<button class="btn" data-use="${id}">${ITEMS[id].name} ×${S.inv[id]}</button>` : `<span class="bknone">${ITEMS[id].name}</span>`).join('')}</div>
+      <div class="bkrow"><span class="odds">Tỉ lệ <b>${x}% ~ ${y}%</b>${S.keep ? ' · <em style="color:var(--jade3)">Hộ Đạo Phù</em>' : ''}</span><button class="btn" data-kiep>Bắt đầu độ kiếp</button></div></div></div>`, { cls: 'small', lock: true });
+    w.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { Sound.sfx('move', .5); G.use(b.dataset.use); this.breakWindow(); });
+    const go = w.querySelector('[data-kiep]');
+    go.onclick = () => { Sound.sfx('power', .7); this.kiepGame(w.querySelector('.bk')); };
+  },
+  kiepGame(box) {
+    const S = G.S, kp = kiepOf(S.lvl), n = kp.bolts, spd = kp.speed;
+    const zoneW = Math.max(13, 28 - realmIdx(S.lvl) * 1.6);
+    let i = 0, score = 0, alive = true, pos = 0, dir = 1, raf = 0, zs = 30, last = 0, busy = false;
+    box.innerHTML = `<p class="bkt">${kp.name}</p><p class="bkh">Bấm <b>Né</b> (hoặc Space) khi con trỏ nằm trong vùng sáng.</p>
+      <div class="ktrack"><i class="kzone"></i><s class="kneedle"></s></div>
+      <div class="kdots">${Array.from({ length: n }, () => '<i></i>').join('')}</div>
+      <div class="bkrow"><span class="khp"></span><button class="btn" data-hit>Né</button></div>
+      <p class="kres"></p>`;
+    const tr = box.querySelector('.ktrack'), zn = box.querySelector('.kzone'), nd = box.querySelector('.kneedle'),
+      dots = [...box.querySelectorAll('.kdots i')], hpEl = box.querySelector('.khp'), res = box.querySelector('.kres'), hitB = box.querySelector('[data-hit]');
+    const newZone = () => { zs = rand(4, 96 - zoneW); zn.style.left = zs + '%'; zn.style.width = zoneW + '%'; };
+    const hud = () => hpEl.textContent = `Sinh lực ${Math.max(0, Math.round(S.hp))} / ${G.st.hp}`;
+    newZone(); hud();
+    const loop = t => {
+      if (!box.isConnected || !alive) return;
+      const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+      pos += dir * dt * 96 * spd; if (pos > 100) { pos = 100; dir = -1; } if (pos < 0) { pos = 0; dir = 1; }
+      nd.style.left = pos + '%'; raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const finish = () => {
+      alive = false; cancelAnimationFrame(raf); hitB.disabled = true;
+      const [x, y] = G.breakOdds(), p = x + (y - x) * (score / n), ok = (S.hp > 0 && Math.random() * 100 < p);
+      if (ok) {
+        res.innerHTML = `<b style="color:var(--jade3)">Đột phá thành công</b> — né ${score}/${n} đạo sét.`;
+        Sound.sfx('levelup'); G.breakThrough(score);
+      } else {
+        const forced = G.breakFail();
+        res.innerHTML = forced
+          ? `<b style="color:var(--jade3)">Đạo tâm đã đủ — đột phá thành công</b> — né ${score}/${n} đạo sét.`
+          : `<b style="color:var(--red)">Đột phá thất bại</b> — né ${score}/${n} đạo sét. Mất 10% tu vi, đạo tâm +1.`;
+        Sound.sfx(forced ? 'levelup' : 'over', .7);
+      }
+      const b = el('button', 'btn', 'Đóng'); b.onclick = () => this.close(); box.querySelector('.bkrow').append(b);
+      if (!ok) S.hp = Math.max(1, S.hp);
+    };
+    const hit = () => {
+      if (!alive || busy) return; busy = true; setTimeout(() => busy = false, 120);
+      const good = pos >= zs && pos <= zs + zoneW;
+      if (good) { score++; dots[i].className = 'on'; Sound.sfx('ok2', .6); }
+      else { S.hp = Math.max(0, S.hp - G.st.hp * .12); dots[i].className = 'no'; Sound.sfx('hurt', .8); G.shake(6); hud(); }
+      if (S.hp <= 0) { finish(); return; }
+      i++; if (i >= n) { finish(); return; }
+      newZone();
+    };
+    hitB.onclick = hit;
+    this.kiepHit = hit;
   },
   tab_skill(p, pick) {
     const S = G.S, own = (HERO_KIT[S.hero] || []).filter(k => S.skills[k] && !SKILLS[k].passive); if (!pick || !S.skills[pick]) pick = null; const u = ULTS[S.hero];
@@ -156,7 +237,7 @@ const UI = {
   // Yêu lục: sổ tay quái và yêu vương đã gặp
   tab_dex(p) {
     const S = G.S, AI = { melee: 'Áp sát', hop: 'Nhảy bổ', shoot: 'Bắn xa', charge: 'Húc thẳng', fly: 'Bay lượn', bomb: 'Tự nổ', burrow: 'Độn thổ', mage: 'Gọi phép' }, at = {}; for (const m in MAPS) for (const q of MAPS[m].mobs || []) (at[q[0]] = at[q[0]] || new Set()).add(m); const K = Object.keys(MOBS), B = Object.keys(BOSSES), n = K.filter(k => S.seen[k]).length, bn = B.filter(k => S.seen[k] || S.bosses[k]).length;
-    p.innerHTML = `<p class="dexn">Yêu vương <b>${bn}/${B.length}</b>, yêu quái <b>${n}/${K.length}</b></p><div class="dex">${B.map(k => { const on = S.seen[k] || S.bosses[k], b = BOSSES[k]; return `<div class="dx boss${on ? '' : ' un'}"><div class="cell"><img src="assets/face/boss_${k}.png" alt=""></div><div><h3>${on ? b.name : '???'}</h3><p>${on ? `${b.title}. Đã hạ ${S.seen[k] || 1}` : 'Chưa hạ'}</p></div></div>`; }).join('')}${K.map(k => { const on = S.seen[k], m = MOBS[k]; return `<div class="dx${on ? '' : ' un'}"><div class="cell"><span class="mb" style="background-image:url(assets/${m.char ? 'char' : 'mon'}/${k}.png)"></span></div><div><h3>${on ? m.name : '???'}</h3><p>${on ? `${AI[m.ai]}${m.shell ? ', có mai' : ''}${m.split ? ', tách đôi' : ''}. Đã diệt ${fmt(on)}` : at[k] ? [...at[k]].map(q => S.been[q] ? MAPS[q].name : 'Nơi chưa khám phá').join(', ') : ''}</p></div></div>`; }).join('')}</div>`;
+    p.innerHTML = `<p class="dexn">Yêu vương <b>${bn}/${B.length}</b>, yêu quái <b>${n}/${K.length}</b> · yêu thú chia 16 bậc, bậc càng cao càng dữ</p><div class="dex">${B.map(k => { const on = S.seen[k] || S.bosses[k], b = BOSSES[k]; return `<div class="dx boss${on ? '' : ' un'}"><div class="cell"><img src="assets/face/boss_${k}.png" alt=""></div><div><h3>${on ? b.name : '???'}</h3><p>${on ? `${b.title} · bậc ${tierOf(b.lvl)}. Đã hạ ${fmt(S.seen[k] || 1)}` : 'Chưa hạ'}</p></div></div>`; }).join('')}${K.map(k => { const on = S.seen[k], m = MOBS[k]; return `<div class="dx${on ? '' : ' un'}"><div class="cell"><span class="mb" style="background-image:url(assets/${m.char ? 'char' : 'mon'}/${k}.png)"></span></div><div><h3>${on ? m.name : '???'}${on ? `<em class="tier">bậc ${tierOf(lvOf(k))}</em>` : ''}</h3><p>${on ? `${AI[m.ai]}${m.shell ? ', có mai' : ''}${m.split ? ', tách đôi' : ''}. Đã diệt ${fmt(on)}` : at[k] ? [...at[k]].map(q => S.been[q] ? MAPS[q].name : 'Nơi chưa khám phá').join(', ') : ''}</p></div></div>`; }).join('')}</div>`;
   },
   settings(p, title) {
     p.innerHTML = `<div class="set"><label for="vm">Nhạc nền</label><input id="vm" type="range" min="0" max="1" step=".05" value="${this.set.music}"></div><div class="set"><label for="vs">Âm thanh</label><input id="vs" type="range" min="0" max="1" step=".05" value="${this.set.sfx}"></div><div class="set"><label>Rung màn hình</label><button class="btn" id="sh">${this.set.shake ? 'Bật' : 'Tắt'}</button></div><div class="set"><label>Hiệu ứng ánh sáng</label><button class="btn" id="gx">${GFX[this.set.gfx || 'auto']}</button></div>` + (title ? '' : `<div class="set"><label>Tiến trình tự lưu khi đổi bản đồ, xong nhiệm vụ và đóng bảng.</label><button class="btn" id="sv">Lưu ngay</button></div><div class="set"><label>Về màn hình chính</label><button class="btn" id="qt">Thoát</button></div>`) + (Input.touch ? '' : `<div class="keys"><b>WASD</b><span>Di chuyển</span><b>J, chuột trái</b><span>Đánh, giữ để đánh liên tục</span><b>K, Shift</b><span>Lướt né đòn</span><b>1 2 3 4</b><span>Công pháp</span><b>F, 5</b><span>Tuyệt kỹ khi nộ khí đầy</span><b>Q, R</b><span>Uống đan sinh lực, linh lực</span><b>E</b><span>Trò chuyện, mở rương, hái thuốc</span><b>B C T V L M</b><span>Túi đồ, nhân vật, trang phục, công pháp, nhiệm vụ, bản đồ</span></div>`);
@@ -188,7 +269,7 @@ const UI = {
 
   // ----- Màn hình chính -----
   title() {
-    G.mode = 'title'; $('#hud').hidden = true; Sound.play('title'); const s = store.get(SAVE_KEY), T = $('#title'); T.hidden = false; const ok = s && (s.v === 1 || s.v === 2) && MAPS[s.map]; T.innerHTML = `<div class="bg"></div><div class="tt"><h1><span>Bát Hoang</span><span>Lục</span></h1><nav>${ok ? `<button data-a="cont">Tiếp tục<small>${HEROES.find(h => h.id === s.hero).name}, cấp ${s.lvl}, ${MAPS[s.map].name}</small></button>` : ''}<button data-a="new">Chơi mới</button><button data-a="set">Cài đặt</button><button data-a="cred">Ghi công</button></nav></div>`; this.back = null;
+    G.mode = 'title'; $('#hud').hidden = true; Sound.play('title'); const s = store.get(SAVE_KEY), T = $('#title'); T.hidden = false; const ok = s && (s.v === 1 || s.v === 2) && MAPS[s.map]; T.innerHTML = `<div class="bg"></div><div class="tt"><h1><span>Bát Hoang</span><span>Lục</span></h1><nav>${ok ? `<button data-a="cont">Tiếp tục<small>${HEROES.find(h => h.id === s.hero).name} · ${realmFull(s.lvl)} · ${MAPS[s.map].name}</small></button>` : ''}<button data-a="new">Chơi mới</button><button data-a="set">Cài đặt</button><button data-a="cred">Ghi công</button></nav></div>`; this.back = null;
     const on = (a, f) => { const b = T.querySelector(`[data-a=${a}]`); if (b) b.onclick = () => { Sound.init(); Sound.sfx('ok'); f(); }; }; on('cont', () => G.start(G.migrate(s), 'shrine')); on('new', () => this.pickHero(ok)); on('set', () => { const w = this.show('<div class="head"><h2>Cài đặt</h2><button class="x">Đóng</button></div><div class="pane"></div>', { cls: 'small', noSave: true }); this.settings(w.querySelector('.pane'), true); }); on('cred', () => this.credits());
   },
   credits() { this.show(`<div class="head"><h2>Ghi công</h2><button class="x">Đóng</button></div><div class="pane"><div class="row"><div class="t"><h3>Ninja Adventure Asset Pack</h3><p>Đồ hoạ, nhạc và âm thanh của pixel-boy và AAA, giấy phép CC0 1.0. pixel-boy.itch.io</p></div></div><div class="row"><div class="t"><h3>Handjet</h3><p>Phông chữ của Rosetta, giấy phép SIL Open Font License 1.1.</p></div></div><div class="row"><div class="t"><h3>Tranh minh hoạ</h3><p>Tranh bìa là biểu tượng gốc của ứng dụng Bát Hoang Lục. Tranh nhân vật, bản đồ thế giới và ba hiệu ứng tuyệt kỹ được tạo bằng AI cho game này.</p></div></div></div>`, { cls: 'small' }); },

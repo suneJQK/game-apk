@@ -16,7 +16,7 @@ const G = {
   inFight() { return !!(this.boss && this.boss.awake) || this.mobs.some(m => m.st !== 'idle' && m.st !== 'back'); },
 
   // ----- Trạng thái nhân vật -----
-  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0 }; },
+  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, q: {}, pin: 0, dao: 0, luck: 0, breakReady: false, keep: false, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0 }; },
   // Lưu của bản 1: đổi mốc cốt truyện sang thứ tự mới, thêm các trường còn thiếu
   migrate(S) {
     if (!S || !MAPS[S.map]) return null; if (S.v === 1) { const old = ['start', 'scout', 'bamboo', 'ret1', 'spirit', 'ret2', 'samurai', 'ret3', 'tengu', 'cyclop', 'end', 'free']; S.main = STEP[old[S.main]] ?? 0; if (S.map === 'sky') { S.map = 'ruins'; } S.v = 2; }
@@ -24,12 +24,17 @@ const G = {
   },
   learn(k) { const S = this.S; if (!(HERO_KIT[S.hero] || []).includes(k)) { this.gainExp(250); return; } if (S.skills[k]) return; S.skills[k] = 1; const i = S.slots.indexOf(null); if (i >= 0) S.slots[i] = k; },
   calc() {
-    const S = this.S, h = HEROES.find(q => q.id === S.hero), w = ITEMS[S.eq.weapon], a = S.eq.armor ? ITEMS[S.eq.armor] : {}, g = S.eq.gem ? ITEMS[S.eq.gem] : {}, e = S.enh[S.eq.weapon] || 0, ea = S.enh[S.eq.armor] || 0, up = 1 + (S.skills.blade || 0) * .06 + (S.skills.cuong || 0) * .05 + (S.skills.yeu || 0) * .06, sw = S.skills.swift || 0, X = [S.eq.outfit, S.eq.back].filter(Boolean).map(i => ITEMS[i]), sum = k => X.reduce((n, i) => n + (i[k] || 0), 0);
+    const S = this.S, h = HEROES.find(q => q.id === S.hero), w = ITEMS[S.eq.weapon], a = S.eq.armor ? ITEMS[S.eq.armor] : {}, g = S.eq.gem ? ITEMS[S.eq.gem] : {}, e = S.enh[S.eq.weapon] || 0, ea = S.enh[S.eq.armor] || 0, QA = this.qMul(S.eq.armor), QG = this.qMul(S.eq.gem), PB = 1 + (S.pin || 0) * .005, up = 1 + (S.skills.blade || 0) * .06 + (S.skills.cuong || 0) * .05 + (S.skills.yeu || 0) * .06, sw = S.skills.swift || 0, X = [S.eq.outfit, S.eq.back].filter(Boolean).map(i => ITEMS[i]), sum = k => X.reduce((n, i) => n + (i[k] || 0), 0);
     const pot = S.pot || {}, kim = S.skills.kim || 0, linh = S.skills.linh || 0;
-    this.st = { hp: Math.round((h.hp + (S.lvl - 1) * 14 + (a.hp || 0) + (g.hp || 0) + (pot.the || 0) * 16) * (1 + (S.skills.body || 0) * .07 + sum('hpp'))), mp: Math.round(h.mp + (S.lvl - 1) * 4 + (a.mp || 0) + (g.mp || 0) + (pot.linh || 0) * 10 + sum('mp')), atk: (h.atk + (S.lvl - 1) * 2.2 + (pot.luc || 0) * 2 + this.wAtk(S.eq.weapon) + (g.atk || 0) + (a.atk || 0)) * (up + sum('atkp')), def: Math.round(((h.def || 0) + (a.def || 0) * (1 + .12 * ea) + S.lvl * .5 + (pot.the || 0) * .5) * (1 + kim * .07)), crit: h.crit + (g.crit || 0) + sum('crit') + sw * .01 + (S.skills.yeu || 0) * .01 + (S.skills.cuong || 0) * .01 + (pot.than || 0) * .002 + (pot.van || 0) * .003, spd: (h.spd + sum('spd') + (pot.than || 0)) * (1 + sw * .02 + (S.skills.mi || 0) * .02), regen: (g.regen || 0) + sum('regen') + (pot.linh || 0) * .04 + linh * .3 + (S.skills.mi || 0) * .4, leech: sum('leech'), skillp: linh * .1 + (S.skills.huyen || 0) * .1 + (pot.linh || 0) * .01 };
+    this.st = { hp: Math.round((h.hp + (S.lvl - 1) * 14 + (a.hp || 0) * QA + (g.hp || 0) * QG + (pot.the || 0) * 16) * PB * (1 + (S.skills.body || 0) * .07 + sum('hpp'))), mp: Math.round((h.mp + (S.lvl - 1) * 4 + (a.mp || 0) * QA + (g.mp || 0) * QG + (pot.linh || 0) * 10 + sum('mp')) * PB), atk: (h.atk + (S.lvl - 1) * 2.2 + (pot.luc || 0) * 2 + this.wAtk(S.eq.weapon) + (g.atk || 0) * QG + (a.atk || 0) * QA) * PB * (up + sum('atkp')), def: Math.round(((h.def || 0) + (a.def || 0) * QA * (1 + .12 * ea) + S.lvl * .5 + (pot.the || 0) * .5) * PB * (1 + kim * .07)), crit: h.crit + (g.crit || 0) + sum('crit') + sw * .01 + (S.skills.yeu || 0) * .01 + (S.skills.cuong || 0) * .01 + (pot.than || 0) * .002 + (pot.van || 0) * .003, spd: (h.spd + sum('spd') + (pot.than || 0)) * (1 + sw * .02 + (S.skills.mi || 0) * .02), regen: (g.regen || 0) + sum('regen') + (pot.linh || 0) * .04 + linh * .3 + (S.skills.mi || 0) * .4, leech: sum('leech'), skillp: linh * .1 + (S.skills.huyen || 0) * .1 + (pot.linh || 0) * .01 };
     S.hp = Math.min(S.hp, this.st.hp); S.mp = Math.min(S.mp, this.st.mp);
   },
-  wAtk(id) { return ITEMS[id].atk * (1 + .12 * (this.S.enh[id] || 0)); },
+  // Phẩm trang bị: 0 = phàm ... 4 = thần phẩm (Hoán Phôi đổi được, lưu ở S.q)
+  qOf(id) { const S = this.S; return clamp((S.q && S.q[id] != null ? S.q[id] : (ITEMS[id] && ITEMS[id].q) || 0) | 0, 0, QUAL.length - 1); },
+  qMul(id) { return id ? qualOf(this.qOf(id)).mul : 1; },
+  qName(id) { return qualOf(this.qOf(id)); },
+  itemName(id) { const it = ITEMS[id]; if (!it) return id; const q = it.type === 'use' || it.type === 'mat' || it.type === 'key' ? 0 : this.qOf(id); const e = (this.S.enh[id] || 0); return `+${e}` === '+0' ? it.name : it.name; },
+  wAtk(id) { return ITEMS[id].atk * this.qMul(id) * (1 + .12 * (this.S.enh[id] || 0)); },
   save() { const S = this.S; if (!S) return; S.saved = Date.now(); if (!store.set(SAVE_KEY, S) && !this.warned) { this.warned = 1; UI.toast('Thiết bị không cho phép lưu game'); } },
   give(id, n = 1, quiet) {
     const S = this.S; if (id === 'coin') { S.coin += n; if (!quiet) UI.toast(`+${n} linh thạch`, 'item/coin'); Sound.sfx('gold', .6); return; }
@@ -41,6 +46,9 @@ const G = {
   take(id, n = 1) { const S = this.S; if ((S.inv[id] || 0) < n) return false; S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; return true; },
   use(id) {
     const S = this.S, it = ITEMS[id]; if (!S.inv[id]) return false;
+    if (it.dao) { this.take(id); S.dao = Math.min(5, (S.dao || 0) + it.dao); Sound.sfx('power', .6); UI.toast(`Đạo tâm +${it.dao}`, 'ui/s_spirit'); this.calc(); return true; }
+    if (it.keep) { this.take(id); S.keep = true; Sound.sfx('ok2'); UI.toast('Hộ Đạo Phù đã dán: hỏng kiếp không mất tu vi'); return true; }
+    if (it.odds) { UI.toast('Để Nguyên Khí Châu trong túi, nó tự tiêu khi độ kiếp'); return false; }
     if (it.heal) { if (S.hp >= this.st.hp) { UI.toast('Sinh lực đang đầy'); return false; } this.take(id); const v = Math.round(this.st.hp * it.heal); S.hp = Math.min(this.st.hp, S.hp + v); Sound.sfx('heal'); this.text(this.P.x, this.P.y - 34, '+' + v, '#8ff0a0'); this.fx('spark', this.P.x, this.P.y - 22, { follow: this.P }); }
     if (it.mana) { if (S.mp >= this.st.mp) { UI.toast('Linh lực đang đầy'); return false; } this.take(id); const v = Math.round(this.st.mp * it.mana); S.mp = Math.min(this.st.mp, S.mp + v); Sound.sfx('magic'); this.text(this.P.x, this.P.y - 34, '+' + v, '#8fd8ff'); this.fx('spark', this.P.x, this.P.y - 22, { follow: this.P }); }
     if (it.exp) { if (S.lvl >= MAX_LEVEL) { UI.toast('Đã đạt cảnh giới tối cao'); return false; } this.take(id); this.gainExp(Math.round(expNeed(S.lvl) * it.exp)); }
@@ -48,15 +56,90 @@ const G = {
   },
   quickUse(k) { const now = this.time; if (now < (this.potT || 0)) { UI.toast('Đan dược chưa hồi'); return; } const S = this.S, id = k === 'hp' ? (S.inv.hp2 && (S.hp < this.st.hp * .35 || !S.inv.hp) ? 'hp2' : 'hp') : 'mp'; if (!S.inv[id]) { UI.toast(`Hết ${ITEMS[id].name}`); Sound.sfx('cancel', .5); return; } if (this.use(id)) this.potT = now + 5; },
   gainExp(n) {
-    const S = this.S; n = Math.round(n * (1 + ((S.pot || {}).van || 0) * .01)); if (S.lvl >= MAX_LEVEL) return; S.exp += n; let up = false; const r0 = realmOf(S.lvl), ri0 = realmIdx(S.lvl);
-    while (S.lvl < MAX_LEVEL && S.exp >= expNeed(S.lvl)) { S.exp -= expNeed(S.lvl); S.lvl++; S.sp++; S.potPts = (S.potPts || 0) + POT_PER_LEVEL; up = true; for (const k of (HERO_KIT[S.hero] || [])) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) { this.learn(k); this.later(1, () => UI.toast('Lĩnh ngộ ' + SKILLS[k].name, 'ui/' + SKILLS[k].icon)); } }
-    if (up) { const rd = realmIdx(S.lvl) - ri0; if (rd > 0) { S.potPts = (S.potPts || 0) + rd * POT_REALM_BONUS; S.sp += rd; this.later(1.2, () => UI.toast(`Đột phá: +${rd * POT_REALM_BONUS} điểm tiềm năng, +${rd} điểm ngộ đạo`, 'ui/s_spirit')); } this.calc(); S.hp = this.st.hp; S.mp = this.st.mp; const r = realmOf(S.lvl); UI.banner(r !== r0 ? `Đột phá: ${r}` : `Lên cấp ${S.lvl}`, r !== r0 ? 'Cảnh giới mới đã mở' : ''); if (S.lvl === ULT_LVL) this.later(2.2, () => UI.banner('Lĩnh ngộ tuyệt kỹ', ULTS[S.hero].name)); Sound.sfx('levelup', .8); for (let i = 0; i < 3; i++) Vfx.ring(this.P.x, this.P.y, 50 + i * 26, '#ffd36a', { delay: i * .1, w: 8 }); Vfx.add(.9, (g, k) => { g.globalCompositeOperation = 'lighter'; const w = 26 * (1 - k), P = G.P, q = g.createLinearGradient(P.x - w, 0, P.x + w, 0); q.addColorStop(0, 'rgba(255,210,110,0)'); q.addColorStop(.5, `rgba(255,240,190,${.75 * (1 - k)})`); q.addColorStop(1, 'rgba(255,210,110,0)'); g.fillStyle = q; g.fillRect(P.x - w, P.y - 220, w * 2, 220); }); this.fx('pillar', this.P.x, this.P.y - 18, { s: 1.6, follow: this.P }); this.fx('aura', this.P.x, this.P.y - 8, { s: 1.6, follow: this.P }); this.save(); }
+    const S = this.S; n = Math.round(n * (1 + ((S.pot || {}).van || 0) * .01));
+    if (S.lvl >= MAX_LEVEL) { S.exp = expNeed(S.lvl); return; }
+    S.exp += n; let up = 0;
+    while (S.lvl < MAX_LEVEL && S.exp >= expNeed(S.lvl)) {
+      if (isRealmEnd(S.lvl)) { S.exp = expNeed(S.lvl); this.needBreak(); break; }
+      S.exp -= expNeed(S.lvl); this.rise(); up++;
+    }
+    if (up) this.levelFx();
+  },
+  // Lên một bậc trong cảnh giới hiện tại
+  rise() {
+    const S = this.S; S.lvl++; S.sp = (S.sp || 0) + 1; S.potPts = (S.potPts || 0) + POT_PER_LEVEL;
+    for (const k of (HERO_KIT[S.hero] || [])) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) { this.learn(k); this.later(1, () => UI.toast('Lĩnh ngộ ' + SKILLS[k].name, 'ui/' + SKILLS[k].icon)); }
+    this.calc(); S.hp = this.st.hp; S.mp = this.st.mp;
+  },
+  levelFx() {
+    const S = this.S; UI.banner(realmFull(S.lvl), realmTitle(S.lvl));
+    if (S.lvl === ULT_LVL) this.later(2.2, () => UI.banner('Lĩnh ngộ tuyệt kỹ', ULTS[S.hero].name));
+    Sound.sfx('levelup', .8); this.pillar(); this.save();
+  },
+  pillar() {
+    const P = this.P; for (let i = 0; i < 3; i++) Vfx.ring(P.x, P.y, 50 + i * 26, '#ffd36a', { delay: i * .1, w: 8 });
+    Vfx.add(.9, (g, k) => { g.globalCompositeOperation = 'lighter'; const w = 26 * (1 - k); const q = g.createLinearGradient(P.x - w, 0, P.x + w, 0); q.addColorStop(0, 'rgba(255,210,110,0)'); q.addColorStop(.5, `rgba(255,240,190,${.75 * (1 - k)})`); q.addColorStop(1, 'rgba(255,210,110,0)'); g.fillStyle = q; g.fillRect(P.x - w, P.y - 220, w * 2, 220); });
+    this.fx('pillar', P.x, P.y - 18, { s: 1.6, follow: P }); this.fx('aura', P.x, P.y - 8, { s: 1.6, follow: P });
+  },
+  // Tu vi đã đầy tới Viên mãn: mở cửa sổ Đột phá
+  needBreak() {
+    const S = this.S; if (S.breakReady) return; S.breakReady = true; this.save();
+    UI.banner('Tu vi viên mãn', 'Mở Nhân vật để Đột phá');
+    UI.toast('Đã đầy tu vi ' + realmFull(S.lvl) + ' — hãy Đột phá', 'ui/s_spirit');
+    Sound.sfx('success', .7);
+  },
+  // Tỉ lệ đột phá: X% (chuẩn bị) ~ Y% (né hết sét)
+  breakOdds() {
+    const S = this.S, l = S.lvl;
+    let x = 42 + realmIdx(l) * 2 + Math.min(18, (S.luck || 0) * .6) + Math.min(24, (S.dao || 0) * 6);
+    if (S.inv.exp) x += 8;
+    if (S.inv.khi) x += Math.min(24, (S.inv.khi || 0) * 6);
+    if ((S.pin || 0) > 0) x += (S.pin || 0) * .5;
+    const y = x + 22;
+    return [clamp(x, 5, 92), clamp(y, 20, 99)];
+  },
+  // Đột phá xong (gọi từ cửa sổ Đột phá sau khi độ kiếp)
+  breakThrough(score) {
+    const S = this.S; S.exp = 0; S.breakReady = false; S.lvl = Math.min(MAX_LEVEL, S.lvl + 1); S.keep = false;
+    if (S.inv.khi) this.take('khi', 1);
+    S.sp = (S.sp || 0) + 2; S.potPts = (S.potPts || 0) + POT_PER_LEVEL + POT_REALM_BONUS; S.dao = 0;
+    if (realmIdx(S.lvl) >= 2) S.pin = clamp(Math.max(S.pin || 0, 1 + Math.round(score / 2)), 1, 9);
+    for (const k of (HERO_KIT[S.hero] || [])) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) this.learn(k);
+    this.calc(); S.hp = this.st.hp; S.mp = this.st.mp;
+    UI.banner('Đột phá: ' + realmFull(S.lvl), realmTitle(S.lvl) + (S.pin ? ` · ${PIN[S.pin - 1]} phẩm` : ''));
+    Sound.sfx('levelup'); Sound.sfx('power', .8); this.shake(5); this.pillar();
+    this.later(.3, () => this.fx('burst', this.P.x, this.P.y - 20, { s: 2.2 }));
+    this.save();
+  },
+  // Đột phá hỏng: mất tu vi, đạo tâm +1 (5 lần thì chắc chắn thành)
+  breakFail() {
+    const S = this.S; const keep = !!S.keep; S.keep = false;
+    S.exp = keep ? expNeed(S.lvl) : Math.max(0, Math.round(expNeed(S.lvl) * .9)); S.dao = (S.dao || 0) + 1;
+    if (keep) UI.toast('Hộ Đạo Phù vỡ: tu vi vẫn nguyên', 'item/g_purple');
+    if ((S.dao || 0) >= 5) { this.breakThrough(9); return true; }
+    this.calc(); this.save(); return false;
+  },
+  // Gieo phẩm cho trang bị (khí vận càng cao càng dễ ra phẩm cao)
+  rollQual() {
+    const S = this.S, w = QUAL.map((q, i) => Math.max(1, q.w + (i < 2 ? (S.luck || 0) * .4 : (S.luck || 0) * .12))), tot = w.reduce((a, b) => a + b, 0);
+    let r = Math.random() * tot, k = 0; while (r > w[k] && k < w.length - 1) { r -= w[k]; k++; } return k;
+  },
+  // Hoán Phôi: đổi phẩm một món trang bị
+  hoanPhoi(id) {
+    const S = this.S, it = ITEMS[id]; if (!it || ['weapon', 'armor', 'gem'].indexOf(it.type) < 0) return null;
+    const cost = { coin: 120 + 60 * this.qOf(id), ore: 2 + this.qOf(id) };
+    if (S.coin < cost.coin || (S.inv.ore || 0) < cost.ore) return { no: cost };
+    S.coin -= cost.coin; S.inv.ore -= cost.ore; if (!S.inv.ore) delete S.inv.ore;
+    const k = this.rollQual();
+    S.q = S.q || {}; S.q[id] = k; this.calc(); this.save();
+    return { q: k };
   },
 
   // ----- Nhiệm vụ -----
   advance() { const S = this.S; S.main++; S.mainN = 0; while (MAIN[S.main].boss && S.bosses[MAIN[S.main].boss]) S.main++; Sound.sfx('success', .7); UI.quest(); UI.toast('Nhiệm vụ mới: ' + MAIN[S.main].title); this.marks(); this.save(); },
   onKill(type) {
-    const S = this.S, q = MAIN[S.main]; S.kills++; S.seen[type] = (S.seen[type] || 0) + 1; if (this.sealed) { const n = S.clear[S.map] = (S.clear[S.map] || 0) + 1; if (n >= this.W.def.seal) { this.sealed = false; for (const g of this.W.gates) this.fx('smoke', g[0] * TILE + 8, g[1] * TILE); this.W.setGate(false); this.shake(6); Sound.sfx('impact'); this.later(.6, () => { UI.banner('Kết giới đã vỡ', 'Đường tới yêu vương đã mở'); Sound.sfx('secret'); }); } UI.quest(); } if (q.kill === type) { S.mainN++; if (S.mainN >= q.n) this.advance(); else UI.quest(); }
+    const S = this.S, q = MAIN[S.main]; S.kills++; S.seen[type] = (S.seen[type] || 0) + 1;
+    if (S.kills % 20 === 0) { S.luck = Math.min(150, (S.luck || 0) + 1); if (S.kills % 100 === 0) UI.toast('Khí vận +1', 'ui/s_spirit'); } if (this.sealed) { const n = S.clear[S.map] = (S.clear[S.map] || 0) + 1; if (n >= this.W.def.seal) { this.sealed = false; for (const g of this.W.gates) this.fx('smoke', g[0] * TILE + 8, g[1] * TILE); this.W.setGate(false); this.shake(6); Sound.sfx('impact'); this.later(.6, () => { UI.banner('Kết giới đã vỡ', 'Đường tới yêu vương đã mở'); Sound.sfx('secret'); }); } UI.quest(); } if (q.kill === type) { S.mainN++; if (S.mainN >= q.n) this.advance(); else UI.quest(); }
     for (const k in SIDE) { const q2 = SIDE[k], s = S.side[k]; if (s && s.s === 1 && q2.kill === type) { s.n++; if (s.n >= q2.n) { s.s = 2; UI.toast('Hoàn thành: ' + q2.title); Sound.sfx('success', .6); this.marks(); } UI.quest(); } }
   },
   checkSide() { const S = this.S; for (const k in SIDE) { const q = SIDE[k], s = S.side[k]; if (s && s.s < 3 && q.item) { const n = Math.min(q.n, S.inv[q.item] || 0), d = n >= q.n ? 2 : 1; if (d === 2 && s.s === 1) { UI.toast('Đủ vật phẩm: ' + q.title); Sound.sfx('success', .6); } s.n = n; s.s = d; } } UI.quest(); this.marks(); },
@@ -115,7 +198,7 @@ const G = {
   bossDown(b) {
     const S = this.S, id = b.id, first = !S.bosses[id]; this.stop = .35; this.slowmo = 1.1; this.beams = []; this.flash = .2; this.shake(12); for (let i = 0; i < 4; i++) Vfx.ring(b.x, b.y - 8, 80 + i * 40, ELEM[b.b.el][0], { delay: i * .14, w: 14, dur: .6 }); this.shots = this.shots.filter(s => s.good); this.zones = []; for (const m of [...this.mobs]) if (m.summoned) { m.dead = true; this.fx('smoke', m.x, m.y - 6); this.mobs.splice(this.mobs.indexOf(m), 1); }
     this.P.inv = 5; for (let i = 0; i < 9; i++) this.later(i * .16, () => { this.fx('explosion', b.x + rand(-26, 26), b.y - 14 + rand(-24, 20), { s: rand(.8, 1.5) }); Sound.sfx('boom', .5); this.shake(4); }); if (!Tower.on) S.bosses[id] = 1; S.seen[id] = (S.seen[id] || 0) + 1; b.awake = false; b.dying = 1.5;
-    this.later(1.5, () => { this.boss = null; this.fighting = false; this.W.setGate(false); UI.boss(null); Sound.play(this.W.def.music); Sound.sfx('success'); this.gainExp(b.exp); let k = Math.round(b.coin / 10); for (let i = 0; i < 10; i++) this.drop('coin', b.x, b.y, k); if (Tower.on) { this.drop('ore', b.x, b.y, 3); this.drop('core', b.x, b.y, 3); } else if (first) for (const q in b.b.drops) this.drop(q, b.x, b.y, b.b.drops[q]); else { this.drop('ore', b.x, b.y, 4); this.drop('exp', b.x, b.y, 1); } UI.banner('Đã hạ ' + b.b.name); });
+    this.later(1.5, () => { this.boss = null; this.fighting = false; this.W.setGate(false); UI.boss(null); Sound.play(this.W.def.music); Sound.sfx('success'); this.gainExp(b.exp); let k = Math.round(b.coin / 10); for (let i = 0; i < 10; i++) this.drop('coin', b.x, b.y, k); if (Tower.on) { this.drop('ore', b.x, b.y, 3); this.drop('core', b.x, b.y, 3); } else if (first) for (const q in b.b.drops) { const it = ITEMS[q]; if (it && ['weapon', 'armor', 'gem'].includes(it.type)) { this.S.q = this.S.q || {}; this.S.q[q] = this.rollQual(); } this.drop(q, b.x, b.y, b.b.drops[q]); } else { this.drop('ore', b.x, b.y, 4); this.drop('exp', b.x, b.y, 1); } UI.banner('Đã hạ ' + b.b.name); });
     this.later(3.2, () => { while (this.drops.length) this.pickup(this.drops[0], true); if (first && !Tower.on) { if (MAIN[S.main].boss === id) this.advance(); Story.after(id); } if (!Tower.on) this.setPortals(); this.save(); });
   },
   hurt(raw, src) {

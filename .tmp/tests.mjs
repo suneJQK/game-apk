@@ -1,0 +1,26 @@
+const g = globalThis.__g;
+const T = (name, fn) => { try { const r = fn(); console.log((r === false ? 'FAIL ' : 'ok   ') + name + ' → ' + JSON.stringify(r)); } catch (e) { console.log('FAIL ' + name + ' :: ' + e.message); } };
+const E = s => g.eval(s);
+await new Promise(r => setTimeout(r, 400));
+E(`G.resize(); try{ G.start(G.newState('SamuraiBlue'),'start'); G.manual=true; }catch(e){ globalThis.__e=e.message }`);
+T('mode/busy', () => E('[G.mode,!!G.busy,!!G.P,IMG["item/coin"]?1:0]'));
+T('boot error', () => E('globalThis.__e || "none"'));
+T('realm names', () => E('[realmFull(1),realmFull(5),realmFull(12),realmFull(36),MAX_LEVEL]'));
+T('isRealmEnd', () => E('[isRealmEnd(3),isRealmEnd(4),stageIdx(3)]'));
+T('exp gate', () => E('(()=>{G.S.lvl=3;G.S.exp=0;G.gainExp(1e6);return [G.S.lvl,G.S.breakReady]})()'));
+T('odds', () => E('G.breakOdds()'));
+T('breakThrough', () => E('(()=>{G.breakThrough(7);return [G.S.lvl,realmFull(G.S.lvl),G.S.pin]})()'));
+T('breakFail', () => E('(()=>{G.S.dao=2;G.breakFail();return [G.S.dao]})()'));
+T('hoanPhoi', () => E('(()=>{G.S.coin=9999;G.S.inv.ore=99;const r=G.hoanPhoi("w_stick");return [r&&r.q,G.qName("w_stick").name]})()'));
+T('quality calc', () => E('(()=>{G.S.q={};G.calc();const a=G.st.atk;G.S.q={w_stick:4};G.calc();return [Math.round(a),Math.round(G.st.atk)]})()'));
+T('tier', () => E('[tierOf(4),lvOf("Slime2")]'));
+T('tab_me', () => E('(()=>{G.busy=0;G.S.breakReady=true;UI.menu("me");const h=document.querySelector("#layer .pane").innerHTML;return [h.includes("Đột phá"),h.includes("Khí vận"),h.includes(realmTitle(G.S.lvl))]})()'));
+T('break window', () => E('(()=>{UI.breakWindow();return [!!document.querySelector("#layer .bk"),!!document.querySelector("[data-kiep]")]})()'));
+T('kiep game', () => E('(()=>{document.querySelector("[data-kiep]").click();return [!!document.querySelector(".ktrack"),document.querySelectorAll(".kdots i").length]})()'));
+T('kiep hit x12', () => E('(()=>{for(let i=0;i<12;i++) UI.kiepHit(); return [document.querySelectorAll(".kdots i.on,.kdots i.no").length, document.querySelector(".kres").innerHTML.slice(0,40)]})()'));
+T('bag hoan phoi', () => E('(()=>{G.busy=0;UI.menu("bag");return document.querySelector("#layer .pane").innerHTML.includes("Hoán Phôi")})()'));
+T('dex tier', () => E('(()=>{G.busy=0;G.S.seen.Slime2=5;UI.menu("dex");return document.querySelector("#layer .pane").innerHTML.includes("bậc")})()'));
+T('hud realm', () => E('(()=>{G.S.lvl=14;UI.hud();return document.querySelector("#realm").textContent})()'));
+T('break items', () => E('(()=>{G.S.inv.dinhtam=2;G.S.inv.khi=1;G.S.breakReady=true;UI.breakWindow();const h=document.querySelector("#layer .bk").innerHTML;return [h.includes("Định Tâm Hương"),h.includes("Nguyên Khí Châu"),G.breakOdds()]})()'));
+T('use dinhtam', () => E('(()=>{const b=[...document.querySelectorAll("[data-use]")].find(x=>x.dataset.use==="dinhtam");const d0=G.S.dao||0;b.click();return [d0,G.S.dao,(G.S.inv.dinhtam||0)]})()'));
+
