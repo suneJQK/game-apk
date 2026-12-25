@@ -1,1 +1,24 @@
 # game-apk
+
+- `game/`: **Bát Hoang Lục**, game nhập vai pixel nhìn từ trên xuống, chạy offline bằng HTML5. Không cần cài gì: `python3 -m http.server 8080 --directory game`.
+- `android/`: vỏ WebView và script đóng gói (`build.sh`) tạo ra `BatHoangLuc-Offline.apk`.
+- `BatHoangLuc.apk`: ứng dụng cũ, mở trang bathoangluc.online.
+
+## Sửa game
+
+- `game/js/data.js`: chỉ số, vật phẩm, trang phục, công pháp, quái, trùm.
+- `game/js/maps.js`: 12 bản đồ, đường nối, nhiệm vụ chính và phụ.
+- `game/js/skills.js`: công pháp, tuyệt kỹ, Vạn Yêu Tháp.
+- `game/js/vfx.js`: hiệu ứng, ánh sáng, thời tiết.
+- `game/js/story.js`: lời thoại.
+- `game/js/bosses.js`: chiêu của trùm.
+
+Trước khi đóng gói bản mới, tăng `versionCode` trong `android/AndroidManifest.xml`.
+
+## Khoá ký
+
+`android/key.pem` và `android/cert.pem` được tạo ở lần đóng gói đầu tiên và không đưa lên Git. Hãy sao lưu: mất khoá thì bản mới không cài đè được lên bản cũ.
+
+## Ghi công
+
+Đồ hoạ, nhạc, âm thanh: Ninja Adventure Asset Pack của pixel-boy và AAA (CC0). Phông chữ: Handjet (SIL OFL 1.1). Tranh nhân vật, bản đồ thế giới và ba hiệu ứng tuyệt kỹ (`game/assets/art`, `game/assets/fx/v_*.png`) được tạo bằng AI. Trang phục và cánh được vẽ lại từ hình của Ninja Adventure.

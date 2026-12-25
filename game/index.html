@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b2a33">
+<title>Bát Hoang Lục</title>
+<link rel="icon" href="assets/ui/cover.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Màn hình game"></canvas>
+
+<div id="hud" hidden>
+  <div id="me">
+    <button id="face" data-menu="me" aria-label="Nhân vật"><img alt=""></button>
+    <div class="bars">
+      <div class="who"><b id="lvl"></b><span id="realm"></span></div>
+      <div class="bar hp"><i></i><em></em></div>
+      <div class="bar mp"><i></i><em></em></div>
+      <div class="bar xp"><i></i></div>
+    </div>
+  </div>
+  <button id="quest" data-menu="quest"></button>
+  <div id="corner">
+    <div id="mapbox"><canvas id="mini" width="96" height="72"></canvas></div>
+    <div class="cr"><span id="coin"></span><button id="menubtn" class="btn" data-menu="bag">Túi đồ</button></div>
+  </div>
+  <div id="bossbar" hidden><b></b><div class="bar"><i></i></div></div>
+  <div id="stickzone"><div id="stick"><div id="nub"></div></div></div>
+  <div id="acts">
+    <button data-act="atk" class="a-atk" aria-label="Đánh"><img alt=""><kbd>J</kbd></button>
+    <button data-act="dash" class="a-dash" aria-label="Lướt"><span>Lướt</span><kbd>K</kbd><u></u></button>
+    <button data-act="s0" class="a-s1" aria-label="Ô chiêu 1"><img alt=""><kbd>1</kbd><u></u></button>
+    <button data-act="s1" class="a-s2" aria-label="Ô chiêu 2"><img alt=""><kbd>2</kbd><u></u></button>
+    <button data-act="s2" class="a-s3" aria-label="Ô chiêu 3"><img alt=""><kbd>3</kbd><u></u></button>
+    <button data-act="s3" class="a-s4" aria-label="Ô chiêu 4"><img alt=""><kbd>4</kbd><u></u></button>
+    <button data-act="ult" class="a-ult" aria-label="Tuyệt kỹ" hidden><img src="assets/ui/s_ult.png" alt=""><kbd>F</kbd></button>
+    <button data-act="hp" class="a-hp" aria-label="Uống Hồi Xuân Đan"><img src="assets/item/hp.png" alt=""><kbd>Q</kbd><u></u><s></s></button>
+    <button data-act="mp" class="a-mp" aria-label="Uống Tụ Khí Đan"><img src="assets/item/mp.png" alt=""><kbd>R</kbd><u></u><s></s></button>
+    <button data-act="use" class="a-use" hidden></button>
+  </div>
+</div>
+
+<div id="banner" aria-live="polite"><b></b><span></span></div>
+<div id="cutin" hidden></div>
+<div id="bosscard" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="talk" hidden><div class="tface"><img alt=""></div><div class="tbody"><b></b><p></p><div class="topts"></div></div></div>
+<div id="layer" hidden></div>
+<div id="title"><div class="load"><div class="bar"><i></i></div><p>Đang tải</p></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/manifest.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/game.js"></script>
+<script src="js/story.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
