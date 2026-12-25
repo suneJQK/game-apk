@@ -51,7 +51,9 @@ const w = dom.window;
 for (let i = 0; i < 40; i++) { if (!w.eval('MANIFEST.filter(k => !IMG[k]).length')) break; await new Promise(r => setTimeout(r, 250)); }
 const hero = process.argv[3] || 'SamuraiBlue';
 const look = process.argv[4] || '';
-w.eval(`G.resize(); G.start(G.newState('${hero}'),'start'); G.manual=true; ${look ? `G.S.inv.o_${look}=1; G.S.eq.outfit='o_${look}'; G.calc();` : ''} G.enter('${process.argv[5]||'village'}','start'); G.P.x += 4; G.P.y -= 6;`);
+w.eval(`G.resize(); G.start(G.newState('${hero}'),'start'); G.manual=true; ${look ? `G.S.inv.o_${look}=1; G.S.eq.outfit='o_${look}'; G.calc();` : ''} G.enter('${process.argv[5]||'village'}','start'); G.P.x += ${+(process.env.SHOT_DX||4)}; G.P.y += ${+(process.env.SHOT_DY||-6)}; G.P.inv = 0; G.P.poseT = 0;`);
+if (process.env.PLAIN_P) w.eval(`G.P.draw = function(g){ const im = G.look(), a = charFrame(im), FW = a[0], FH = a[1]; g.drawImage(IMG[im], (this.frame()[0])*FW, (this.frame()[1])*FH, FW, FH, Math.round(this.x-FW/2), Math.round(this.y+4-FH), FW, FH); };`);
+if (process.env.NO_CLOUD) w.eval(`Vfx.cloudTex = () => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; }`);
 for (let i = 0; i < 40; i++) w.eval('G.step(1/60)');
 w.eval('G.render()');
 fs.writeFileSync(process.argv[2], w.document.querySelector('#game')._nc.toBuffer('image/png'));

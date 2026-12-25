@@ -1,6 +1,7 @@
-"""Sinh chân dung (face, 38x38) và thẻ nhân vật (art, 320x420) từ bản vẽ lớn 40x60.
+"""Sinh chân dung (face, 38x38) và thẻ nhân vật (art, 320x420) từ bộ vẽ mini 20x30.
 
-Sprite trong game là 20x30 (một nửa), nhưng chân dung vẫn vẽ ở 40x60 để nét.
+Dùng đúng sprite trong game (phóng nearest) nên tranh thẻ, chân dung và nhân vật
+trong cảnh luôn cùng một tạo hình.
 
     python3 tools/mkportraits.py
 """
@@ -11,6 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image, ImageDraw, ImageFilter
 
 import spritelib as S
+from mini import render_mini
 from styles import HEROES, LOOKS, NPC
 from mkchar import merge_look, merge
 
@@ -21,19 +23,19 @@ TINT = {'SamuraiBlue': (63, 158, 120), 'SorcererBlack': (140, 90, 190), 'Monk2':
 
 
 def big(st):
-    return S.render_frame(st, 0, 'walk', 0)
+    return render_mini(st, 0, 'walk', 0)
 
 
 def face(st, path):
-    src = big(st).crop((11, 0, 29, 19)).convert('RGBA')
+    src = big(st).crop((4, 0, 16, 13)).convert('RGBA')
     card = Image.new('RGBA', (38, 38), (12, 22, 34, 255))
     card.alpha_composite(src.resize((38, 38), Image.NEAREST), (0, 0))
     card.save(path)
 
 
 def art(st, path, tint=(90, 120, 160)):
-    src = big(st).crop((4, 0, 36, 60)).convert('RGBA')
-    sc = 6
+    src = big(st).crop((0, 0, 20, 30)).convert('RGBA')
+    sc = 13
     bigim = src.resize((src.width * sc, src.height * sc), Image.NEAREST)
     card = Image.new('RGBA', (320, 420), (9, 17, 26, 255))
     glow = Image.new('RGBA', (320, 420), (0, 0, 0, 0))
