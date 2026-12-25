@@ -28,9 +28,11 @@ def big(st):
 
 def face(st, path):
     im = big(st)
-    src = im.crop((3, 0, 17, 13)).convert('RGBA')
+    src = im.crop((3, 0, 17, 14)).convert('RGBA')      # vuông 14x14: đầu + vai
     card = Image.new('RGBA', (38, 38), (12, 22, 34, 255))
     card.alpha_composite(src.resize((38, 38), Image.NEAREST), (0, 0))
+    d = ImageDraw.Draw(card)
+    d.rectangle((0, 0, 37, 37), outline=(43, 64, 86, 255))
     card.save(path)
 
 

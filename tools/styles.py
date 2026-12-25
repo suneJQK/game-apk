@@ -14,21 +14,21 @@ HEROES = {
         cloth='#352b41', inner='#1c1727', trim='#9b3350', metal='#d8b667',
         pants='#2b2438', boots='#241d2f', cuff='#463858',
         hair_style='flow', garment='robe', big_eye=True, big_head=True,
-        sclera='#eef1f5', sleeve=True,
+        sclera='#eef1f5', sleeve=True, sword=True,
     )),
     'SorcererBlack': S(dict(
         skin='#f7dfcd', hair='#dde2ef', eye='#cf4a72', lip='#cc7a76',
         cloth='#322842', inner='#1d1727', trim='#8a2f4c', metal='#d8c072',
         pants='#241d2e', boots='#1b1526', tie='#8a2f4c', pin='#d8c072',
         hair_style='flow', garment='robe', female=True, big_eye=True, big_head=True,
-        sclera='#eef1f5', sleeve=True, skirt=True,
+        sclera='#eef1f5', sleeve=True, skirt=True, sword=True,
     )),
     'Monk2': S(dict(
         skin='#d9a373', hair='#231f26', eye='#8a6034', lip='#a9704c',
         cloth='#2b2420', inner='#1a1614', trim='#8a5a2a', metal='#e0c47a',
         pants='#1a1614', boots='#171310',
         hair_style='short', garment='robe', big_eye=True, big_head=True,
-        sclera='#eef1f5', sleeve=True,
+        sclera='#eef1f5', sleeve=True, sword=True,
     )),
 }
 
