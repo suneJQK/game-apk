@@ -134,7 +134,7 @@ const UI = {
         else if (back === 'swords') { for (let k = 0; k < 8; k++) { const a = T * .9 + k / 8 * TAU, m = IMG['item/w_katana']; g.save(); g.translate(x + Math.cos(a) * 17, y - 11 + Math.sin(a) * 17); g.rotate(a + Math.PI / 2); g.drawImage(m, -m.width / 2 * .6, -m.height / 2 * .6, m.width * .6, m.height * .6); g.restore(); } }
         else drawWings(g, back, x, y - 9, T);
       }
-      const m = IMG[key], fw = m.width >> 2, fh = Math.round(m.height / 12), sc = Math.min(W / fw, c.height / fh); g.drawImage(m, dir * fw, (2 + i % 4) * fh, fw, fh, Math.round(x - fw * sc / 2), Math.round(c.height + 1 - fh * sc), Math.round(fw * sc), Math.round(fh * sc)); i++; setTimeout(f, 170);
+      const m = IMG[key], fw = m.width >> 2, fh = Math.round(m.height / CHAR_ROWS), sc = Math.min(W / fw, c.height / fh); g.drawImage(m, dir * fw, (4 + i % 6) * fh, fw, fh, Math.round(x - fw * sc / 2), Math.round(c.height + 1 - fh * sc), Math.round(fw * sc), Math.round(fh * sc)); i++; setTimeout(f, 170);
     }; f();
   },
   tab_look(p, sel) {
