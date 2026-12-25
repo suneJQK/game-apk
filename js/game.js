@@ -53,7 +53,7 @@ function newRuntime(st){
     swingT:0, atkAnim:0, hurtT:0, ifrT:0, shield:0, lastHurtT:-99,
     flying:false, canKhiT:0, haoKietT:0, batDongT:0, phapTuongT:0,
     meditating:false, meditateSec:0, castT:0, aaHold:false,
-    lungeT:0, trail:[] };
+    lungeT:0, trail:[], dustCd:0 };
 }
 function realmName(st){ const r=D.REALMS[st.realm]; return r.name+' · '+r.subNames[clamp(st.sub,0,r.subNames.length-1)]; }
 function isLastSub(st){ return st.sub >= D.REALMS[st.realm].subNames.length-1; }
@@ -300,7 +300,7 @@ function spawnEnemy(type,x,y,opts={}){
     atkCd:rnd(0.4,1.2), wanderT:rnd(0,2), burnT:0, burnDps:0, poisonT:0, poisonDps:0,
     slowT:0, freezeT:0, stunT:0, dead:false, respawnT:0, flashT:0, patternT:2, patternI:0,
     chargeT:0, chargeDx:0, chargeDy:0, homingProj:null, face:0,
-    animT:rnd(0,6), attackT:0, spawnT:0.45, _moving:false };
+    animT:rnd(0,2), attackT:0, spawnT:0.45, _moving:false };
   e.hp=e.maxHp; e.baseSpd=e.spd; e.baseDmg=e.dmg;
   enemies.push(e); return e;
 }
@@ -819,7 +819,7 @@ function updateEnemy(e,dt){
   e.atkCd-=dt;
   if(e.chargeT>0){
     e.chargeT-=dt; tryMove(e,e.chargeDx*620*dt,e.chargeDy*620*dt);
-    e.animT+=dt*18; e._moving=true;
+    e.animT+=dt*5.5; e._moving=true; //bước chân lúc lao
     if(d<e.r+P.r+6 && P.ifrT<=0){ damagePlayer(e.dmg*1.3,e.x,e.y); e.chargeT=0; }
     return;
   }
@@ -833,13 +833,13 @@ function updateEnemy(e,dt){
     else if(e.range==='ranged' && d<150){ mx=-Math.cos(a)*e.spd*0.6*slowMul; my=-Math.sin(a)*e.spd*0.6*slowMul; }
     if(e.atkCd<=0){
       e.atkCd = e.isBoss? rnd(1.0,1.6) : rnd(1.1,1.8);
-      e.attackT=0.3; //anim lao ra / giật tay bắn
+      e.attackT=0.3; e.face=angTo(e,P); //anim lao ra / giật tay bắn + quay mặt về mục tiêu
       if(e.range==='ranged') enemyShoot(e,P);
       else { const aa=angTo(e,P); burst(e.x+Math.cos(aa)*30,e.y+Math.sin(aa)*30,e.color,6,150,0.25); damagePlayer(e.dmg,e.x,e.y); }
     }
   } else {
     e.wanderT-=dt;
-    if(e.wanderT<=0){ e.wanderT=rnd(1.5,4); const a=rnd(0,6.28); e.wx=Math.cos(a)*40; e.wy=Math.sin(a)*40; }
+    if(e.wanderT<=0){ e.wanderT=rnd(1.0,2.8); const a=rnd(0,6.28); e.wx=Math.cos(a)*75; e.wy=Math.sin(a)*75; }
     mx=(e.wx||0); my=(e.wy||0);
     if(Math.hypot(e.x-e.ax,e.y-e.ay)>180){ mx=0;my=0; }
   }
@@ -847,7 +847,8 @@ function updateEnemy(e,dt){
     const L=Math.hypot(mx,my)||1; const sp=Math.hypot(mx,my);
     tryMove(e,mx/L*Math.min(sp,e.spd*slowMul)*dt, my/L*Math.min(sp,e.spd*slowMul)*dt);
     e.face=Math.atan2(my,mx);
-    e.animT+=dt*9; e._moving=true; //chân chạy (nhún theo vận tốc)
+    e.animT+=dt*Math.min(2.8, e.spd/48); //đếm bước chân (~2 bước/giây ở spd100)
+    e._moving=true;
   }
   if(e.isBoss && d<760) bossCam=e; else if(bossCam===e && d>=760) bossCam=null;
 }
@@ -865,7 +866,7 @@ function updateBeast(dt){
   be.color=def.color; be.name=def.name; be.key=bd.key;
   be.spawnT=Math.max(0,be.spawnT-dt);
   be.atkAnim=Math.max(0,be.atkAnim-dt);
-  be.animT+=dt;
+  be.animT+=dt*1.6; //nhịp bước ~2 lần/giây
   const tx=P.x+Math.cos(time*0.9)*46, ty=P.y+30+Math.sin(time*1.3)*10;
   be.x+=(tx-be.x)*Math.min(1,dt*4); be.y+=(ty-be.y)*Math.min(1,dt*4);
   be.atkCd-=dt;
@@ -964,6 +965,11 @@ function update(dt){
   if(P.dashT>0) P.trail.push({x:P.x,y:P.y,t:0}); //vệt gió lướt
   for(const g of P.trail) g.t+=dt;
   P.trail=P.trail.filter(g=>g.t<0.28);
+  if(P.moving && !P.meditating){ //bụi đường theo nhịp bước
+    P.dustCd-=dt;
+    if(P.dustCd<=0){ P.dustCd=0.22;
+      parts.push({x:P.x+rnd(-9,9),y:P.y+13,vx:rnd(-16,16),vy:-rnd(8,20),t:0,life:0.42,color:'#cbb894',size:2.6}); }
+  } else P.dustCd=0;
   P.ifrT=Math.max(0,P.ifrT-dt); P.hurtT=Math.max(0,P.hurtT-dt);
   P.haoKietT=Math.max(0,P.haoKietT-dt);
   P.batDongT=Math.max(0,P.batDongT-dt);
@@ -1191,8 +1197,12 @@ function drawHerb(h){
 }
 function drawNPC(n){
   const x=n.x-cam.x, y=n.y-cam.y; if(x<-60||x>cvs.width+60||y<-90||y>cvs.height+60) return;
-  const bob=Math.sin(time*2+n.x*0.05)*1.8; //thở nhẹ, đuôi tóc lắc
+  const bob=Math.sin(time*2+n.x*0.05)*2.2; //thở nhẹ
+  const sway=Math.sin(time*1.6+n.x*0.07)*0.035; //lắc người qua lại
+  ctx.save();
+  ctx.translate(x,y+8); ctx.rotate(sway); ctx.translate(-x,-(y+8));
   A.draw(ctx,'npc',(n.row||0)*4+0,x-36,y-64+bob,72,72);
+  ctx.restore();
   ctx.fillStyle='#ffe9a8'; ctx.font='11px serif'; ctx.textAlign='center';
   ctx.fillText(n.name,x,y-70+bob);
   ctx.fillStyle='#ffd75e'; ctx.font='bold '+Math.round(13+Math.sin(time*4)*1.5)+'px serif';
@@ -1211,20 +1221,29 @@ function drawEnemySprite(e){
   if(bs){ sheet=bs[0]; row=bs[1]; w=h=120; }
   else { const es=ENEMY_SPR[e.type]||['yeu-thu-1',0]; sheet=es[0]; row=es[1]; w=h=e.r>22?96:76; }
   cell=row*4+dIdx;
-  /* — chuyển động: spawn hiện dần, chạy nhún, lao tấn công, cuồng nộ co giãn — */
+  /* — chuyển động: spawn hiện dần, BƯỚC CHÂN (nhún+lắc thân+sang ngang),
+       lao tấn công, cuồngộ co giãn — sheet quái chỉ có hướng nên làm procedural — */
   const spawnP=e.spawnT>0? e.spawnT/0.45 : 0;
-  const sc=(1-spawnP*0.45)*(e.chargeT>0?1.06:1);
+  const sc=(1-spawnP*0.45);
   const squash=e.chargeT>0? 0.9 : 1;
   const alpha=1-spawnP*0.6;
-  const bob = e.freezeT>0?0 : (e._moving ? Math.abs(Math.sin(e.animT*6))*3.5 : Math.sin(time*2.2+e.x*0.13)*1.2);
-  const lunge=e.attackT>0? Math.sin((1-e.attackT/0.3)*Math.PI)*11 : 0;
-  const ox=e.face!==undefined? Math.cos(e.face)*lunge :0;
-  const oy=e.face!==undefined? Math.sin(e.face)*lunge*0.45 :0;
+  const moving=e._moving && e.freezeT<=0 && e.stunT<=0;
+  const step=e.animT*Math.PI; //mỗi π = 1 bước chân
+  const bob = moving ? Math.abs(Math.sin(step))*5.5 //đạp chân nhún người
+             : (e.freezeT>0?0 : Math.sin(time*2.2+e.x*0.13)*1.8); //đứng yên thở
+  const waddle = moving ? Math.sin(step*2)*0.07 : 0;  //lắc thân trái–phải theo nhịp bước
+  const sway   = moving ? Math.sin(step*2)*2.6 : 0;   //sang ngang vuông góc hướng nhìn
+  const lunge=e.attackT>0? Math.sin((1-e.attackT/0.3)*Math.PI)*14 : 0;
+  const attackPop=e.attackT>0? 1+Math.sin((1-e.attackT/0.3)*Math.PI)*0.07 :1;
+  const dirV=e.face!==undefined?{x:Math.cos(e.face),y:Math.sin(e.face)}:{x:0,y:1};
+  const ox=dirV.x*lunge - dirV.y*sway;
+  const oy=dirV.y*lunge*0.45 + dirV.x*sway;
   ctx.save();
   ctx.globalAlpha=alpha;
   ctx.translate(x+ox, y+oy+bob);
+  if(waddle) ctx.rotate(waddle);
   if(e.chargeT>0) ctx.scale(1.14,squash); //nghiêng người lao tới
-  else if(spawnP>0) ctx.scale(sc,sc);
+  else ctx.scale(sc*attackPop, sc*attackPop*squash);
   A.draw(ctx,sheet,cell,-w/2,-h+8,w,h);
   if(e.flashT>0){ ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.fillRect(-w/2,-h+8,w,h); }
   if(e.freezeT>0){ ctx.fillStyle='rgba(160,220,255,0.35)'; ctx.fillRect(-w/2,-h+6,w,h); }
@@ -1242,7 +1261,8 @@ function drawPlayer(){
   const female=S.gender==='nu';
   const sheet=female?'hero-nu':'hero-nam';
   const row=dirIdx(P.face);
-  const frame=P.moving?Math.floor(P.walkT/16)%4:0;
+  const stepF=P.walkT/26; //~7,5 khung/giây — 4 khung đi rõ ràng, không nhanh quá
+  const frame=P.moving?Math.floor(stepF)%4:0;
   const baseCell=row*4+frame;
   /* vệt gió khi lướt (bóng mờ đuôi theo) */
   if(P.trail&&P.trail.length){
@@ -1253,12 +1273,18 @@ function drawPlayer(){
     }
     ctx.globalAlpha=1;
   }
-  /* lunge khi đánh + thở đứng yên */
+  /* đi: nhún theo nhịp bước + lắc thân; đứng: thở; bay: lơ lửng; đánh: lunge */
   const lunge=P.lungeT>0? Math.sin((1-P.lungeT/0.14)*Math.PI)*10 :0;
-  const idle=(!P.moving&&!P.meditating&&P.swingT<=0)? Math.sin(time*3)*1.3 :0;
+  const walking=P.moving&&!P.meditating;
+  const walkBob=walking? Math.abs(Math.sin(stepF*Math.PI/2))*2.6 :0; //nhún 1 lần/2 khung = bàn chân đạp
+  const waddle=walking? Math.sin(stepF*Math.PI)*0.05 :0;             //lắc trái–phải theo từng bước
+  const idle=(!P.moving&&!P.meditating&&P.swingT<=0)? Math.sin(time*3)*1.8 :0;
+  const fly=P.flying? Math.sin(time*4.5)*2.5 :0;
   const ox=Math.cos(P.face)*lunge, oy=Math.sin(P.face)*lunge*0.5;
-  const dx=x+ox, dy=y+oy+idle+(P.meditating?10:0);
+  const dx=x+ox, dy=y+oy+idle+walkBob+fly+(P.meditating?10:0);
   let cellI;
+  ctx.save();
+  if(waddle){ ctx.translate(dx,dy+10); ctx.rotate(waddle); ctx.translate(-dx,-(dy+10)); }
   if(P.swingT>0){
     const ph=1-P.swingT/0.22;
     cellI=row*4+clamp(Math.floor(ph*4),0,3);
@@ -1267,6 +1293,7 @@ function drawPlayer(){
     cellI=baseCell;
     A.draw(ctx,sheet,cellI,dx-36,dy-62,72,72);
   }
+  ctx.restore();
   if(P.dashT>0){ ctx.strokeStyle='#bfe9ff88'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,26,0,7); ctx.stroke(); }
   if(P.flying){ ctx.fillStyle='#e8e3c8'; ctx.fillRect(x-16,y+6,32,4); }
   if(P.shield>2){ ctx.strokeStyle='rgba(232,192,122,0.7)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y-24,34,0,7); ctx.stroke(); }
@@ -1283,15 +1310,18 @@ function drawBeastEnt(){
   const d=P?dirIdx(Math.atan2(P.y-be.y,P.x-be.x)):0;
   const col = d===3?2 : (d===1||d===2)?1 : 0; // sau/nghieng/truoc
   ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x,y+10,16,5,0,0,7); ctx.fill();
-  /* nhún người theo bước chân + lao cắn khi đánh + xuất hiện */
+  /* nhún theo nhịp bước + lắc thân + lao cắn khi đánh + xuất hiện */
   const spawnP=be.spawnT>0? be.spawnT/0.5 :0;
   const sc=1-spawnP*0.45;
-  const bob=Math.abs(Math.sin(be.animT*7))*3;
-  const lunge=be.atkAnim>0? Math.sin((1-be.atkAnim/0.25)*Math.PI)*9:0;
+  const step=be.animT*Math.PI*2; //2 bước/giây
+  const bob=Math.abs(Math.sin(step))*4.5;
+  const waddle=Math.sin(step*2)*0.07;
+  const lunge=be.atkAnim>0? Math.sin((1-be.atkAnim/0.25)*Math.PI)*11:0;
   const ox=Math.cos(be.face||0)*lunge, oy=Math.sin(be.face||0)*lunge*0.5;
   ctx.save();
   ctx.globalAlpha=1-spawnP*0.6;
   ctx.translate(x+ox, y+oy+bob);
+  if(waddle) ctx.rotate(waddle);
   if(spawnP>0) ctx.scale(sc,sc);
   A.draw(ctx,spr[0],spr[1]*3+col,-32,-54,64,64);
   ctx.restore();

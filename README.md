@@ -65,7 +65,10 @@ Hoặc mở trực tiếp `index.html` trên trình duyệt hiện đại (một
 - **Mạng đường đi thật** (`ROADS` trong game.js): 8 trục đường nối Làng → Trúc Hải/Huyết Nha → Băng Cốc → Vạn Hải → Ma Điện → Vạn Kiếm Mộ Địa → Quy Khư, raster thành **tile lát theo zone** (đất/đá tuyết/slate…), thắng cả nước — chỗ giao = **cầu tre** qua suối Trúc Hải.
 - **Địa hình có thật**: ao làng + suối Trúc Hải (tile nước, viền cát) **chặn di chuyển** bằng vòng chướng ngại, chỉ qua cầu; vách đá viền map; vệt cỏ/đá loang bằng value-noise mượt (không còn checkerboard); Ma Điện đổi sang tile tím tối, Vạn Hải tile xanh biển.
 - **Vật thể dọc đường**: đèn đường phát sáng về đêm, bảng chỉ đường tại ngã ba, cổng đá 4 cửa ải, cầu tre, nhà quay mặt ra đường cái, cây không mọc lên lộ; minimap vẽ luôn đường + nước.
-- **Chuyển động mô hình**: người chơi — thở đứng yên, lunge khi đánh, vệt gió khi lướt (bóng mờ), diễn hoạt 4 khung; quái — spawn hiện dần, chạy nhún theo vận tốc, lao ra khi đánh, co giãn khi cuồngộ; linh thú — nhún + cắn lao + hiệu ứng xuất hiện; NPC — thở nhẹ, dấu ! đập theo nhịp; đèn lấp lánh về đêm.
+- **Chuyển động mô hình** (sheet quái/thú/NPC chỉ có 4 hướng nên làm procedural theo **nhịp bước chân ~2 bước/giây**):
+  người chơi — diễn hoạt 4 khung đi thật (tốc độ đọc rõ ~7,5 khung/giây) + nhún/lắc thân theo nhịp + bụi đường + lunge khi đánh + vệt gió khi lướt + bay lơ lửng;
+  quái — **BƯỚC CHÂN thật** (nhún 5,5px + lắc thân 0,07 rad + sang ngang vuông góc hướng, phase riêng từng con), spawn hiện dần, lao ra + nở người khi đánh, quay mặt về mục tiêu, cuồngộ co giãn, quẫy nước đứng yên nhanh hơn;
+  linh thú — nhún + lắc + cắn lao; NPC — thở + lắc người; đèn lấp lánh về đêm.
 
 ## Cấu trúc
 ```
