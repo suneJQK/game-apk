@@ -7,7 +7,8 @@ const SHOT = { fireball: [16, 4], energy: [16, 4], bigenergy: [24, 4], icespike:
 const SHOTCOL = { fireball: '#ff7a2a', energy: '#5cc8ff', bigenergy: '#5cc8ff', icespike: '#8fe0ff', plantspike: '#8fd04a', shuriken: '#ff8ad0', canon: '#a08a80', rockball: '#ff9a4a', dragon: '#4ad0ff' };
 const dirOf = (x, y) => Math.abs(x) > Math.abs(y) ? (x < 0 ? 2 : 3) : (y < 0 ? 1 : 0);
 // Kích thước một khung của bảng sprite nhân vật (4 hướng x 7 hàng)
-const charFrame = key => { const im = IMG[key]; return [im.width >> 2, Math.round(im.height / 7)]; };
+const CHAR_ROWS = 12;   // 4 hướng × 12 hàng: idle 2, walk 4, chém 4, lướt, vận công
+const charFrame = key => { const im = IMG[key]; return [im.width >> 2, Math.round(im.height / CHAR_ROWS)]; };
 // Quái (bảng 16x16) được vẽ to hơn cho cân với nhân vật cao 46px
 const MOB_SCALE = 1.75;
 const DIRV = [[0, 1], [0, -1], [-1, 0], [1, 0]];
@@ -78,7 +79,16 @@ class Player {
     const S = G.S; if (this.dead) return; if (S.lvl < ULT_LVL) { UI.toast(`Tuyệt kỹ mở ở cấp ${ULT_LVL}`); return; } if ((S.fury || 0) < 100) { UI.toast('Nộ khí chưa đầy, đánh trúng địch để tích'); Sound.sfx('cancel', .5); return; }
     S.fury = 0; this.inv = Math.max(this.inv, 1.5); G.stop = .85; UI.cutin(S.hero, ULTS[S.hero].name); Sound.sfx('power'); Sound.sfx('levelup', .5); G.later(.02, () => ULT[S.hero](this));
   }
-  frame() { return this.poseT > 0 ? [1, 6] : this.atkT > 0 ? [this.dir, 4] : this.dashT > 0 ? [this.dir, 5] : [this.dir, this.moving ? Math.floor(this.t * 8) % 4 : 0]; }
+  frame() {
+    if (this.poseT > 0) return [this.dir, 11];                       // vận công / tuyệt kỹ
+    if (this.atkT > 0) {                                             // chém: lấy đà → vung → theo đà → thu
+      const p = 1 - this.atkT / this.atkDur;
+      return [this.dir, 6 + Math.min(3, Math.floor(p * 4))];
+    }
+    if (this.dashT > 0) return [this.dir, 10];                       // lướt
+    if (this.moving) return [this.dir, 2 + Math.floor(this.t * 9) % 4];  // bước chân 9 fps
+    return [this.dir, Math.floor(this.t * 5) % 2];                   // thở 2 khung, 5 fps
+  }
   // Cánh, kiếm luân
   drawBack(g, front) {
     const b = G.S.eq.back && ITEMS[G.S.eq.back].fx; if (!b || b === 'lotus') return; const up = this.dir === 1; if (front !== up) return; const x = Math.round(this.x), y = Math.round(this.y - (this.ch - 1) * this.kc());
@@ -89,7 +99,7 @@ class Player {
   kc() { return charFrame(G.look())[1] / 60; }   // 1 = khung 60px gốc, 0.5 = khung 30px
   draw(g) {
     const im = G.look(), [FW, FH] = charFrame(im), H = FH, K = FH / 60, BX = Math.round(this.x - FW / 2), BY = Math.round(this.y + 4 - FH), cy = this.y - FH * .44;
-    g.globalCompositeOperation = 'lighter'; for (const q of this.ghost) { g.globalAlpha = q.t * 2.4; g.drawImage(whiteOf(im), q.dir * FW, 5 * H, FW, H, Math.round(q.x - FW / 2), Math.round(q.y + 4 - H), FW, H); g.globalAlpha = q.t * 1.6; g.drawImage(Vfx.dot('#4ab0ff'), q.x - 12 * K, q.y - FH * .5, 24 * K, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'lighter'; for (const q of this.ghost) { g.globalAlpha = q.t * 2.4; g.drawImage(whiteOf(im), q.dir * FW, 10 * H, FW, H, Math.round(q.x - FW / 2), Math.round(q.y + 4 - H), FW, H); g.globalAlpha = q.t * 1.6; g.drawImage(Vfx.dot('#4ab0ff'), q.x - 12 * K, q.y - FH * .5, 24 * K, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     shadow(g, this.x, this.y, 1.5 * K); if (this.dead) { g.save(); g.translate(Math.round(this.x), Math.round(this.y - FH * .25)); g.rotate(Math.PI / 2); g.drawImage(IMG[im], 0, 0, FW, H, -FW / 2, -H + 3, FW, H); g.restore(); return; }
     if ((G.S.fury || 0) >= 100 && G.S.lvl >= ULT_LVL) { Vfx.glow(g, this.x, cy, (24 + Math.sin(this.t * 8) * 2) * K, '#ffb52e', .45); drawStrip(g, 'fx/aura', 25 * K, Math.floor(this.t * 10) % 5, this.x, cy + 2, { a: .5 }); }
     if (this.inv > 0 && this.dashT <= 0 && this.poseT <= 0 && Math.floor(this.inv * 16) % 2) g.globalAlpha = .35; const ga = g.globalAlpha;
@@ -177,7 +187,7 @@ class Mob {
   wind(t) { this.st = 'wind'; this.tt = this.wt = t; }
   draw(g) {
     if (this.hid) { g.fillStyle = 'rgba(40,24,20,.55)'; g.beginPath(); g.ellipse(this.x, this.y, 8, 4, 0, 0, TAU); g.fill(); g.fillStyle = '#a07a5a'; for (let i = 0; i < 4; i++) g.fillRect(Math.round(this.x - 6 + i * 4), Math.round(this.y - 2 - Math.abs(Math.sin(this.t * 14 + i * 2)) * 4), 2, 2); return; }
-    const im = (this.d.char ? 'char/' : 'mon/') + this.type, [fw0, fh0] = this.d.char ? charFrame(im) : [16, 16], s = Math.round(16 * this.s * (this.d.char ? 1 : MOB_SCALE)), bomb = this.d.ai === 'bomb' && this.st === 'wind', f = this.mv || this.d.ai === 'fly' ? Math.floor(this.t * 7) % 4 : 0, row = this.d.char && this.st === 'strike' ? 4 : f, wob = this.st === 'wind' ? Math.round(Math.sin(this.t * 50)) : 0, y = this.y - this.z - (this.d.ai === 'fly' ? 7 + Math.sin(this.t * 5) * 2 : 0);
+    const im = (this.d.char ? 'char/' : 'mon/') + this.type, [fw0, fh0] = this.d.char ? charFrame(im) : [16, 16], s = Math.round(16 * this.s * (this.d.char ? 1 : MOB_SCALE)), bomb = this.d.ai === 'bomb' && this.st === 'wind', f = this.mv || this.d.ai === 'fly' ? Math.floor(this.t * 7) % 4 : 0, row = this.d.char ? 2 + f : f, wob = this.st === 'wind' ? Math.round(Math.sin(this.t * 50)) : 0, y = this.y - this.z - (this.d.ai === 'fly' ? 7 + Math.sin(this.t * 5) * 2 : 0);
     this.tall = this.d.char ? Math.round(fh0 * this.s + 4) : 0;
     shadow(g, this.x, this.y, this.s); if (this.elite) { const c = AFFIX[this.affix][1]; Vfx.glow(g, this.x, this.y - 9, 24 + Math.sin(this.t * 4) * 2, c, .5); g.globalAlpha = .55; drawStrip(g, 'fx/aura', 25, Math.floor(this.t * 10) % 5, this.x, this.y - 9, { s: 1.3 }); g.globalAlpha = 1; }
     if (bomb) Vfx.glow(g, this.x, y - 7, 14 + (1 - this.tt / this.wt) * 18, ELEM[this.d.el || 'fire'][0], .8);

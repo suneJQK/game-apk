@@ -43,16 +43,15 @@ def merge_look(base, over):
     return st
 
 
+ROWS = (('idle', 2), ('walk', 4), ('atk', 4), ('dash', 1), ('pose', 1))
+
+
 def build(style):
+    plan = [m for m, n in ROWS for _ in range(n)]     # 12 hàng: idle 2, walk 4, atk 4, dash 1, pose 1
+
     def mk(row, col):
-        if row < 4:
-            return render_mini(style, col, 'walk', row)
-        if row == 4:
-            return render_mini(style, col, 'atk')
-        if row == 5:
-            return render_mini(style, col, 'dash')
-        return render_mini(style, col, 'pose')
-    return S.sheet(mk)
+        return render_mini(style, col, plan[row], row - sum(n for m, n in ROWS[: [m for m, _ in ROWS].index(plan[row])]))
+    return S.sheet(mk, rows=len(plan))
 
 
 def save(name, img):

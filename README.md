@@ -5,6 +5,23 @@
 - `BatHoangLuc.apk`: ứng dụng cũ, mở trang bathoangluc.online.
 - `tools/`: bộ sinh nhân vật bằng Python (`python3 tools/mkchar.py`) — vẽ lại toàn bộ `game/assets/char/` ở tỉ lệ người lớn thật (40×60 mỗi khung, 7 hàng × 4 hướng).
 
+## Hiệu ứng hành động
+
+Sheet nhân vật: **80 × 360** = 4 hướng × **12 hàng** (khung 20 × 30), theo đúng thông số khuyến nghị của
+sprite-animator (Celpix): idle 2 khung 5 fps ping-pong, walk 4 khung 9 fps loop, chém 4 khung 14 fps once
+(có khung lấy đà), lướt 1 khung, vận công 1 khung.
+
+| Hàng | Động tác | Engine dùng khi |
+| --- | --- | --- |
+| 0–1 | thở | đứng yên (`Player.frame()`) |
+| 2–5 | bước chân | đang di chuyển, 9 fps |
+| 6–9 | chém (lấy đà → vung → theo đà → thu) | `atkT > 0`, chọn khung theo tiến độ đòn |
+| 10 | lướt | `dashT > 0` (cả vệt bóng mờ) |
+| 11 | vận công | `poseT > 0` (tuyệt kỹ) |
+
+- `python3 tools/mkgif.py` xuất GIF xem trước vào `docs/anim-*.gif`; `docs/animations.html` là bảng xem các động tác.
+- Muốn chỉnh tay: mở sprite-animator, tải sheet, đặt cột 4 / hàng 12, bật **Feet (Bottom)** rồi xuất GIF/strip.
+
 ## Tạo hình nhân vật
 
 Sprite nhân vật vẽ ở khung **20 × 30** (bằng nửa khung 40 × 60 trước đây), sheet 80 × 210 gồm 4 hướng × 7 hàng.

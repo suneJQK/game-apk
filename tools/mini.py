@@ -193,7 +193,7 @@ def gear(cv, st, d, bob=0):
 #  Thân, tay, chân
 # ---------------------------------------------------------------------------
 
-def body(cv, st, d, bob=0, phase=0, atk=False):
+def body(cv, st, d, bob=0, phase=0, atk=False, mode='walk', lean=0):
     skin = st['skin']
     sd = shade(skin, .82)
     cloth = st['cloth']
@@ -207,6 +207,16 @@ def body(cv, st, d, bob=0, phase=0, atk=False):
     b = bob
     swing = (0, 1, 0, -1)[phase]
     sh, waist, hip = SH + b, WAIST + b, HIP + b
+    # tư thế tay theo hành động
+    pose = None
+    if mode == 'atk':
+        pose = ('wind', 'swing', 'follow', 'rest')[phase]
+    elif mode == 'dash':
+        pose = 'dash'
+    elif mode == 'pose':
+        pose = 'cast'
+    elif mode == 'idle':
+        pose = 'idle'
     side = d in (2, 3)
     near = 1 if d == 3 else -1
 
@@ -247,6 +257,7 @@ def body(cv, st, d, bob=0, phase=0, atk=False):
             cv.px(x1, sh + 2, trim)
 
     # ---- tay
+    main = 1 if not side else near          # tay cầm vũ khí
     for s in (-1, 1):
         if side and s != near:
             continue
@@ -260,9 +271,27 @@ def body(cv, st, d, bob=0, phase=0, atk=False):
                 ay1 -= 1
             elif s * swing < 0:
                 ay1 += 1
-        if atk and (s > 0 or side):
-            cv.hr(ax, ax + (2 if s > 0 else -2), ay0, arm_c)
-            cv.px(ax + (2 if s > 0 else -2), ay0, skin)
+        # ---- tư thế đặc biệt
+        if pose == 'idle':
+            ay1 -= 0 if phase == 0 else 1
+        if pose in ('wind', 'swing', 'follow') and s == main:
+            if pose == 'wind':                  # lấy đà: tay kéo về sau
+                cv.vr(ax + (1 if s > 0 else -1), ay0, ay0 + 2, arm_c)
+                cv.px(ax + (1 if s > 0 else -1), ay0 + 3, skin)
+                if sleeve:
+                    cv.px(ax + (1 if s > 0 else -1), ay0 + 2, trim)
+            elif pose == 'swing':               # vung tới ngang ngực
+                cv.hr(ax, ax + (4 if s > 0 else -4), sh + 2, arm_c)
+                cv.px(ax + (4 if s > 0 else -4), sh + 2, skin)
+                if sleeve:
+                    cv.px(ax + (3 if s > 0 else -3), sh + 2, trim)
+            else:                               # theo đà, hạ xuống
+                cv.hr(ax, ax + (4 if s > 0 else -4), sh + 4, arm_c)
+                cv.px(ax + (4 if s > 0 else -4), sh + 4, skin)
+            continue
+        if pose == 'cast' and (s == main or side):
+            cv.vr(ax, sh, sh + 2, arm_c)                     # giơ tay vận công
+            cv.px(ax, sh - 1, skin)
             continue
         cv.vr(ax, ay0, ay1 - 1, arm_c)
         cv.px(ax, ay0 + 1, light(arm_c, .16) if sleeve else mix(skin, sd, .5))
@@ -309,7 +338,12 @@ def body(cv, st, d, bob=0, phase=0, atk=False):
             if s != near:
                 continue
             lx = 7 if near > 0 else 6
-        y1 = FOOT - (1 if (phase in (1, 3) and s * swing > 0) else 0) + b
+        lift = 0
+        if mode == 'walk' and phase in (1, 3) and s * swing > 0:
+            lift = 1
+        if mode == 'dash':
+            lift = 2 if s > 0 else 0
+        y1 = FOOT - lift + b
         lc = skin if bareleg else c
         cv.box(lx, KNEE, lx + 2, y1 - 1, lc)
         cv.vr(lx, KNEE, y1 - 1, light(lc, .14))
@@ -325,11 +359,30 @@ def body(cv, st, d, bob=0, phase=0, atk=False):
 
 # ---------------------------------------------------------------------------
 
+ROWS = {
+    'idle': 2,     # hàng 0-1  nhịp thở (ping-pong)
+    'walk': 4,     # hàng 2-5  bước chân
+    'atk': 4,      # hàng 6-9  chém: lấy đà → vung → theo đà → thu
+    'dash': 1,     # hàng 10   lướt
+    'pose': 1,     # hàng 11   vận công / tuyệt kỹ
+}
+
+
 def render_mini(st, d, mode='walk', phase=0, outline=True):
     cv = Mini()
-    bob = -1 if mode == 'dash' else 0
-    body(cv, st, d, bob, phase, atk=(mode == 'atk'))
-    head(cv, st, d, bob)
+    bob = 0
+    if mode == 'walk' and phase in (1, 3):
+        bob = -1
+    elif mode == 'idle' and phase == 1:
+        bob = -1
+    elif mode == 'dash':
+        bob = -1
+    elif mode == 'atk':
+        bob = (1, 0, 0, 0)[phase]
+    elif mode == 'pose':
+        bob = -1
+    body(cv, st, d, bob, phase, atk=(mode == 'atk'), mode=mode)
+    head(cv, st, d, bob if mode != 'atk' else (1 if phase == 0 else 0))
     im = cv.im
     if outline:
         im = outline_pass(im, k=.5)

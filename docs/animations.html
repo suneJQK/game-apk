@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bát Hoang Lục — hiệu ứng hành động</title>
+<link rel="stylesheet" href="../game/style.css">
+<style>
+html,body{height:auto;min-height:100%;overflow:auto;touch-action:auto;user-select:auto;
+ background:radial-gradient(ellipse at 50% 0%,#0e2140 0%,#071321 55%,#040b15 100%) fixed;font-size:15px}
+body{padding:26px 20px 70px}
+.wp{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+.hd{text-align:center;display:grid;gap:6px}
+.hd h1{font-family:var(--serif);font-size:34px;line-height:1;color:var(--gold2)}
+.hd p{color:var(--jade3);font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+.sect{display:grid;gap:10px}
+.sect>h2{font-family:var(--serif);font-size:16px;color:var(--gold3)}
+.rowx{display:flex;flex-wrap:wrap;gap:14px}
+.stage{display:grid;gap:6px;justify-items:center;background:linear-gradient(180deg,#112238,#0b1728);
+ border:1px solid var(--line);clip-path:var(--px);padding:10px 12px}
+.stage img{image-rendering:pixelated;width:120px;height:180px;background:#0b1728}
+.stage b{font:700 12px/1.2 var(--serif);color:var(--gold2);letter-spacing:.04em}
+.stage small{color:var(--mist);font-size:11px;letter-spacing:.06em}
+table{border-collapse:collapse;font-size:13px;color:var(--text2)}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{color:var(--gold3);font-weight:700;background:rgba(16,31,52,.6)}
+.strip{image-rendering:pixelated;height:120px;background:#0b1728;border:1px solid var(--line);padding:6px}
+</style>
+</head>
+<body>
+<div class="wp">
+  <div class="hd"><h1>Hiệu ứng hành động</h1><p>sprite 20×30 · 4 hướng · 12 hàng</p></div>
+
+  <div class="sect">
+    <h2>Thông số khung hình</h2>
+    <table>
+      <tr><th>Động tác</th><th>Khung</th><th>FPS</th><th>Kiểu lặp</th><th>Ghi chú</th></tr>
+      <tr><td>Thở (idle)</td><td>2</td><td>5</td><td>Ping-pong</td><td>người nhô lên 1px rồi hạ</td></tr>
+      <tr><td>Bước chân (walk)</td><td>4</td><td>9</td><td>Loop, chân chạm đất</td><td>khung 1 và 3 đổi chân + nhún 1px</td></tr>
+      <tr><td>Chém (attack)</td><td>4</td><td>14</td><td>Once, giữ khung lấy đà</td><td>lấy đà → vung → theo đà → thu</td></tr>
+      <tr><td>Lướt (dash)</td><td>1</td><td>—</td><td>Once</td><td>co chân, hạ thân 1px</td></tr>
+      <tr><td>Vận công / tuyệt kỹ</td><td>1</td><td>—</td><td>Once</td><td>giơ tay, hào quang do engine vẽ</td></tr>
+    </table>
+  </div>
+
+  <div class="sect">
+    <h2>Lý Trường Phong — Kiếm Tu</h2>
+    <div class="rowx">
+      <div class="stage"><img src="anim-SamuraiBlue-idle.gif" alt="idle"><b>Thở</b><small>2 khung · 5 fps</small></div>
+      <div class="stage"><img src="anim-SamuraiBlue-walk.gif" alt="walk"><b>Bước chân</b><small>4 khung · 9 fps</small></div>
+      <div class="stage"><img src="anim-SamuraiBlue-attack.gif" alt="attack"><b>Chém</b><small>4 khung · 14 fps</small></div>
+      <div class="stage"><img src="anim-SamuraiBlue-dash.gif" alt="dash"><b>Lướt</b><small>1 khung</small></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Huyền Mị — Yêu Nữ</h2>
+    <div class="rowx">
+      <div class="stage"><img src="anim-SorcererBlack-idle.gif" alt="idle"><b>Thở</b><small>2 khung · 5 fps</small></div>
+      <div class="stage"><img src="anim-SorcererBlack-walk.gif" alt="walk"><b>Bước chân</b><small>4 khung · 9 fps</small></div>
+      <div class="stage"><img src="anim-SorcererBlack-attack.gif" alt="attack"><b>Chém</b><small>4 khung · 14 fps</small></div>
+      <div class="stage"><img src="anim-SorcererBlack-dash.gif" alt="dash"><b>Lướt</b><small>1 khung</small></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Thạch Hùng — Thể Tu</h2>
+    <div class="rowx">
+      <div class="stage"><img src="anim-Monk2-idle.gif" alt="idle"><b>Thở</b><small>2 khung · 5 fps</small></div>
+      <div class="stage"><img src="anim-Monk2-walk.gif" alt="walk"><b>Bước chân</b><small>4 khung · 9 fps</small></div>
+      <div class="stage"><img src="anim-Monk2-attack.gif" alt="attack"><b>Chém</b><small>4 khung · 14 fps</small></div>
+      <div class="stage"><img src="anim-Monk2-dash.gif" alt="dash"><b>Lướt</b><small>1 khung</small></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Cách xuất bản</h2>
+    <p style="color:var(--text2);font-size:13px;line-height:1.5;max-width:70ch">
+      Sheet trong game: <b>80 × 360</b> (4 hướng × 12 hàng, khung 20 × 30).
+      Muốn GIF/strip riêng thì chạy <code>python3 tools/mkgif.py</code>; nếu cần chỉnh tay thì mở
+      <a href="https://celpix.app/tools/sprite-animator/" style="color:var(--jade3)">sprite-animator</a>,
+      tải sheet lên, chọn cột 4 / hàng 12, bật <b>Feet (Bottom)</b> để chân không nhấp nhô, rồi xuất GIF trong suốt
+      hoặc strip PNG ngang.
+    </p>
+  </div>
+</div>
+</body>
+</html>
