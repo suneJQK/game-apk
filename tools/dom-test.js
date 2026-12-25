@@ -118,6 +118,28 @@ const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => s
   step('quest HUD', () => window.UI.updateQuestHUD());
   ok(($('questTitle').textContent || '').length > 2, 'questTitle: ' + $('questTitle').textContent);
 
+  /* 9.5 HOẠT ẢNH: giữ phím d900ms → nhân vật phải đổi khung đi bộ,
+        quái bị kéo theo phải tăng nhịp bước (animT) */
+  const heroCells = new Set();
+  const origDraw = window.Sprites.draw;
+  window.Sprites.draw = (c, key, idx, ...rest) => {
+    if (key === 'hero-nam' || key === 'hero-nu') heroCells.add(idx);
+    return origDraw(c, key, idx, ...rest);
+  };
+  // kéo 1 quái gần player để chắc chắn có quái đang chạy
+  const te = window.Game.enemies.find(e => !e.dead);
+  if (te) { te.x = window.Game.player.x + 200; te.y = window.Game.player.y; te.ax = te.x; te.ay = te.y; te.aggro = true; }
+  const anim0 = te ? te.animT : 0;
+  const walk0 = window.Game.player.walkT;
+  window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'd' }));
+  await new Promise(r => setTimeout(r, 900));
+  window.dispatchEvent(new window.KeyboardEvent('keyup', { key: 'd' }));
+  window.Sprites.draw = origDraw;
+  const walk1 = window.Game.player.walkT;
+  ok(walk1 - walk0 > 60, `walkT tiến triển khi đi (+${Math.round(walk1 - walk0)})`);
+  ok(heroCells.size >= 2, `hoạt ảnh đi bộ ĐỔI KHUNG: ${[...heroCells].sort().join(',')}`);
+  if (te) ok(te.animT > anim0 + 0.3, `quái có nhịp bước khi đuổi (animT +${(te.animT - anim0).toFixed(2)})`);
+
   /* 10. Kết cục */
   step('ending', () => window.UI.showEnding('bo_thien'));
   ok(!$('endingOverlay').classList.contains('hidden'), 'overlay kết cục hiện');

@@ -981,8 +981,8 @@ function update(dt){
   P.trail=P.trail.filter(g=>g.t<0.28);
   if(P.moving && !P.meditating){ //bụi đường theo nhịp bước
     P.dustCd-=dt;
-    if(P.dustCd<=0){ P.dustCd=0.22;
-      parts.push({x:P.x+rnd(-9,9),y:P.y+13,vx:rnd(-16,16),vy:-rnd(8,20),t:0,life:0.42,color:'#cbb894',size:2.6}); }
+    if(P.dustCd<=0){ P.dustCd=0.17;
+      parts.push({x:P.x+rnd(-10,10),y:P.y+13,vx:rnd(-18,18),vy:-rnd(10,24),t:0,life:0.45,color:'#cbb894',size:3}); }
   } else P.dustCd=0;
   P.ifrT=Math.max(0,P.ifrT-dt); P.hurtT=Math.max(0,P.hurtT-dt);
   P.haoKietT=Math.max(0,P.haoKietT-dt);
@@ -1243,10 +1243,10 @@ function drawEnemySprite(e){
   const alpha=1-spawnP*0.6;
   const moving=e._moving && e.freezeT<=0 && e.stunT<=0;
   const step=e.animT*Math.PI; //mỗi π = 1 bước chân
-  const bob = moving ? Math.abs(Math.sin(step))*5.5 //đạp chân nhún người
+  const bob = moving ? Math.abs(Math.sin(step))*6.5 //đạp chân nhún người — mạnh, mắt thấy rõ
              : (e.freezeT>0?0 : Math.sin(time*2.2+e.x*0.13)*1.8); //đứng yên thở
-  const waddle = moving ? Math.sin(step*2)*0.07 : 0;  //lắc thân trái–phải theo nhịp bước
-  const sway   = moving ? Math.sin(step*2)*2.6 : 0;   //sang ngang vuông góc hướng nhìn
+  const waddle = moving ? Math.sin(step*2)*0.10 : 0;  //lắc thân trái–phải theo nhịp bước
+  const sway   = moving ? Math.sin(step*2)*3.4 : 0;   //sang ngang vuông góc hướng nhìn
   const lunge=e.attackT>0? Math.sin((1-e.attackT/0.3)*Math.PI)*14 : 0;
   const attackPop=e.attackT>0? 1+Math.sin((1-e.attackT/0.3)*Math.PI)*0.07 :1;
   const dirV=e.face!==undefined?{x:Math.cos(e.face),y:Math.sin(e.face)}:{x:0,y:1};
@@ -1275,7 +1275,7 @@ function drawPlayer(){
   const female=S.gender==='nu';
   const sheet=female?'hero-nu':'hero-nam';
   const row=dirIdx(P.face);
-  const stepF=P.walkT/26; //~7,5 khung/giây — 4 khung đi rõ ràng, không nhanh quá
+  const stepF=P.walkT/22; //~9 khung/giây — chu kỳ đi ~2 lần/giây, mắt thấy rõ
   const frame=P.moving?Math.floor(stepF)%4:0;
   const baseCell=row*4+frame;
   /* vệt gió khi lướt (bóng mờ đuôi theo) */
@@ -1290,15 +1290,16 @@ function drawPlayer(){
   /* đi: nhún theo nhịp bước + lắc thân; đứng: thở; bay: lơ lửng; đánh: lunge */
   const lunge=P.lungeT>0? Math.sin((1-P.lungeT/0.14)*Math.PI)*10 :0;
   const walking=P.moving&&!P.meditating;
-  const walkBob=walking? Math.abs(Math.sin(stepF*Math.PI/2))*2.6 :0; //nhún 1 lần/2 khung = bàn chân đạp
-  const waddle=walking? Math.sin(stepF*Math.PI)*0.05 :0;             //lắc trái–phải theo từng bước
+  const walkBob=walking? Math.abs(Math.sin(stepF*Math.PI/2))*3.6 :0; //nhún mạnh — bàn chân đạp rõ
+  const waddle=walking? Math.sin(stepF*Math.PI)*0.065 :0;            //lắc trái–phải theo từng bước
+  const squashY=walking? 1-Math.abs(Math.sin(stepF*Math.PI/2))*0.04 :1; //nén người lúc dồn trọng lượng
   const idle=(!P.moving&&!P.meditating&&P.swingT<=0)? Math.sin(time*3)*1.8 :0;
   const fly=P.flying? Math.sin(time*4.5)*2.5 :0;
   const ox=Math.cos(P.face)*lunge, oy=Math.sin(P.face)*lunge*0.5;
   const dx=x+ox, dy=y+oy+idle+walkBob+fly+(P.meditating?10:0);
   let cellI;
   ctx.save();
-  if(waddle){ ctx.translate(dx,dy+10); ctx.rotate(waddle); ctx.translate(-dx,-(dy+10)); }
+  if(waddle||squashY<1){ ctx.translate(dx,dy+10); if(waddle) ctx.rotate(waddle); ctx.scale(1,squashY); ctx.translate(-dx,-(dy+10)); }
   if(P.swingT>0){
     const ph=1-P.swingT/0.22;
     cellI=row*4+clamp(Math.floor(ph*4),0,3);
@@ -1328,8 +1329,8 @@ function drawBeastEnt(){
   const spawnP=be.spawnT>0? be.spawnT/0.5 :0;
   const sc=1-spawnP*0.45;
   const step=be.animT*Math.PI*2; //2 bước/giây
-  const bob=Math.abs(Math.sin(step))*4.5;
-  const waddle=Math.sin(step*2)*0.07;
+  const bob=Math.abs(Math.sin(step))*5.5;
+  const waddle=Math.sin(step*2)*0.09;
   const lunge=be.atkAnim>0? Math.sin((1-be.atkAnim/0.25)*Math.PI)*11:0;
   const ox=Math.cos(be.face||0)*lunge, oy=Math.sin(be.face||0)*lunge*0.5;
   ctx.save();
