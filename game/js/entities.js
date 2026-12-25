@@ -102,11 +102,11 @@ class Player {
     const S = G.S; if (G.mode !== 'play') return;
     const nm = HEROES.find(h => h.id === S.hero).name;
     const chip = realmOf(S.lvl) + (S.pin ? ' ' + PIN[S.pin - 1] : '');
-    const cx = Math.round(this.x), ty = Math.round(BY - 5);
+    const cx = Math.round(this.x), ty = Math.round(BY - 3);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     // chip cảnh giới/phẩm nằm trên, tên ngay dưới (đầu nhân vật đã to hơn)
     g.font = '700 6px system-ui,sans-serif';
-    const w = Math.round(g.measureText(chip).width) + 6, h = 8, x0 = Math.round(cx - w / 2), y0 = ty - 13;
+    const w = Math.round(g.measureText(chip).width) + 6, h = 8, x0 = Math.round(cx - w / 2), y0 = ty - 15;
     g.fillStyle = '#2b1704'; g.fillRect(x0, y0, w, h);
     g.fillStyle = '#f0c25a'; g.fillRect(x0, y0, w, h - 1);
     g.fillStyle = '#ffe9a8'; g.fillRect(x0 + 1, y0 + 1, w - 2, 1);
