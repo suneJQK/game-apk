@@ -21,6 +21,7 @@ Trước khi đóng gói bản mới, tăng `versionCode` trong `android/Android
 - `tools/styles.py`: bảng màu, kiểu tóc và trang phục của 3 nhân vật chính, 7 bộ trang phục (bamboo, crane, flame, fox, royal, nether) và 19 NPC.
 - `tools/spritelib.py`: bộ vẽ theo từng bộ phận (đầu, thân, tay áo, gấu áo, giày, kiếm, khiên, mũ...). Khung 32×48, nhân vật cao ~46px; hàng 0-3 đi bộ, 4 đánh, 5 lướt, 6 đứng yên.
 - `tools/mkchar.py`: ghi đè toàn bộ 40 sprite vào `game/assets/char/`. Sửa màu/tóc/áo trong `styles.py` rồi chạy lại là xong.
+- `tools/render/lineup.mjs`: chụp thử cảnh trong game mà không cần trình duyệt (jsdom + `@napi-rs/canvas`), dùng để so tỉ lệ nhân vật với quái/NPC.
 - Toạ độ neo trong engine: `js/entities.js` (`Player.draw`, `Mob.draw`), `js/game.js` (NPC, tên, mũi tên hội thoại), `js/ui.js` (`pickHero`), `game/style.css` (`.lk`, thẻ nhân vật).
 
 ## Khoá ký

@@ -35,7 +35,7 @@ const dom = await JSDOM.fromURL(`${URLB}/index.html`, {
       get src() { return this._src; }
       set src(v) {
         this._src = v;
-        const url = v.startsWith('http') ? v : new URL(v, `${URLB}/`).pathname;
+        const url = v.startsWith('http') ? v : (process.env.ROOT || '.') + '/' + v.replace(/^\.?\//, '');
         loadImage(url).then(img => {
           Object.defineProperties(this, { width: { value: img.width, configurable: true }, height: { value: img.height, configurable: true } });
           this._nc = img; this.onload && this.onload();
