@@ -8,7 +8,7 @@ function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math
 const $ = s => document.querySelector(s);
 
 const IMG = {}, WHITE = {};
-const AV = '?v=19';   // đổi số này khi cập nhật tài nguyên để trình duyệt tải lại
+const AV = '?v=20';   // đổi số này khi cập nhật tài nguyên để trình duyệt tải lại
 function loadImages(onProgress) {
   let done = 0;
   return Promise.all(MANIFEST.map(k => new Promise((ok, no) => {
