@@ -37,7 +37,48 @@ const CAST = {
   swords(P, mul, l) {
     P.poseT = .35; Sound.sfx('magic2'); Sound.sfx('spirit', .6); const el = ITEMS[G.S.eq.weapon].el || 'none'; Vfx.rune(P.x, P.y, 32 + l * 2, ELEM[el][0], 1.2, P); G.fx('aura', P.x, P.y - 8, { s: 1.4 + l * .1 }); const NS = 12 + l * 2; for (let i = 0; i < NS; i++) G.shot({ kind: 'sword', el, x: P.x, y: P.y - 10, a: i / NS * TAU, orbit: .45 + i * .06, oi: i, sp: 290 + l * 6, life: 2.6 + l * .2, r: 7, mul, good: true, home: true });
   },
+  kiemvu(P, mul, l) {
+    P.poseT = .3; Sound.sfx('launch', .7); const el = ITEMS[G.S.eq.weapon].el || 'none'; Vfx.ring(P.x, P.y, 30 + l * 3, '#7fe6ff', { w: 5 });
+    const N = 8 + l * 2, W = 1 + (l >= 3 ? 1 : 0);
+    for (let w = 0; w < W; w++) G.later(w * .2, () => { Sound.sfx('slash3', .5); for (let i = 0; i < N; i++) G.shot({ kind: 'sword', el, x: P.x, y: P.y - 8, a: i / N * TAU + w * .35 + rand(-.05, .05), sp: 250, life: 1.1, r: 8, mul, good: true, pierce: true }); });
+  },
+  kiemtran(P, mul, l) {
+    P.poseT = .4; Sound.sfx('magic2'); const T = P.target(230), cx = T ? T.x : P.x + Math.cos(P.ang) * 110, cy = T ? T.y : P.y + Math.sin(P.ang) * 110;
+    Vfx.rune(cx, cy, 44, '#7fe6ff', .7); Vfx.ring(cx, cy, 84, '#7fe6ff', { w: 4, dur: .5 });
+    const NS = 2 + l;
+    for (let i = 0; i < NS; i++) G.later(i * .13, () => { const a = rand(0, TAU), q = rand(0, 58), x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q * .8; Sound.sfx('slash3', .4, rand(1, 1.5)); Vfx.slashLine(x, y - 14, Math.PI / 2, 30, '#aef2ff'); Vfx.burst(x, y - 6, '#7fe6ff', 5, 40); for (const m of around(x, y, 36)) G.hit(m, mul * .55, { kb: 60, ang: a, el: 'water' }); });
+  },
+  hohon(P, mul, l) {
+    P.poseT = .3; Sound.sfx('fire', .7); Vfx.burst(P.x, P.y - 8, '#ff9ad8', 8, 45);
+    const N = 3 + l; for (let i = 0; i < N; i++) G.later(i * .13, () => { Sound.sfx('launch', .6, 1.2); G.shot({ kind: 'fireball', el: 'fire', x: P.x, y: P.y - 8, a: P.ang + (i % 2 ? .5 : -.5) + rand(-.15, .15), sp: 205, life: 3, r: 10, mul, good: true, home: true, turn: 6 }); });
+  },
+  miam(P, mul, l) {
+    P.poseT = .35; Sound.sfx('magic'); Sound.sfx('spirit', .6); const x = P.x, y = P.y; Vfx.rune(x, y, 30, '#c09aff', .6); G.shake(3);
+    for (let w = 1; w <= 3; w++) G.later(w * .12, () => { const R = 34 + w * 24 + l * 3; Sound.sfx('magic', .35, .8 + w * .15); Vfx.ring(x, y, R, '#c09aff', { dur: .4, w: 5 }); for (const m of around(x, y, R)) if (!m.dead) G.hit(m, mul * .55, { stun: 1 + w * .3 + l * .12, el: 'dark' }); });
+  },
+  quyen(P, mul, l) {
+    const a = P.aim(120); P.poseT = .25; P.atkT = P.atkDur = .22; P.atkA = a; Sound.sfx('boom2', .7); Sound.sfx('impact', .6); G.shake(5);
+    const x = P.x + Math.cos(a) * 34, y = P.y + Math.sin(a) * 30;
+    Vfx.scorch(x, y, 40); Vfx.ring(x, y, 46 + l * 4, '#ffb36a', { w: 8 }); Vfx.burst(x, y - 4, '#ffcf8a', 10 + l * 2, 80);
+    G.fx('dust', x, y, { s: 1.4 }); G.part('rock', x, y - 6, 8);
+    for (const m of around(x, y, 50 + l * 4)) G.hit(m, mul, { kb: 320, ang: away(m, P.x, P.y), stun: .5 + l * .12, el: 'gold' });
+  },
+  chandia(P, mul, l) {
+    P.poseT = .35; Sound.sfx('impact'); Sound.sfx('boom', .5); G.shake(7); const x = P.x, y = P.y;
+    for (let w = 1; w <= 3; w++) G.later(w * .13, () => { const R = w * (26 + l * 2), n = 6 + w * 2 + l; Sound.sfx('impact', .4, .8 + w * .1); Vfx.ring(x, y, R + 10, '#c98a4a', { dur: .35, w: 6 }); G.shake(3);
+      for (let i = 0; i < n; i++) { const a = (i + w * .3) / n * TAU; G.fx('rockspike', x + Math.cos(a) * R, y - 8 + Math.sin(a) * R * .78, { s: .8 + w * .08, delay: rand(0, .04) }); }
+      for (const m of around(x, y, R + 12)) if (!m.dead && !(m.chanId === P.castN)) { m.chanId = P.castN; G.hit(m, mul * .6, { stun: 1.2 + l * .15, kb: 170, ang: away(m, x, y), el: 'gold' }); } });
+  },
+  cuongquyen(P, mul, l) {
+    P.poseT = .4; Sound.sfx('dash', .5); const T = P.target(160), tx = T ? T.x : P.x + Math.cos(P.ang) * 44, ty = T ? T.y : P.y + Math.sin(P.ang) * 40;
+    const N = 4 + l; for (let i = 0; i < N; i++) G.later(i * .09, () => { const m = T && !T.dead ? T : G.foes().find(q => Math.hypot(q.x - tx, (q.y - ty) * 1.15) < 60); const hx = m ? m.x : tx + rand(-16, 16), hy = m ? m.y : ty + rand(-10, 10); Sound.sfx('hit2', .5, rand(.9, 1.3)); Vfx.burst(hx, hy - 6, '#ffb36a', 6, 55); Vfx.slashLine(hx, hy - 7, rand(0, Math.PI), 20, '#ffd36a'); G.shake(2); if (m && !m.dead) G.hit(m, mul, { kb: 100, ang: away(m, P.x, P.y), el: 'gold' }); });
+  },
+  batdiet(P, mul, l) {
+    CAST.kimthan(P, mul, l); const h = Math.round(G.st.hp * (.16 + .04 * l)); G.S.hp = Math.min(G.st.hp, G.S.hp + h); G.text(P.x, P.y - 22, '+' + h, '#ffb36a'); Vfx.ring(P.x, P.y, 52, '#ffd36a', { w: 7 });
+  },
 };
+CAST.theanh = (P, mul, l) => { CAST.step(P, mul, l); Vfx.burst(P.x, P.y - 4, '#c9a06a', 8, 45); G.part('rock', P.x, P.y + 2, 4); };
+CAST.kimthan = (P, mul, l) => CAST.guard(P, mul * 1.1, l);
 function shieldBreak(P) { const s = P.shield; P.shield = null; if (!s) return; Sound.sfx('boom', .6); G.shake(5); Vfx.ring(P.x, P.y, 74 + ((s.r || 60) - 60), '#ffc84a', { w: 11, fill: true }); G.fx('shieldy', P.x, P.y - 8, { s: 2 }); for (const m of around(P.x, P.y, s.r || 60)) G.hit(m, s.mul, { kb: 240, ang: away(m, P.x, P.y), el: 'gold' }); }
 
 // ----- Tuyệt kỹ riêng của từng nhân vật, dùng khi nộ khí đầy -----

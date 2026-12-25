@@ -5,7 +5,7 @@ const TILE = 16;
 const HEROES = [
   { id: 'SamuraiBlue', name: 'Lý Trường Phong', title: 'Kiếm Tu', desc: 'Kiếm tu băng lãnh, phi kiếm như điện, chiêu thức cân bằng.', hp: 110, mp: 60, atk: 11, crit: 0.08, spd: 84 },
   { id: 'SorcererBlack', name: 'Huyền Mị', title: 'Yêu Nữ', desc: 'Hồ ly tu thành, mị hoặc cổ quái, hay ra đòn chí mạng.', hp: 90, mp: 85, atk: 10, crit: 0.16, spd: 88 },
-  { id: 'Monk2', name: 'Thạch Hùng', title: 'Thể Tu', desc: 'Thể tu kiên cường, quyền cước phá địa, sinh lực phòng thủ cực cao nhưng linh lực yếu.', hp: 165, mp: 38, atk: 13, crit: 0.04, spd: 76, def: 6 },
+  { id: 'Monk2', name: 'Thạch Hùng', title: 'Thể Tu', desc: 'Thể tu kiên cường, quyền cước phá địa, sinh lực phòng thủ cực cao, chiêu thức tốn linh lực thấp.', hp: 165, mp: 50, atk: 13, crit: 0.04, spd: 82, def: 6 },
 ];
 
 const REALMS = [[1, 'Phàm Nhân'], [2, 'Luyện Khí'], [5, 'Trúc Cơ'], [9, 'Kim Đan'], [13, 'Nguyên Anh'], [17, 'Hoá Thần'], [22, 'Luyện Hư'], [27, 'Hợp Thể'], [32, 'Đại Thừa'], [38, 'Độ Kiếp']];
@@ -91,21 +91,40 @@ const RECIPES = [
 const ELEM = { none: ['#8fb8d8', '#ffffff'], wood: ['#6cc04a', '#e9ffd0'], water: ['#3fa8e0', '#d8f6ff'], ice: ['#5cc8f0', '#f0fdff'], fire: ['#ff6a2a', '#ffe9a0'], thunder: ['#ffc83a', '#fffbd8'], dark: ['#9a5cf0', '#ecd8ff'], gold: ['#ffb52e', '#fff3c0'] };
 
 const SKILLS = {
-  wave: { name: 'Kiếm Khí', icon: 's_wave', lvl: 2, mp: 10, cd: 1.4, mul: l => 1.5 + .25 * l, desc: 'Phóng kiếm khí xuyên qua kẻ địch. Từ tầng 3 thêm hai luồng phụ.' },
-  fire: { name: 'Liệt Hoả Trận', icon: 's_fire', lvl: 4, mp: 20, cd: 5, mul: l => 2.0 + .35 * l, desc: 'Hoả liên nở quanh thân, đẩy lùi và thiêu đốt yêu quái.' },
+  wave: { name: 'Kiếm Khí', icon: 's_wave', lvl: 2, mp: 10, cd: 1.4, mul: l => 1.5 + .25 * l, desc: 'Phóng kiếm khí xuyên qua kẻ địch. Từ tầng 3 thêm hai luồng phụ, tầng 5 thêm năm luồng.' },
+  fire: { name: 'Hồ Hỏa Liên Trận', icon: 's_fire', lvl: 2, mp: 20, cd: 5, mul: l => 2.0 + .35 * l, desc: 'Hồ hỏa liên nở quanh thân, đẩy lùi và thiêu đốt yêu quái.' },
   step: { name: 'Thuấn Ảnh Trảm', icon: 's_step', lvl: 7, mp: 16, cd: 4, mul: l => 1.8 + .3 * l, desc: 'Lướt xuyên qua địch, chém mọi kẻ trên đường đi. Bất tử khi lướt.' },
-  thunder: { name: 'Lôi Phạt', icon: 's_thunder', lvl: 10, mp: 28, cd: 8, mul: l => 2.0 + .4 * l, desc: 'Sét đánh tối đa 6 mục tiêu gần nhất và làm choáng.' },
-  ice: { name: 'Băng Phong Thiên Lý', icon: 's_ice', lvl: 13, mp: 30, cd: 9, mul: l => 1.7 + .35 * l, desc: 'Băng trụ lan ra ba vòng, đóng băng yêu quái.' },
-  guard: { name: 'Kim Cang Tráo', icon: 's_guard', lvl: 16, mp: 34, cd: 15, mul: l => 1.6 + .4 * l, desc: 'Khiên vàng hấp thụ sát thương 6 giây, khi tan thì phát nổ.' },
+  thunder: { name: 'Mị Lôi Phệ Hồn', icon: 's_thunder', lvl: 10, mp: 28, cd: 8, mul: l => 2.0 + .4 * l, desc: 'Huyền lôi đánh tối đa 6 mục tiêu gần nhất và làm choáng.' },
+  ice: { name: 'Huyền Băng Mị Ảnh', icon: 's_ice', lvl: 13, mp: 30, cd: 9, mul: l => 1.7 + .35 * l, desc: 'Băng mị lan ra nhiều vòng, đóng băng yêu quái.' },
+  guard: { name: 'Hồ Mị Hộ Thể', icon: 's_guard', lvl: 16, mp: 34, cd: 15, mul: l => 1.6 + .4 * l, desc: 'Khiên yêu khí hấp thụ sát thương 6 giây, khi tan thì phát nổ.' },
   dragon: { name: 'Thanh Long Ngâm', icon: 's_dragon', lvl: 20, mp: 48, cd: 16, mul: l => .8 + .14 * l, desc: 'Gọi linh long tự truy kích, xuyên qua cả đám địch.' },
-  swords: { name: 'Vạn Kiếm Quy Tông', icon: 's_swords', lvl: 1, book: true, mp: 42, cd: 14, mul: l => .65 + .12 * l, desc: 'Triệu 12 phi kiếm tự tìm địch.' },
-  blade: { name: 'Kiếm Tu', icon: 's_blade', passive: true, desc: 'Nội công: +5% công lực mỗi tầng.' },
-  body: { name: 'Thể Tu', icon: 's_body', passive: true, desc: 'Nội công: +7% sinh lực mỗi tầng.' },
+  swords: { name: 'Vạn Kiếm Quy Tông', icon: 's_swords', lvl: 14, mp: 42, cd: 14, mul: l => .65 + .12 * l, desc: 'Triệu 12 phi kiếm tự tìm địch. Mỗi tầng thêm hai kiếm.' },
+  blade: { name: 'Kiếm Tâm', icon: 's_blade', passive: true, desc: 'Nội công: +6% công lực mỗi tầng.' },
+  body: { name: 'Thể Phách', icon: 's_body', passive: true, desc: 'Nội công: +7% sinh lực mỗi tầng.' },
   swift: { name: 'Khinh Công', icon: 's_swift', passive: true, desc: 'Nội công: +2% tốc độ, +1% chí mạng mỗi tầng.' },
   kim: { name: 'Kim Thân', icon: 's_def', passive: true, desc: 'Nội công: +7% phòng thủ mỗi tầng.' },
   linh: { name: 'Thông Linh', icon: 's_spirit', passive: true, desc: 'Nội công: +10% sát thương chiêu, +0,3 hồi linh lực mỗi tầng.' },
+  kiemvu: { name: 'Kiếm Vũ Luân Hồi', icon: 's_kiemvu', lvl: 11, mp: 24, cd: 7, mul: l => .7 + .1 * l, desc: 'Kiếm khí xoáy tròn bắn ra bốn phía. Từ tầng 3 thêm một đợt thứ hai.' },
+  kiemtran: { name: 'Thiên Kiếm Trận', icon: 's_kiemtran', lvl: 16, mp: 36, cd: 12, mul: l => .8 + .15 * l, desc: 'Triệu mưa kiếm giáng xuống địch trong trận địa.' },
+  hohon: { name: 'Hồ Hỏa Truy Hồn', icon: 's_hohon', lvl: 7, mp: 18, cd: 6, mul: l => .9 + .2 * l, desc: 'Phóng hồ hỏa truy đuổi kẻ địch. Mỗi tầng thêm một quả cầu.' },
+  miam: { name: 'Yêu Âm Mê Thần', icon: 's_miam', lvl: 20, mp: 36, cd: 13, mul: l => 1.4 + .3 * l, desc: 'Sóng âm yêu khí lan ba đợt, làm choáng và chấn động thần hồn.' },
+  quyen: { name: 'Phá Sơn Quyền', icon: 's_quyen', lvl: 2, mp: 8, cd: 3, mul: l => 2.2 + .4 * l, desc: 'Một quyền chấn động phía trước, đẩy lùi mạnh và làm choáng nhẹ.' },
+  theanh: { name: 'Thể Ảnh Xung Phong', icon: 's_theanh', lvl: 6, mp: 12, cd: 5, mul: l => 1.8 + .3 * l, desc: 'Xung phong như núi đổ, húc xuyên qua địch trên đường đi. Bất tử khi xung phong.' },
+  chandia: { name: 'Chấn Địa', icon: 's_chandia', lvl: 10, mp: 16, cd: 9, mul: l => 1.4 + .3 * l, desc: 'Giậm chân chấn động mặt đất quanh thân, làm choáng yêu quái.' },
+  kimthan: { name: 'Kim Thân Hộ Thể', icon: 's_kimthan', lvl: 13, mp: 22, cd: 14, mul: l => 1.6 + .4 * l, desc: 'Khiên kim thân hấp thụ sát thương, khi tan thì phát nổ chấn động.' },
+  cuongquyen: { name: 'Cuồng Quyền Liên Hoàn', icon: 's_cuongq', lvl: 17, mp: 18, cd: 8, mul: l => .55 + .1 * l, desc: 'Liên hoàn quyền cước giáng xuống kẻ địch gần nhất càng lúc càng nhanh.' },
+  batdiet: { name: 'Kim Thân Bất Diệt', icon: 's_batdiet', lvl: 20, mp: 30, cd: 18, mul: l => 2.0 + .4 * l, desc: 'Hồi phục sinh lực và triệu khiên kim thân bất diệt bảo vệ bản thân.' },
+  yeu: { name: 'Yêu Khí', icon: 's_yeu', passive: true, desc: 'Nội công: +6% công lực, +1% chí mạng mỗi tầng.' },
+  mi: { name: 'Mị Ảnh', icon: 's_mi', passive: true, desc: 'Nội công: +2% tốc độ, +0,4 hồi linh lực mỗi tầng.' },
+  huyen: { name: 'Huyền Công', icon: 's_huyen', passive: true, desc: 'Nội công: +10% sát thương chiêu mỗi tầng.' },
+  cuong: { name: 'Cuồng Chiến', icon: 's_cuong', passive: true, desc: 'Nội công: +5% công lực, +1% chí mạng mỗi tầng.' },
 };
-const ACTIVE = ['wave', 'fire', 'step', 'thunder', 'ice', 'guard', 'dragon', 'swords'];
+// Hệ công pháp riêng từng nhân vật: 6 chiêu chủ động + 3 nội công bị động
+const HERO_KIT = {
+  SamuraiBlue: ['wave', 'step', 'kiemvu', 'swords', 'kiemtran', 'dragon', 'blade', 'swift', 'linh'],
+  SorcererBlack: ['fire', 'hohon', 'guard', 'ice', 'thunder', 'miam', 'yeu', 'mi', 'huyen'],
+  Monk2: ['quyen', 'theanh', 'chandia', 'kimthan', 'cuongquyen', 'batdiet', 'body', 'kim', 'cuong'],
+};
 const SKILL_MAX = 5, SLOTS = 4, ULT_LVL = 5;
 // Điểm tiềm năng: +3 mỗi cấp, +5 khi đột phá cảnh giới (kèm +1 điểm ngộ đạo). Mỗi chỉ số tối đa 40 điểm.
 const POT_PER_LEVEL = 3, POT_REALM_BONUS = 5, POT_MAX = 40;
