@@ -1,0 +1,75 @@
+"""Sinh toàn bộ sprite nhân vật mới (32x48/khung) cho Bát Hoang Lục.
+
+    python3 tools/mkchar.py
+
+Ghi đè game/assets/char/*.png bằng bộ sprite tỉ lệ thật (không chibi).
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from PIL import Image
+
+import spritelib as S
+from styles import HEROES, LOOKS, NPC
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'assets', 'char')
+
+# Người lớn thấp hơn chút (thầy đồ, bà lão) hoặc trẻ em thì hạ thân xuống
+EXTRA = {
+    'Child': dict(dy=9),
+    'EggGirl': dict(dy=8),
+    'OldWoman': dict(dy=2),
+    'OldMan3': dict(dy=2),
+    'Master': dict(dy=1),
+}
+
+
+def merge(base, over):
+    st = dict(base)
+    for k, v in over.items():
+        st[k] = S.hexc(v) if isinstance(v, str) and v.startswith('#') else v
+    return st
+
+
+def build(style):
+    def mk(row, col):
+        if row < 4:
+            return S.render_frame(style, col, 'walk', row)
+        if row == 4:
+            return S.render_frame(style, col, 'atk')
+        if row == 5:
+            return S.render_frame(style, col, 'dash')
+        return S.render_frame(style, col, 'pose')
+    return S.sheet(mk)
+
+
+def save(name, img):
+    path = os.path.join(OUT, name + '.png')
+    img.save(path)
+    return path
+
+
+def main():
+    only = sys.argv[1:] or None
+    made = 0
+    for hero, base in HEROES.items():
+        if only and hero not in only:
+            continue
+        save(hero, build(base))
+        made += 1
+        for look, over in LOOKS.items():
+            st = merge(base, over)
+            save(f'{hero}_{look}', build(st))
+            made += 1
+    for npc, base in NPC.items():
+        if only and npc not in only:
+            continue
+        st = merge(base, EXTRA.get(npc, {}))
+        save(npc, build(st))
+        made += 1
+    print(f'Đã tạo {made} sprite trong {os.path.normpath(OUT)}')
+
+
+if __name__ == '__main__':
+    main()
