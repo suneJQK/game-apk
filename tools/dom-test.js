@@ -121,9 +121,10 @@ const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => s
   /* 9.5 HOẠT ẢNH: giữ phím d900ms → nhân vật phải đổi khung đi bộ,
         quái bị kéo theo phải tăng nhịp bước (animT) */
   const heroCells = new Set();
+  const heroYs = [];
   const origDraw = window.Sprites.draw;
   window.Sprites.draw = (c, key, idx, ...rest) => {
-    if (key === 'hero-nam' || key === 'hero-nu') heroCells.add(idx);
+    if (key === 'hero-nam' || key === 'hero-nu') { heroCells.add(idx); heroYs.push(rest[1]); }
     return origDraw(c, key, idx, ...rest);
   };
   // kéo 1 quái gần player để chắc chắn có quái đang chạy
@@ -134,11 +135,24 @@ const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => s
   window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'd' }));
   await new Promise(r => setTimeout(r, 900));
   window.dispatchEvent(new window.KeyboardEvent('keyup', { key: 'd' }));
-  window.Sprites.draw = origDraw;
   const walk1 = window.Game.player.walkT;
   ok(walk1 - walk0 > 60, `walkT tiến triển khi đi (+${Math.round(walk1 - walk0)})`);
   ok(heroCells.size >= 2, `hoạt ảnh đi bộ ĐỔI KHUNG: ${[...heroCells].sort().join(',')}`);
   if (te) ok(te.animT > anim0 + 0.3, `quái có nhịp bước khi đuổi (animT +${(te.animT - anim0).toFixed(2)})`);
+
+  /* 9.6 ĐỨNG NGHỈ: tắt quái đang đuổi (tránh rung màn hình), thả phím rồi đo —
+        walkT phải đứng yên nhưng toạ độ vẽ vẫn dao động theo nhịp thở */
+  if (te) te.dead = true;
+  await new Promise(r => setTimeout(r, 400)); //chờ trạng thái đứng yên ổn định
+  const yMark = heroYs.length;
+  const walkIdle0 = window.Game.player.walkT;
+  await new Promise(r => setTimeout(r, 1300));
+  const idleYs = heroYs.slice(yMark);
+  const walkIdle1 = window.Game.player.walkT;
+  window.Sprites.draw = origDraw;
+  ok(walkIdle1 === walkIdle0, `đứng yên thật (walkT không đổi ${walkIdle0.toFixed(0)}→${walkIdle1.toFixed(0)})`);
+  const yRange = idleYs.length ? (Math.max(...idleYs) - Math.min(...idleYs)) : 0;
+  ok(yRange > 1.2, `hoạt ảnh ĐỨNG NGHỈ: toạ độ vẽ dao động ${yRange.toFixed(1)}px trên ${idleYs.length} khung`);
 
   /* 10. Kết cục */
   step('ending', () => window.UI.showEnding('bo_thien'));

@@ -66,9 +66,9 @@ Hoặc mở trực tiếp `index.html` trên trình duyệt hiện đại (một
 - **Địa hình có thật**: ao làng + suối Trúc Hải (tile nước, viền cát) **chặn di chuyển** bằng vòng chướng ngại, chỉ qua cầu; vách đá viền map; vệt cỏ/đá loang bằng value-noise mượt (không còn checkerboard); Ma Điện đổi sang tile tím tối, Vạn Hải tile xanh biển.
 - **Vật thể dọc đường**: đèn đường phát sáng về đêm, bảng chỉ đường tại ngã ba, cổng đá 4 cửa ải, cầu tre, nhà quay mặt ra đường cái, cây không mọc lên lộ; minimap vẽ luôn đường + nước.
 - **Chuyển động mô hình** (sheet quái/thú/NPC chỉ có 4 hướng nên làm procedural theo **nhịp bước chân ~2 bước/giây**):
-  người chơi — diễn hoạt 4 khung đi thật (tốc độ đọc rõ ~7,5 khung/giây) + nhún/lắc thân theo nhịp + bụi đường + lunge khi đánh + vệt gió khi lướt + bay lơ lửng;
-  quái — **BƯỚC CHÂN thật** (nhún 5,5px + lắc thân 0,07 rad + sang ngang vuông góc hướng, phase riêng từng con), spawn hiện dần, lao ra + nở người khi đánh, quay mặt về mục tiêu, cuồngộ co giãn, quẫy nước đứng yên nhanh hơn;
-  linh thú — nhún + lắc + cắn lao; NPC — thở + lắc người; đèn lấp lánh về đêm.
+  người chơi — diễn hoạt 4 khung đi thật (tốc độ đọc rõ ~7,5 khung/giây) + nhún/lắc thân theo nhịp + bụi đường + lunge khi đánh + vệt gió khi lướt + bay lơ lửng; **đứng nghỉ = thở chậm** (nhún 2,6px + phồng ngực ±2,4% + lửng người, kể cả lúc thiền) + **bóng chạm đất** co theo độ nhún;
+  quái — **BƯỚC CHÂN thật** (nhún 3px TẬN đất + lắc thân 0,10 rad + sang ngang vuông góc hướng, phase riêng từng con), **đứng nghỉ thở rõ** (nhún 2,4px + phồng ngực ±2,2%), bóng tối co theo độ nhún → không còn "bay lơ", spawn hiện dần, lao ra + nở người khi đánh, quay mặt về mục tiêu, cuồngộ co giãn, quẫy nước đứng yên nhanh hơn;
+  linh thú — nhịp chạy chậm 1,6 lần/giây, nhún 3px + bóng theo độ nhún + cắn lao; NPC — thở + lắc người + bóng; đèn lấp lánh về đêm.
 
 ## Cấu trúc
 ```

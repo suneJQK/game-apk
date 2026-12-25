@@ -1213,6 +1213,8 @@ function drawNPC(n){
   const x=n.x-cam.x, y=n.y-cam.y; if(x<-60||x>cvs.width+60||y<-90||y>cvs.height+60) return;
   const bob=Math.sin(time*2+n.x*0.05)*2.2; //thở nhẹ
   const sway=Math.sin(time*1.6+n.x*0.07)*0.035; //lắc người qua lại
+  const shK=1-Math.max(0,bob)/14;
+  ctx.fillStyle='rgba(0,0,0,0.24)'; ctx.beginPath(); ctx.ellipse(x,y+11,15*shK,5*shK,0,0,7); ctx.fill();
   ctx.save();
   ctx.translate(x,y+8); ctx.rotate(sway); ctx.translate(-x,-(y+8));
   A.draw(ctx,'npc',(n.row||0)*4+0,x-36,y-64+bob,72,72);
@@ -1228,7 +1230,6 @@ function drawEnemySprite(e){
   const x=e.x-cam.x, y=e.y-cam.y;
   if(e.dead) return;
   if(x<-120||x>cvs.width+120||y<-140||y>cvs.height+140) return;
-  ctx.fillStyle='rgba(0,0,0,0.30)'; ctx.beginPath(); ctx.ellipse(x,y+e.r*0.7,e.r*0.95,e.r*0.32,0,0,7); ctx.fill();
   const dIdx = (e.face!==undefined)? dirIdx(e.face) : 0;
   let sheet,row,cell,w,h;
   const bs = e.isBoss && BOSS_SPR[e.bossKey];
@@ -1242,11 +1243,16 @@ function drawEnemySprite(e){
   const squash=e.chargeT>0? 0.9 : 1;
   const alpha=1-spawnP*0.6;
   const moving=e._moving && e.freezeT<=0 && e.stunT<=0;
+  const resting=!moving && e.freezeT<=0 && e.stunT<=0; //đứng tại chỗ → có động tác thở
   const step=e.animT*Math.PI; //mỗi π = 1 bước chân
-  const bob = moving ? Math.abs(Math.sin(step))*6.5 //đạp chân nhún người — mạnh, mắt thấy rõ
-             : (e.freezeT>0?0 : Math.sin(time*2.2+e.x*0.13)*1.8); //đứng yên thở
+  const bob = moving ? Math.abs(Math.sin(step))*3.0 //nhún TẬN — bàn chân đạp đất, không bay lơ
+             : (resting? Math.sin(time*2.0+e.x*0.13)*2.4 :0); //đứng nghỉ: thở chậm, rõ mắt
+  const breathe = resting? 1+Math.sin(time*2.0+e.x*0.07)*0.022 :1; //ngực phập phồng ±2.2%
   const waddle = moving ? Math.sin(step*2)*0.10 : 0;  //lắc thân trái–phải theo nhịp bước
   const sway   = moving ? Math.sin(step*2)*3.4 : 0;   //sang ngang vuông góc hướng nhìn
+  /* bóng tối co theo độ nhún → quái bao giờ cũng TẬN đất, không "bay" */
+  const shK = 1-Math.max(0,bob)/14;
+  ctx.fillStyle='rgba(0,0,0,0.30)'; ctx.beginPath(); ctx.ellipse(x,y+e.r*0.7,e.r*0.95*shK,e.r*0.32*shK,0,0,7); ctx.fill();
   const lunge=e.attackT>0? Math.sin((1-e.attackT/0.3)*Math.PI)*14 : 0;
   const attackPop=e.attackT>0? 1+Math.sin((1-e.attackT/0.3)*Math.PI)*0.07 :1;
   const dirV=e.face!==undefined?{x:Math.cos(e.face),y:Math.sin(e.face)}:{x:0,y:1};
@@ -1256,8 +1262,8 @@ function drawEnemySprite(e){
   ctx.globalAlpha=alpha;
   ctx.translate(x+ox, y+oy+bob);
   if(waddle) ctx.rotate(waddle);
-  if(e.chargeT>0) ctx.scale(1.14,squash); //nghiêng người lao tới
-  else ctx.scale(sc*attackPop, sc*attackPop*squash);
+  if(e.chargeT>0) ctx.scale(1.14,squash*breathe); //nghiêng người lao tới
+  else ctx.scale(sc*attackPop*(1-(breathe-1)*0.5), sc*attackPop*squash*breathe);
   A.draw(ctx,sheet,cell,-w/2,-h+8,w,h);
   if(e.flashT>0){ ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.fillRect(-w/2,-h+8,w,h); }
   if(e.freezeT>0){ ctx.fillStyle='rgba(160,220,255,0.35)'; ctx.fillRect(-w/2,-h+6,w,h); }
@@ -1293,13 +1299,22 @@ function drawPlayer(){
   const walkBob=walking? Math.abs(Math.sin(stepF*Math.PI/2))*3.6 :0; //nhún mạnh — bàn chân đạp rõ
   const waddle=walking? Math.sin(stepF*Math.PI)*0.065 :0;            //lắc trái–phải theo từng bước
   const squashY=walking? 1-Math.abs(Math.sin(stepF*Math.PI/2))*0.04 :1; //nén người lúc dồn trọng lượng
-  const idle=(!P.moving&&!P.meditating&&P.swingT<=0)? Math.sin(time*3)*1.8 :0;
+  /* ĐỨNG NGHỈ: thở chậm — nhún người, phồng ngực, lửng nhẹ (kể cả lúc thiền) */
+  const rest=!P.moving&&P.swingT<=0&&!P.flying;
+  const idle=rest? Math.sin(time*2.3)*2.6 :0;
+  const idleX=rest? Math.sin(time*1.1)*0.9 :0;
+  const breathe=rest? 1+Math.sin(time*2.3)*0.024 :1; //ngực phập phồng ±2.4%
   const fly=P.flying? Math.sin(time*4.5)*2.5 :0;
   const ox=Math.cos(P.face)*lunge, oy=Math.sin(P.face)*lunge*0.5;
-  const dx=x+ox, dy=y+oy+idle+walkBob+fly+(P.meditating?10:0);
+  const dx=x+ox+idleX, dy=y+oy+idle+walkBob+fly+(P.meditating?10:0);
   let cellI;
   ctx.save();
-  if(waddle||squashY<1){ ctx.translate(dx,dy+10); if(waddle) ctx.rotate(waddle); ctx.scale(1,squashY); ctx.translate(-dx,-(dy+10)); }
+  if(!P.flying){ //bóng chạm đất — co theo độ nhún để chân không "bay"
+    const shK=1-Math.max(0,walkBob+idle)/16;
+    ctx.fillStyle='rgba(0,0,0,0.26)';
+    ctx.beginPath(); ctx.ellipse(x,y+13,15*shK,5*shK,0,0,7); ctx.fill();
+  }
+  if(waddle||squashY<1||breathe!==1){ ctx.translate(dx,dy+10); if(waddle) ctx.rotate(waddle); ctx.scale(1-(breathe-1)*0.5,squashY*breathe); ctx.translate(-dx,-(dy+10)); }
   if(P.swingT>0){
     const ph=1-P.swingT/0.22;
     cellI=row*4+clamp(Math.floor(ph*4),0,3);
@@ -1324,13 +1339,14 @@ function drawBeastEnt(){
   const spr=BEAST_ROW[be.key]||['linh-thu',0];
   const d=P?dirIdx(Math.atan2(P.y-be.y,P.x-be.x)):0;
   const col = d===3?2 : (d===1||d===2)?1 : 0; // sau/nghieng/truoc
-  ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x,y+10,16,5,0,0,7); ctx.fill();
   /* nhún theo nhịp bước + lắc thân + lao cắn khi đánh + xuất hiện */
   const spawnP=be.spawnT>0? be.spawnT/0.5 :0;
   const sc=1-spawnP*0.45;
-  const step=be.animT*Math.PI*2; //2 bước/giây
-  const bob=Math.abs(Math.sin(step))*5.5;
+  const step=be.animT*Math.PI; //nhịp chạy ~1.6 lần/giây — chậm, không rung
+  const bob=Math.abs(Math.sin(step))*3.0; //nhún thấp — chân chạm đất
   const waddle=Math.sin(step*2)*0.09;
+  const shK=1-Math.max(0,bob)/14;
+  ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x,y+10,16*shK,5*shK,0,0,7); ctx.fill();
   const lunge=be.atkAnim>0? Math.sin((1-be.atkAnim/0.25)*Math.PI)*11:0;
   const ox=Math.cos(be.face||0)*lunge, oy=Math.sin(be.face||0)*lunge*0.5;
   ctx.save();
