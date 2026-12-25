@@ -91,391 +91,1430 @@
       {
         "name": "gold_light",
         "hex": "#E9CE8B"
+      },
+      {
+        "name": "teal_dark",
+        "hex": "#22404E"
+      },
+      {
+        "name": "teal",
+        "hex": "#3E6E7C"
+      },
+      {
+        "name": "slate",
+        "hex": "#33495C"
+      },
+      {
+        "name": "teal_light",
+        "hex": "#5C8A97"
       }
     ]
   },
   "characters": {
     "kiem-tu": {
-      "sheet": "sprites/kiem-tu/kiem-tu-sheet.png",
       "frame_w": 32,
       "frame_h": 68,
-      "count": 5,
-      "clips": {
-        "idle": {
+      "sheet": "sprites/kiem-tu/kiem-tu-sheet.png",
+      "frame_w_primary": 32,
+      "primary_dir": "down",
+      "charset4": "sprites/kiem-tu/kiem-tu-charset4.png",
+      "charset4_rows": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "charset4_cols": 5,
+      "directions": {
+        "down": {
+          "sheet": "sprites/kiem-tu/kiem-tu-down-sheet.png",
+          "sheet2x": "sprites/kiem-tu/kiem-tu-down-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4,
+                1
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
           "frames": [
-            0,
-            1
-          ],
-          "count": 2,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
         },
-        "walk": {
+        "up": {
+          "sheet": "sprites/kiem-tu/kiem-tu-up-sheet.png",
+          "sheet2x": "sprites/kiem-tu/kiem-tu-up-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
           "frames": [
-            2,
-            3,
-            4,
-            1
-          ],
-          "count": 4,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
+        },
+        "right": {
+          "sheet": "sprites/kiem-tu/kiem-tu-right-sheet.png",
+          "sheet2x": "sprites/kiem-tu/kiem-tu-right-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
+        },
+        "left": {
+          "sheet": "sprites/kiem-tu/kiem-tu-left-sheet.png",
+          "sheet2x": "sprites/kiem-tu/kiem-tu-left-sheet@2x.png",
+          "count": 5,
+          "mirrored": true,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 32,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 64,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 96,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 128,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        }
-      ]
+      }
     },
     "quy-nu-tu": {
-      "sheet": "sprites/quy-nu-tu/quy-nu-tu-sheet.png",
       "frame_w": 49,
       "frame_h": 68,
-      "count": 6,
-      "clips": {
-        "idle": {
+      "sheet": "sprites/quy-nu-tu/quy-nu-tu-sheet.png",
+      "frame_w_primary": 49,
+      "primary_dir": "down",
+      "charset4": "sprites/quy-nu-tu/quy-nu-tu-charset4.png",
+      "charset4_rows": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "charset4_cols": 6,
+      "directions": {
+        "down": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-down-sheet.png",
+          "sheet2x": "sprites/quy-nu-tu/quy-nu-tu-down-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1,
+                2
+              ],
+              "count": 3,
+              "fps": 8
+            },
+            "hover": {
+              "frames": [
+                3,
+                4,
+                5
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
           "frames": [
-            0,
-            1,
-            2
-          ],
-          "count": 3,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 49,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 98,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 147,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 196,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 245,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            }
+          ]
         },
-        "hover": {
+        "up": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-up-sheet.png",
+          "sheet2x": "sprites/quy-nu-tu/quy-nu-tu-up-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hover": {
+              "frames": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
           "frames": [
-            3,
-            4,
-            5
-          ],
-          "count": 3,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 49,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 98,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 147,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 196,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 245,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            }
+          ]
+        },
+        "right": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-right-sheet.png",
+          "sheet2x": "sprites/quy-nu-tu/quy-nu-tu-right-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hover": {
+              "frames": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 49,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 98,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 147,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 196,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 245,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            }
+          ]
+        },
+        "left": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-left-sheet.png",
+          "sheet2x": "sprites/quy-nu-tu/quy-nu-tu-left-sheet@2x.png",
+          "count": 6,
+          "mirrored": true,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hover": {
+              "frames": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 49,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 98,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 147,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 196,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            },
+            {
+              "x": 245,
+              "y": 0,
+              "w": 49,
+              "h": 68
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 49,
-          "h": 68
-        },
-        {
-          "x": 49,
-          "y": 0,
-          "w": 49,
-          "h": 68
-        },
-        {
-          "x": 98,
-          "y": 0,
-          "w": 49,
-          "h": 68
-        },
-        {
-          "x": 147,
-          "y": 0,
-          "w": 49,
-          "h": 68
-        },
-        {
-          "x": 196,
-          "y": 0,
-          "w": 49,
-          "h": 68
-        },
-        {
-          "x": 245,
-          "y": 0,
-          "w": 49,
-          "h": 68
-        }
-      ]
+      }
     },
     "ma-ton": {
-      "sheet": "sprites/ma-ton/ma-ton-sheet.png",
       "frame_w": 126,
       "frame_h": 114,
-      "count": 5,
-      "clips": {
-        "idle": {
+      "sheet": "sprites/ma-ton/ma-ton-sheet.png",
+      "frame_w_primary": 126,
+      "primary_dir": "down",
+      "charset4": "sprites/ma-ton/ma-ton-charset4.png",
+      "charset4_rows": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "charset4_cols": 5,
+      "directions": {
+        "down": {
+          "sheet": "sprites/ma-ton/ma-ton-down-sheet.png",
+          "sheet2x": "sprites/ma-ton/ma-ton-down-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
           "frames": [
-            0,
-            1
-          ],
-          "count": 2,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 252,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 378,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 504,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            }
+          ]
         },
-        "walk": {
+        "up": {
+          "sheet": "sprites/ma-ton/ma-ton-up-sheet.png",
+          "sheet2x": "sprites/ma-ton/ma-ton-up-sheet@2x.png",
+          "count": 4,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3
+              ],
+              "count": 2,
+              "fps": 8
+            }
+          },
           "frames": [
-            2,
-            3,
-            4
-          ],
-          "count": 3,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 252,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 378,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            }
+          ]
+        },
+        "right": {
+          "sheet": "sprites/ma-ton/ma-ton-right-sheet.png",
+          "sheet2x": "sprites/ma-ton/ma-ton-right-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 252,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 378,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 504,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            }
+          ]
+        },
+        "left": {
+          "sheet": "sprites/ma-ton/ma-ton-left-sheet.png",
+          "sheet2x": "sprites/ma-ton/ma-ton-left-sheet@2x.png",
+          "count": 5,
+          "mirrored": true,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "walk": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 252,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 378,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            },
+            {
+              "x": 504,
+              "y": 0,
+              "w": 126,
+              "h": 114
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 126,
-          "h": 114
-        },
-        {
-          "x": 126,
-          "y": 0,
-          "w": 126,
-          "h": 114
-        },
-        {
-          "x": 252,
-          "y": 0,
-          "w": 126,
-          "h": 114
-        },
-        {
-          "x": 378,
-          "y": 0,
-          "w": 126,
-          "h": 114
-        },
-        {
-          "x": 504,
-          "y": 0,
-          "w": 126,
-          "h": 114
-        }
-      ]
+      }
     },
     "cuong-thi": {
-      "sheet": "sprites/cuong-thi/cuong-thi-sheet.png",
       "frame_w": 32,
       "frame_h": 68,
-      "count": 5,
-      "clips": {
-        "idle": {
+      "sheet": "sprites/cuong-thi/cuong-thi-sheet.png",
+      "frame_w_primary": 32,
+      "primary_dir": "down",
+      "charset4": "sprites/cuong-thi/cuong-thi-charset4.png",
+      "charset4_rows": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "charset4_cols": 6,
+      "directions": {
+        "down": {
+          "sheet": "sprites/cuong-thi/cuong-thi-down-sheet.png",
+          "sheet2x": "sprites/cuong-thi/cuong-thi-down-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hop": {
+              "frames": [
+                2,
+                3,
+                4
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
           "frames": [
-            0,
-            1
-          ],
-          "count": 2,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
         },
-        "hop": {
+        "up": {
+          "sheet": "sprites/cuong-thi/cuong-thi-up-sheet.png",
+          "sheet2x": "sprites/cuong-thi/cuong-thi-up-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hop": {
+              "frames": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
           "frames": [
-            2,
-            3,
-            4
-          ],
-          "count": 3,
-          "fps": 8
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
+        },
+        "right": {
+          "sheet": "sprites/cuong-thi/cuong-thi-right-sheet.png",
+          "sheet2x": "sprites/cuong-thi/cuong-thi-right-sheet@2x.png",
+          "count": 6,
+          "mirrored": false,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hop": {
+              "frames": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
+        },
+        "left": {
+          "sheet": "sprites/cuong-thi/cuong-thi-left-sheet.png",
+          "sheet2x": "sprites/cuong-thi/cuong-thi-left-sheet@2x.png",
+          "count": 6,
+          "mirrored": true,
+          "clips": {
+            "idle": {
+              "frames": [
+                0,
+                1
+              ],
+              "count": 2,
+              "fps": 8
+            },
+            "hop": {
+              "frames": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 32,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 64,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 96,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 128,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "w": 32,
+              "h": 68
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 32,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 64,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 96,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        },
-        {
-          "x": 128,
-          "y": 0,
-          "w": 32,
-          "h": 68
-        }
-      ]
+      }
     },
     "yeu-lang": {
+      "frame_w": 101,
+      "frame_h": 62,
       "sheet": "sprites/yeu-lang/yeu-lang-sheet.png",
-      "frame_w": 78,
-      "frame_h": 48,
-      "count": 5,
-      "clips": {
-        "walk": {
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4
-          ],
+      "frame_w_primary": 101,
+      "primary_dir": "right",
+      "charset4": "sprites/yeu-lang/yeu-lang-charset4.png",
+      "charset4_rows": [
+        "down",
+        "left",
+        "right"
+      ],
+      "charset4_cols": 5,
+      "directions": {
+        "right": {
+          "sheet": "sprites/yeu-lang/yeu-lang-right-sheet.png",
+          "sheet2x": "sprites/yeu-lang/yeu-lang-right-sheet@2x.png",
           "count": 5,
-          "fps": 8
+          "mirrored": false,
+          "clips": {
+            "walk": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "count": 5,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 101,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 202,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 303,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 404,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            }
+          ]
+        },
+        "down": {
+          "sheet": "sprites/yeu-lang/yeu-lang-down-sheet.png",
+          "sheet2x": "sprites/yeu-lang/yeu-lang-down-sheet@2x.png",
+          "count": 3,
+          "mirrored": false,
+          "clips": {
+            "walk": {
+              "frames": [
+                0,
+                1,
+                2
+              ],
+              "count": 3,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 101,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 202,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            }
+          ]
+        },
+        "left": {
+          "sheet": "sprites/yeu-lang/yeu-lang-left-sheet.png",
+          "sheet2x": "sprites/yeu-lang/yeu-lang-left-sheet@2x.png",
+          "count": 5,
+          "mirrored": true,
+          "clips": {
+            "walk": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "count": 5,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 101,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 202,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 303,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            },
+            {
+              "x": 404,
+              "y": 0,
+              "w": 101,
+              "h": 62
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 78,
-          "h": 48
-        },
-        {
-          "x": 78,
-          "y": 0,
-          "w": 78,
-          "h": 48
-        },
-        {
-          "x": 156,
-          "y": 0,
-          "w": 78,
-          "h": 48
-        },
-        {
-          "x": 234,
-          "y": 0,
-          "w": 78,
-          "h": 48
-        },
-        {
-          "x": 312,
-          "y": 0,
-          "w": 78,
-          "h": 48
-        }
-      ]
+      }
     },
     "yeu-ho": {
-      "sheet": "sprites/yeu-ho/yeu-ho-sheet.png",
       "frame_w": 42,
       "frame_h": 52,
-      "count": 5,
-      "clips": {
-        "trot": {
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4
-          ],
+      "sheet": "sprites/yeu-ho/yeu-ho-sheet.png",
+      "frame_w_primary": 42,
+      "primary_dir": "right",
+      "charset4": "sprites/yeu-ho/yeu-ho-charset4.png",
+      "charset4_rows": [
+        "down",
+        "left",
+        "right"
+      ],
+      "charset4_cols": 5,
+      "directions": {
+        "right": {
+          "sheet": "sprites/yeu-ho/yeu-ho-right-sheet.png",
+          "sheet2x": "sprites/yeu-ho/yeu-ho-right-sheet@2x.png",
           "count": 5,
-          "fps": 8
+          "mirrored": false,
+          "clips": {
+            "trot": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "count": 5,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 42,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 84,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 168,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            }
+          ]
+        },
+        "down": {
+          "sheet": "sprites/yeu-ho/yeu-ho-down-sheet.png",
+          "sheet2x": "sprites/yeu-ho/yeu-ho-down-sheet@2x.png",
+          "count": 5,
+          "mirrored": false,
+          "clips": {
+            "walk": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "count": 5,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 42,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 84,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 168,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            }
+          ]
+        },
+        "left": {
+          "sheet": "sprites/yeu-ho/yeu-ho-left-sheet.png",
+          "sheet2x": "sprites/yeu-ho/yeu-ho-left-sheet@2x.png",
+          "count": 5,
+          "mirrored": true,
+          "clips": {
+            "trot": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "count": 5,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 42,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 84,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 126,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            },
+            {
+              "x": 168,
+              "y": 0,
+              "w": 42,
+              "h": 52
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 42,
-          "h": 52
-        },
-        {
-          "x": 42,
-          "y": 0,
-          "w": 42,
-          "h": 52
-        },
-        {
-          "x": 84,
-          "y": 0,
-          "w": 42,
-          "h": 52
-        },
-        {
-          "x": 126,
-          "y": 0,
-          "w": 42,
-          "h": 52
-        },
-        {
-          "x": 168,
-          "y": 0,
-          "w": 42,
-          "h": 52
-        }
-      ]
+      }
     },
     "hon-dang": {
-      "sheet": "sprites/hon-dang/hon-dang-sheet.png",
       "frame_w": 52,
       "frame_h": 56,
-      "count": 4,
-      "clips": {
-        "hover": {
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
+      "sheet": "sprites/hon-dang/hon-dang-sheet.png",
+      "frame_w_primary": 52,
+      "primary_dir": "down",
+      "charset4": "sprites/hon-dang/hon-dang-charset4.png",
+      "charset4_rows": [
+        "down"
+      ],
+      "charset4_cols": 4,
+      "directions": {
+        "down": {
+          "sheet": "sprites/hon-dang/hon-dang-down-sheet.png",
+          "sheet2x": "sprites/hon-dang/hon-dang-down-sheet@2x.png",
           "count": 4,
-          "fps": 8
+          "mirrored": false,
+          "clips": {
+            "hover": {
+              "frames": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "count": 4,
+              "fps": 8
+            }
+          },
+          "frames": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 52,
+              "h": 56
+            },
+            {
+              "x": 52,
+              "y": 0,
+              "w": 52,
+              "h": 56
+            },
+            {
+              "x": 104,
+              "y": 0,
+              "w": 52,
+              "h": 56
+            },
+            {
+              "x": 156,
+              "y": 0,
+              "w": 52,
+              "h": 56
+            }
+          ]
         }
-      },
-      "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "w": 52,
-          "h": 56
-        },
-        {
-          "x": 52,
-          "y": 0,
-          "w": 52,
-          "h": 56
-        },
-        {
-          "x": 104,
-          "y": 0,
-          "w": 52,
-          "h": 56
-        },
-        {
-          "x": 156,
-          "y": 0,
-          "w": 52,
-          "h": 56
-        }
-      ]
+      }
     }
   },
   "items": {

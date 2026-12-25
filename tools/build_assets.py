@@ -57,6 +57,10 @@ PALETTE = [
     ("gold_dark",   "#9A7734"),
     ("gold",        "#C9A24A"),
     ("gold_light",  "#E9CE8B"),
+    ("teal_dark",   "#22404E"),
+    ("teal",        "#3E6E7C"),
+    ("slate",       "#33495C"),
+    ("teal_light",  "#5C8A97"),
 ]
 PALETTE_RGB = np.array(
     [[int(h[i:i + 2], 16) for i in (1, 3, 5)] for _, h in PALETTE], dtype=np.int32
@@ -118,7 +122,7 @@ CHARACTERS = [
     dict(
         id="yeu-lang", head=(0.64, 1.0, 0.18, 0.58), name="Hắc Lân Yêu Lang", title="Sói Yêu Vảy Đen",
         role="Yêu thú · Truy kích", element="Yêu", frames=5, slice="cols",
-        height=46, anchor="foot", clips=[("walk", [0, 1, 2, 3, 4])],
+        height=60, anchor="foot", clips=[("walk", [0, 1, 2, 3, 4])],
         rarity="SR",
         stats={"hp": 880, "atk": 196, "def": 124, "spd": 268},
         lore="Bầy sói sống trong sương độc của Hắc Lâm, xương sườn hở ra vì đói "
@@ -170,6 +174,51 @@ ITEMS = [
 ]
 
 # --------------------------------------------------------------------------
+# Directions (top-down play).  The primary strip of each character is its
+# "down" view — except the quadrupeds, whose original strip is a side view and
+# therefore becomes the "right" view.  "left" is always a mirror of "right".
+# --------------------------------------------------------------------------
+PRIMARY_DIR = {"yeu-lang": "right", "yeu-ho": "right"}
+DIR_ORDER = ["down", "left", "right", "up"]
+
+VIEWS_EXTRA = {
+    "kiem-tu": [
+        dict(dir="up", stem="kiem-tu-up", frames=5,
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+        dict(dir="right", stem="kiem-tu-right", frames=5, slice="equal", trim=0.88,
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+    ],
+    "quy-nu-tu": [
+        dict(dir="up", stem="quy-nu-tu-up", frames=6,
+             clips=[("idle", [0, 1]), ("hover", [2, 3, 4, 5])]),
+        dict(dir="right", stem="quy-nu-tu-right", frames=6,
+             clips=[("idle", [0, 1]), ("hover", [2, 3, 4, 5])]),
+    ],
+    "ma-ton": [
+        dict(dir="up", stem="ma-ton-up", frames=6, slice="equal", trim=0.94,
+             keep=[0, 2, 3, 5], clips=[("idle", [0, 1]), ("walk", [2, 3])]),
+        dict(dir="right", stem="ma-ton-right", frames=5, slice="equal", trim=0.86,
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+    ],
+    "cuong-thi": [
+        dict(dir="up", stem="cuong-thi-up", frames=6,
+             clips=[("idle", [0, 1]), ("hop", [2, 3, 4, 5])]),
+        dict(dir="right", stem="cuong-thi-right", frames=6, slice="equal", trim=0.9,
+             clips=[("idle", [0, 1]), ("hop", [2, 3, 4, 5])]),
+    ],
+    # quadrupeds: the newly generated front view + the original side strip
+    "yeu-lang": [
+        dict(dir="down", stem="yeu-lang-down", frames=5, slice="equal", trim=0.92,
+             keep=[0, 2, 4], clips=[("walk", [0, 1, 2])]),
+    ],
+    "yeu-ho": [
+        dict(dir="down", stem="yeu-ho-down", frames=5,
+             clips=[("walk", [0, 1, 2, 3, 4])]),
+    ],
+}
+
+
+# --------------------------------------------------------------------------
 # Chroma key / background
 # --------------------------------------------------------------------------
 def raw_path(stem: str, source_name: str | None = None) -> Path:
@@ -207,14 +256,20 @@ def load_art(path: Path) -> Image.Image:
 
     opaque = ndimage.binary_erosion((dist > 128.0), np.ones((3, 3)), iterations=1)
 
-    # some sheets use white gutters between the frames: drop white that is
-    # reachable from the border, but keep enclosed white highlights (teeth, bone)
-    gutter = rgb.min(axis=2) > 238
-    labels, _ = ndimage.label(gutter)
-    border = np.unique(np.concatenate(
-        [labels[0, :], labels[-1, :], labels[:, 0], labels[:, -1]]))
-    border = border[border > 0]
-    opaque &= ~np.isin(labels, border)
+    # Some sheets mix in a pure white backdrop / white gutters between poses.
+    # The artwork itself never uses pure white (its lightest tone is bone
+    # #E8E1D3), so pure white can be keyed out everywhere, plus any thin white
+    # separator rules the model may have drawn inside the image.
+    # near-white with almost no saturation = backdrop / gutter
+    white_bg = (rgb.min(axis=2) > 235) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 22)
+    lab_w, _ = ndimage.label(white_bg)
+    for i, sl in enumerate(ndimage.find_objects(lab_w)):
+        if sl is None:
+            continue
+        bh, bw = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if max(bh, bw) >= 50 and max(bh, bw) / max(1, min(bh, bw)) >= 4:
+            white_bg |= lab_w == i + 1
+    opaque &= ~white_bg
 
     out = np.dstack([true, np.where(opaque, 255, 0).astype(np.uint8)])
     return Image.fromarray(out.astype(np.uint8), "RGBA")
@@ -414,6 +469,26 @@ def sheet(frames, scale=1) -> Image.Image:
     return img
 
 
+def recenter(frame: Image.Image, fw: int, fh: int, FW: int, FH: int, anchor: str):
+    """Re-paste a frame into the character's unified frame box."""
+    canvas = Image.new("RGBA", (FW, FH), (0, 0, 0, 0))
+    dx = (FW - fw) // 2
+    dy = FH - fh if anchor == "foot" else (FH - fh) // 2
+    canvas.paste(frame, (dx, dy), frame)
+    return canvas
+
+
+def charset_sheet(views: dict, order: list, fw: int, fh: int):
+    """Classic 4-row RPG charset: one row per direction, frames left to right."""
+    rows = [d for d in order if d in views and views[d]["frames"]]
+    cols = max((len(views[d]["frames"]) for d in rows), default=1)
+    img = Image.new("RGBA", (fw * cols, fh * len(rows)), (0, 0, 0, 0))
+    for r, d in enumerate(rows):
+        for i, f in enumerate(views[d]["frames"]):
+            img.paste(f, (i * fw, r * fh), f)
+    return img, rows, cols
+
+
 def save(img: Image.Image, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, optimize=True)
@@ -498,51 +573,125 @@ def main():
     char_data = []
 
     for char in CHARACTERS:
-        print(f"  · {char['id']}")
-        art = load_art(raw_path(char["id"]))
-        save(art, OUT / "source" / f"{char['id']}-source.png")
+        cid = char["id"]
+        print(f"  · {cid}")
 
-        boxes = slice_frames(art, char["frames"], char["slice"],
-                             char.get("trim", 1.0))
-        boxes = [bbox_of(art, b) for b in boxes]
-        frames, fw, fh = normalise_frames(art, boxes, char)
+        # ---- 1. slice + normalise every defined direction -----------------
+        specs = [dict(dir=PRIMARY_DIR.get(cid, "down"), stem=cid,
+                      frames=char["frames"], slice=char["slice"],
+                      trim=char.get("trim", 1.0),
+                      clips=[(n, list(i)) for n, i in char["clips"]])]
+        specs += [dict(d) for d in VIEWS_EXTRA.get(cid, [])]
 
-        cdir = OUT / "sprites" / char["id"]
-        save(sheet(frames, 1), cdir / f"{char['id']}-sheet.png")
-        save(sheet(frames, DISPLAY), cdir / f"{char['id']}-sheet@2x.png")
+        views = {}
+        for spec in specs:
+            art = load_art(raw_path(spec["stem"]))
+            save(art, OUT / "source" / f"{spec['stem']}-source.png")
+            boxes = slice_frames(art, spec["frames"], spec.get("slice", "cols"),
+                                 spec.get("trim", 1.0))
+            boxes = [bbox_of(art, b) for b in boxes]
+            if spec.get("keep"):
+                boxes = [boxes[i] for i in spec["keep"]]
+            frames, fw, fh = normalise_frames(art, boxes, char)
+            views[spec["dir"]] = dict(frames=frames, fw=fw, fh=fh,
+                                      clips=spec["clips"], art=art, boxes=boxes)
 
-        clips = {}
-        for clip_name, idxs in char["clips"]:
-            sub = [frames[i] for i in idxs]
-            save(sheet(sub, 1), cdir / f"{char['id']}-{clip_name}.png")
-            save(sheet(sub, DISPLAY), cdir / f"{char['id']}-{clip_name}@2x.png")
-            clips[clip_name] = dict(frames=idxs, count=len(idxs), fps=8)
+        # ---- 2. left = mirror of right ------------------------------------
+        if "right" in views:
+            r = views["right"]
+            views["left"] = dict(
+                frames=[f.transpose(Image.FLIP_LEFT_RIGHT) for f in r["frames"]],
+                fw=r["fw"], fh=r["fh"],
+                clips=[(n, list(i)) for n, i in r["clips"]],
+                art=r["art"], boxes=r["boxes"], mirrored=True)
 
-        longest = max(char["clips"], key=lambda c: len(c[1]))
-        gif_preview([frames[i] for i in longest[1]],
-                    OUT / "preview" / f"{char['id']}.gif")
+        # ---- 3. one unified frame box for every direction ------------------
+        FW = max(v["fw"] for v in views.values())
+        FH = max(v["fh"] for v in views.values())
+        for v in views.values():
+            v["frames"] = [recenter(f, v["fw"], v["fh"], FW, FH, char["anchor"])
+                           for f in v["frames"]]
 
-        # avatar tile from the first frame
-        tile = avatar_tile(art.crop(boxes[0]), char["head"])
-        save(tile, OUT / "avatars" / f"{char['id']}.png")
+        # ---- 4. write sheets, clips, charset ------------------------------
+        cdir = OUT / "sprites" / cid
+        atlas_dirs = {}
+        for d, v in views.items():
+            base = f"{cid}-{d}"
+            save(sheet(v["frames"], 1), cdir / f"{base}-sheet.png")
+            save(sheet(v["frames"], DISPLAY), cdir / f"{base}-sheet@2x.png")
+            clips = {}
+            for clip_name, idxs in v["clips"]:
+                sub = [v["frames"][i] for i in idxs]
+                save(sheet(sub, 1), cdir / f"{base}-{clip_name}.png")
+                save(sheet(sub, DISPLAY), cdir / f"{base}-{clip_name}@2x.png")
+                clips[clip_name] = dict(frames=idxs, count=len(idxs), fps=8)
+            atlas_dirs[d] = dict(
+                sheet=f"sprites/{cid}/{base}-sheet.png",
+                sheet2x=f"sprites/{cid}/{base}-sheet@2x.png",
+                count=len(v["frames"]), mirrored=v.get("mirrored", False),
+                clips=clips,
+                frames=[dict(x=i * FW, y=0, w=FW, h=FH) for i in range(len(v["frames"]))],
+            )
 
-        atlas["characters"][char["id"]] = dict(
-            sheet=f"sprites/{char['id']}/{char['id']}-sheet.png",
-            frame_w=fw, frame_h=fh, count=len(frames),
-            clips=clips,
-            frames=[dict(x=i * fw, y=0, w=fw, h=fh) for i in range(len(frames))],
+        # backwards-compatible alias for the primary ("facing the player") view
+        primary = PRIMARY_DIR.get(cid, "down")
+        save(sheet(views[primary]["frames"], 1), cdir / f"{cid}-sheet.png")
+        save(sheet(views[primary]["frames"], DISPLAY), cdir / f"{cid}-sheet@2x.png")
+
+        # classic 4-row charset (down / left / right / up)
+        cs, rows, cols = charset_sheet(views, DIR_ORDER, FW, FH)
+        save(cs, cdir / f"{cid}-charset4.png")
+        save(cs.resize((cs.width * DISPLAY, cs.height * DISPLAY), Image.NEAREST),
+             cdir / f"{cid}-charset4@2x.png")
+
+        # ---- 5. animated previews ----------------------------------------
+        pv = views[primary]
+        longest = max(pv["clips"], key=lambda c: len(c[1]))
+        gif_preview([pv["frames"][i] for i in longest[1]],
+                    OUT / "preview" / f"{cid}.gif")
+        if len(views) > 1:
+            seq = []
+            for d in DIR_ORDER:
+                if d not in views:
+                    continue
+                v = views[d]
+                clip = max(v["clips"], key=lambda c: len(c[1]))[1]
+                seq += [v["frames"][i] for i in clip] * 2
+            gif_preview(seq, OUT / "preview" / f"{cid}-4dir.gif", scale=3, fps=8)
+
+        # ---- 6. avatar & data --------------------------------------------
+        tile = avatar_tile(views[primary]["art"].crop(views[primary]["boxes"][0]),
+                           char["head"])
+        save(tile, OUT / "avatars" / f"{cid}.png")
+
+        atlas["characters"][cid] = dict(
+            frame_w=FW, frame_h=FH,
+            sheet=f"sprites/{cid}/{cid}-sheet.png",
+            frame_w_primary=views[primary]["fw"],
+            primary_dir=primary,
+            charset4=f"sprites/{cid}/{cid}-charset4.png",
+            charset4_rows=rows, charset4_cols=cols,
+            directions=atlas_dirs,
         )
+
         char_data.append(dict(
-            id=char["id"], name=char["name"], title=char["title"], role=char["role"],
+            id=cid, name=char["name"], title=char["title"], role=char["role"],
             element=char["element"], rarity=char["rarity"],
             rare_attr=char["rarity"].lower(), stats=char["stats"],
             lore=" ".join(char["lore"].split()), tags=char["tags"],
-            frames=len(frames), frame_w=fw, frame_h=fh,
-            clips={name: c["frames"] for name, c in clips.items()},
-            sheet=f"sprites/{char['id']}/{char['id']}-sheet.png",
-            sheet2x=f"sprites/{char['id']}/{char['id']}-sheet@2x.png",
-            avatar=f"avatars/{char['id']}.png",
-            preview=f"preview/{char['id']}.gif",
+            frame_w=FW, frame_h=FH,
+            dirs=[d for d in DIR_ORDER if d in views],
+            primary=primary,
+            total_frames=sum(len(v["frames"]) for v in views.values()),
+            views={d: dict(sheet=v["sheet2x"],
+                           clips={n: c["frames"] for n, c in v["clips"].items()})
+                   for d, v in atlas_dirs.items()},
+            charset4=f"sprites/{cid}/{cid}-charset4.png",
+            sheet=f"sprites/{cid}/{cid}-sheet.png",
+            sheet2x=f"sprites/{cid}/{cid}-sheet@2x.png",
+            avatar=f"avatars/{cid}.png",
+            preview=f"preview/{cid}.gif",
+            preview4=(f"preview/{cid}-4dir.gif" if len(views) > 1 else None),
         ))
 
     # ------------------------------------------------------------------ items
@@ -733,6 +882,10 @@ def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+DIR_LABEL = {"down": "↓", "left": "←", "right": "→", "up": "↑"}
+DIR_TITLE = {"down": "Nhìn xuống", "left": "Sang trái", "right": "Sang phải", "up": "Quay lưng"}
+
+
 def build_gallery(chars, items, av_sheet: Image.Image):
     tpl = (Path(__file__).parent / "gallery_template.html").read_text(encoding="utf-8")
 
@@ -746,16 +899,20 @@ def build_gallery(chars, items, av_sheet: Image.Image):
             f'<b>{stats[k]:,}</b></div>'.replace(",", ".")
             for k in ("hp", "atk", "def", "spd")
         )
-        clip_buttons = "".join(
-            f'<button class="clip" data-clip="{clip}">{clip}</button>' for clip in c["clips"]
+        dir_buttons = "".join(
+            f'<button class="dbtn{" on" if d == c["primary"] else ""}" data-dir="{d}" '
+            f'title="{DIR_TITLE[d]}">{DIR_LABEL[d]}</button>'
+            for d in DIR_ORDER if d in c["dirs"]
         )
         tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in c["tags"])
+        p4 = (f'<a href="{c["preview4"]}" download>gif 4 hướng</a>'
+              if c.get("preview4") else '')
         card_html.append(f"""
-      <article class="card" data-id="{c['id']}">
-        <div class="stage" data-clip="{next(iter(c['clips']))}">
+      <article class="card" data-id="{c['id']}" data-primary="{c['primary']}">
+        <div class="stage" data-dir="{c['primary']}" data-clip="auto">
           <div class="sprite"></div>
           <span class="rarity {c['rare_attr']}">{c['rarity']}</span>
-          <span class="count">{c['frames']} frames · {c['element']}</span>
+          <span class="count">{len(c['dirs'])} hướng · {c['total_frames']} frame</span>
         </div>
         <div class="card-body">
           <p class="role">{esc(c['role'])}</p>
@@ -764,11 +921,14 @@ def build_gallery(chars, items, av_sheet: Image.Image):
           <div class="tags">{tags}</div>
           <div class="stats">{bars}</div>
           <p class="lore">{esc(c['lore'])}</p>
-          <div class="clips">{clip_buttons}</div>
+          <div class="controls">
+            <div class="dirs">{dir_buttons}</div>
+            <div class="clips"></div>
+          </div>
           <div class="dls">
+            <a href="{c['charset4']}" download>charset 4 hướng</a>
             <a href="{c['sheet2x']}" download>sheet @2x</a>
-            <a href="{c['sheet']}" download>sheet 1x</a>
-            <a href="{c['preview']}" download>gif</a>
+            {p4}
             <a href="{c['avatar']}" download>avatar</a>
           </div>
         </div>
@@ -788,9 +948,11 @@ def build_gallery(chars, items, av_sheet: Image.Image):
 
     data = dict(
         frame=FRAME,
-        animation={c["id"]: c["clips"] for c in chars},
-        sheets={c["id"]: c["sheet2x"] for c in chars},
+        order=DIR_ORDER,
+        labels=DIR_LABEL,
         frames={c["id"]: [c["frame_w"], c["frame_h"]] for c in chars},
+        views={c["id"]: c["views"] for c in chars},
+        primary={c["id"]: c["primary"] for c in chars},
     )
 
     html = (tpl
@@ -801,8 +963,10 @@ def build_gallery(chars, items, av_sheet: Image.Image):
             .replace("__CHARCOUNT__", str(len(chars)))
             .replace("__ITEMCOUNT__", str(len(items)))
             .replace("__FRAME__", str(FRAME))
+            .replace("__TOTALFRAMES__", str(sum(c["total_frames"] for c in chars)))
             .replace("__PALETTECOUNT__", str(len(PALETTE))))
     (OUT / "index.html").write_text(html, encoding="utf-8")
+
 
 
 if __name__ == "__main__":

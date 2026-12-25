@@ -1,7 +1,8 @@
-# Tiên Hiệp Hắc Ám — Bộ tài nguyên nhân vật (pixel art)
+# Tiên Hiệp Hắc Ám — Bộ tài nguyên nhân vật (pixel art, top-down 4 hướng)
 
-Bộ asset nhân vật thể loại **tu tiên hắc ám**, được dựng lại từ chính 5 ảnh mẫu
-pixel-art có sẵn trong repo (`tải xuống.png` … `tải xuống (4).png`).
+Bộ asset nhân vật thể loại **tu tiên hắc ám** dựng cho game **góc nhìn từ trên
+xuống**, được phát triển từ chính 5 ảnh mẫu pixel-art có sẵn trong repo
+(`tải xuống.png` … `tải xuống (4).png`).
 
 Ngôn ngữ hình khối của ảnh mẫu được giữ nguyên: **pixel dày, viền mực đậm, màu
 phẳng không gradient, nền trong suốt, frame xếp ngang trên một hàng** — chỉ đổi
@@ -13,17 +14,17 @@ nội dung sang hắc đạo tu chân và ép toàn bộ màu về một bảng 
 
 ## 1. Có gì trong bộ này
 
-| Nhóm | Số lượng | Định dạng |
+| Nhóm | Số lượng | Ghi chú |
 |---|---|---|
-| Nhân vật (sprite sheet + từng clip) | 7 nhân vật, 34 frame | PNG trong suốt, `1x` và `@2x` |
-| Avatar khung UI (kiểu bo góc của ảnh mẫu) | 7 + 1 sheet | PNG 48×48, sheet `@4x` |
-| Chân dung hội thoại (bust) | 1 (Huyết Kiếm Tu) | PNG 128×128, `@2x` 256 |
-| Linh khí / vật phẩm | 9 icon + 1 sheet | PNG 32×32, sheet `@2x` |
-| GIF xem trước | 7 | GIF lặp vô hạn |
-| Dữ liệu | 3 file JSON (atlas, characters, palette) | JSON UTF-8 |
-| Gallery xem trực tiếp | `index.html` | HTML tĩnh, không cần build |
-
-Mở `index.html` (hoặc xem live preview) để xem toàn bộ asset có animation.
+| Nhân vật | 7 nhân vật · **161 frame** | mỗi hướng một sheet, `1x` + `@2x` |
+| Hướng nhìn | **4 hướng** (↓ ← → ↑) cho 4 nhân vật người + boss; **3 hướng** cho 2 yêu thú; 1 hướng cho Hồn Đăng | trái = lật ngang từ phải |
+| Charset 4 hướng | 7 sheet, layout 4 hàng × N cột | dùng trực tiếp cho engine |
+| Avatar UI | 7 ô 48×48 + 1 sheet `@4x` | khung bo góc kiểu ảnh mẫu |
+| Chân dung hội thoại | 1 bust 128px (+ `@2x`) | Huyết Kiếm Tu |
+| Linh khí | 9 icon 32×32 + sheet | |
+| GIF xem trước | 7 GIF chính + 6 GIF "4 hướng" | |
+| Dữ liệu | `atlas.json`, `characters.json`, `palette.json` | |
+| Gallery | `index.html` | đổi hướng + đổi clip ngay trên web |
 
 ---
 
@@ -31,117 +32,123 @@ Mở `index.html` (hoặc xem live preview) để xem toàn bộ asset có anima
 
 ```
 assets/dark-xianxia/
-├── index.html                  # gallery: animation, lore, thông số, link tải
+├── index.html                       # gallery: đổi hướng / clip, lore, link tải
 ├── README.md
 ├── data/
-│   ├── atlas.json              # toạ độ frame + clip cho từng sheet
-│   ├── characters.json         # roster: tên, lore, stats, đường dẫn file
-│   └── palette.json            # 21 màu dùng chung
-├── sprites/
-│   └── <id>/
-│       ├── <id>-sheet.png      # toàn bộ frame, 1 hàng
-│       ├── <id>-sheet@2x.png   # bản phóng 2x (nearest)
-│       ├── <id>-<clip>.png     # từng clip riêng (idle / walk / hover …)
-│       └── <id>-<clip>@2x.png
-├── avatars/
-│   ├── <id>.png                # 48×48, khung ngà bo góc + viền mực
-│   ├── avatar-sheet.png        # lưới 4 cột
-│   └── avatar-sheet@4x.png
-├── portraits/
-│   ├── kiem-tu-bust.png        # 128×128
-│   └── kiem-tu-bust@2x.png     # 256×256
-├── items/
-│   ├── <id>.png                # 32×32
-│   ├── item-sheet.png
-│   └── item-sheet@2x.png
-├── preview/
-│   ├── <id>.gif                # animation 3x
-│   └── overview.png            # ảnh tổng quan
-├── source/                     # ảnh gốc độ phân giải cao (đã tách nền)
-└── reference/                  # 5 ảnh mẫu dùng làm chuẩn phong cách
+│   ├── atlas.json                   # frame + clip + hướng của từng nhân vật
+│   ├── characters.json              # roster, lore, stats
+│   └── palette.json                 # bảng màu dùng chung
+├── sprites/<id>/
+│   ├── <id>-down-sheet.png          # ↓ nhìn xuống toàn bộ frame (1 hàng)
+│   ├── <id>-up-sheet.png            # ↑ quay lưng
+│   ├── <id>-right-sheet.png         # → nghiêng phải
+│   ├── <id>-left-sheet.png          # ← lật từ phải
+│   ├── <id>-<dir>-<clip>.png        # từng clip rời (idle / walk / hover / hop)
+│   ├── <id>-charset4.png            # 4 hàng: ↓ ← → ↑ (RPG charset)
+│   ├── <id>-sheet.png               # alias = hướng chính (tương thích bản cũ)
+│   └── …@2x.png                     # mọi file đều có bản phóng 2x
+├── avatars/ · items/ · portraits/ · preview/ · source/ · reference/
 ```
 
 ---
 
-## 3. Quy ước kỹ thuật (đọc trước khi import)
+## 3. Quy ước kỹ thuật
 
-* **Frame xếp ngang** trên một hàng, đọc từ trái sang phải — giống ảnh mẫu.
-* **Kích thước frame riêng cho từng nhân vật** (nhân vật 4 chân rộng hơn, boss
-  to hơn). Luôn đọc `frame_w` / `frame_h` trong `data/atlas.json`, đừng giả định
-  32×32.
-* **Neo (anchor)**: nhân vật đứng đất neo *dưới-giữa* (chân chạm đáy frame);
+* **Frame xếp ngang** trên một hàng, đọc trái → phải.
+* **Kích thước frame riêng cho từng nhân vật, nhưng dùng chung cho mọi hướng**
+  của nhân vật đó — đổi hướng không phải đổi kích thước ô, không lệch chân.
+* **Neo**: nhân vật đứng đất neo *dưới-giữa* (chân chạm đáy frame);
   `hon-dang` là linh thể bay nên neo *giữa-giữa*.
-* **Alpha nhị phân** (0 hoặc 255), không có bán trong suốt → không bị quầng khi
-  ghép lên nền tối.
-* **Bảng màu 21 màu** (`data/palette.json`); mọi pixel đã ép về đúng 21 màu này
-  nên các nhân vật đặt cạnh nhau vẫn "cùng một bộ".
-* Bản `@2x` chỉ là phóng to nearest-neighbour để xem／store; khi render trong
-  game hãy dùng bản `1x` + `image-rendering: pixelated` (hoặc Point filter).
+* **Alpha nhị phân** (0/255) → không bị quầng khi đặt lên nền tối.
+* **Bảng màu 25 màu** (`data/palette.json`); mọi pixel đã ép về đúng bộ này.
+* Hướng **left = lật ngang của right** (`mirrored: true` trong atlas).
+* `@2x` chỉ là phóng to nearest; trong game dùng bản `1x` + Point filter.
 
-### Kích thước frame
+### Bảng hướng / clip
 
-| id | frame | frames | clip |
-|---|---|---|---|
-| `kiem-tu` | 32×68 | 5 | `idle` (0-1), `walk` (2-4) |
-| `quy-nu-tu` | 49×68 | 6 | `idle` (0-2), `hover` (3-5) |
-| `ma-ton` | 126×114 | 5 | `idle` (0-1), `walk` (2-4) |
-| `cuong-thi` | 32×68 | 5 | `idle` (0-1), `hop` (2-4) |
-| `yeu-lang` | 78×48 | 5 | `walk` (0-4) |
-| `yeu-ho` | 42×52 | 5 | `trot` (0-4) |
-| `hon-dang` | 52×56 | 4 | `hover` (0-3) |
+| id | frame | ↓ down | ← left | → right | ↑ up |
+|---|---|---|---|---|---|
+| `kiem-tu` | 32×68 | 5f · idle, walk | 5f · idle, walk | 5f · idle, walk | 5f · idle, walk |
+| `quy-nu-tu` | 49×68 | 6f · idle, hover | 6f · idle, hover | 6f · idle, hover | 6f · idle, hover |
+| `ma-ton` | 126×114 | 5f · idle, walk | 5f · idle, walk | 5f · idle, walk | 4f · idle, walk |
+| `cuong-thi` | 32×68 | 5f · idle, hop | 6f · idle, hop | 6f · idle, hop | 6f · idle, hop |
+| `yeu-lang` | 101×62 | 3f · walk | 5f · walk | 5f · walk | — |
+| `yeu-ho` | 42×52 | 5f · walk | 5f · trot | 5f · trot | — |
+| `hon-dang` | 52×56 | 4f · hover | — | — | — |
 
 ---
 
 ## 4. Nhân vật
 
-| Nhân vật | Vai trò | Hệ | Độ hiếm | Ghi chú hình ảnh |
-|---|---|---|---|---|
-| **Tạ Vô Danh** — Huyết Kiếm Tu | Kiếm tu phản đạo | Huyết | SSR | Hắc y, đai đỏ, kiếm máu, mắt đỏ |
-| **Lam Yểm** — Quỷ Nữ Tu | Âm dương sư | Quỷ | SSR | Tóc bạc, đạo bào tím, phù lục, chuông tay |
-| **Huyết Ma Tôn** | BOSS | Huyết | BOSS | Giáp đen nứt đỏ, sừng, mã tấu |
-| **Thi Khôi** — Cương Thi | Tạp binh đỡ đòn | Thi | R | Mũ quan, phù vàng trên trán, khí xanh độc |
-| **Hắc Lân Yêu Lang** | Yêu thú truy kích | Yêu | SR | Vảy đen, xương sườn hở, mắt đỏ |
-| **Cửu Vĩ Yêu Hồ** | Yêu thú huyễn thuật | Huyễn | SR | Lông ngà, chín đuôi lửa lam tím |
-| **Hồn Đăng** | Âm linh trôi nổi | Hồn | R | Đèn lồng rách, mặt quỷ bên trong, lửa lam |
+| Nhân vật | Vai trò | Hệ | Độ hiếm |
+|---|---|---|---|
+| **Tạ Vô Danh** — Huyết Kiếm Tu | Kiếm tu phản đạo | Huyết | SSR |
+| **Lam Yểm** — Quỷ Nữ Tu | Âm dương sư, triệu hồn | Quỷ | SSR |
+| **Huyết Ma Tôn** | BOSS | Huyết | BOSS |
+| **Thi Khôi** — Cương Thi | Tạp binh đỡ đòn | Thi | R |
+| **Hắc Lân Yêu Lang** | Yêu thú truy kích | Yêu | SR |
+| **Cửu Vĩ Yêu Hồ** | Yêu thú huyễn thuật | Huyễn | SR |
+| **Hồn Đăng** | Âm linh trôi nổi | Hồn | R |
 
 Linh khí: Huyết Nguyên Đan, Ma Diện Ngọc Bài, Huyết Ngân Kiếm, Huyết Sát Đao,
 Trấn Hồn Phù, Độc Châm Túi, Oán Hồn Châu, Huyết Liên, Chiêu Hồn Linh.
 
 ---
 
-## 5. Dùng trong code
+## 5. Charset 4 hướng (khuyến nghị cho game top-down)
+
+`sprites/<id>/<id>-charset4.png` — lưới **4 hàng × N cột**, mỗi ô đúng
+`frame_w × frame_h`:
+
+| hàng | hướng |
+|---|---|
+| 0 | ↓ nhìn xuống (về phía người chơi) |
+| 1 | ← sang trái |
+| 2 | → sang phải |
+| 3 | ↑ quay lưng |
+
+Hàng không có dữ liệu (ví dụ yêu thú chưa có hướng “lên”) để trống, nên kích
+thước ô luôn cố định. Thông tin hàng/cột nằm ở
+`atlas.json → characters.<id>.charset4_rows / charset4_cols`.
+
+---
+
+## 6. Dùng trong code
 
 ### JavaScript / Canvas
 
 ```js
 const atlas = await fetch('data/atlas.json').then(r => r.json());
-const ch = atlas.characters['kiem-tu'];      // frame_w, frame_h, clips...
-const img = new Image();
-img.src = ch.sheet;                           // dùng bản 1x
-// vẽ frame i của clip "walk"
-const seq = ch.clips.walk.frames;
-const i = seq[frameIndex % seq.length];
-ctx.imageSmoothingEnabled = false;
-ctx.drawImage(img, i * ch.frame_w, 0, ch.frame_w, ch.frame_h, x, y, ch.frame_w, ch.frame_h);
+const ch = atlas.characters['kiem-tu'];
+const dirs = ['down','left','right','up'];          // theo hướng di chuyển
+
+function drawChar(ctx, img, ch, dir, clip, frameIndex, x, y) {
+  const d = ch.directions[dir];
+  const seq = d.clips[clip].frames;
+  const i = seq[frameIndex % seq.length];
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img[dir], i * ch.frame_w, 0, ch.frame_w, ch.frame_h,
+                x, y, ch.frame_w, ch.frame_h);
+}
 ```
 
 ### Unity (C#)
 
-```csharp
-var sheet = Resources.Load<Sprite>("kiem-tu/kiem-tu-sheet"); // Sprite Mode: Multiple
-// Slice: Grid By Cell Size = frame_w × frame_h (đọc từ atlas.json)
-// Pivot: Bottom Center cho nhân vật, Center cho hon-dang
-// Filter Mode: Point (no filter), Compression: None
+```
+Sprite Mode: Multiple → Slice: Grid By Cell Size = frame_w × frame_h
+Pivot: Bottom Center (hon-dang: Center)
+Filter Mode: Point (no filter) · Compression: None
+Animation: dùng clip.frames trong atlas.json để dựng AnimationClip cho từng hướng
 ```
 
 ### Godot 4
 
 ```gdscript
-# AnimatedSprite2D + SpriteFrames, hoặc AtlasTexture cắt theo frame_w/frame_h
-var sheet := load("res://kiem-tu/kiem-tu-sheet.png")
+# 1 AnimatedSprite2D với 4 bộ SpriteFrames (down/left/right/up)
+# hoặc cắt AtlasTexture theo frame:
 var tex := AtlasTexture.new()
-tex.atlas = sheet
-tex.region = Rect2(Vector2(frame_index * 32, 0), Vector2(32, 68))
+tex.atlas = load("res://kiem-tu/kiem-tu-right-sheet.png")
+tex.region = Rect2(Vector2(f * 32, 0), Vector2(32, 68))  # 32x68 = frame_w x frame_h
 ```
 
 ### Atlas JSON (rút gọn)
@@ -150,10 +157,17 @@ tex.region = Rect2(Vector2(frame_index * 32, 0), Vector2(32, 68))
 {
   "characters": {
     "kiem-tu": {
-      "sheet": "sprites/kiem-tu/kiem-tu-sheet.png",
-      "frame_w": 32, "frame_h": 68, "count": 5,
-      "clips": { "idle": {"frames": [0,1], "count": 2, "fps": 8} },
-      "frames": [ {"x":0,"y":0,"w":32,"h":68}, {"x":32,"y":0,"w":32,"h":68} ]
+      "frame_w": 32, "frame_h": 68, "primary_dir": "down",
+      "charset4": "sprites/kiem-tu/kiem-tu-charset4.png",
+      "charset4_rows": ["down","left","right","up"], "charset4_cols": 5,
+      "directions": {
+        "down":  { "count": 5, "clips": { "idle": {"frames":[0,1]},
+                                          "walk": {"frames":[2,3,4,1]} },
+                   "frames": [{"x":0,"y":0,"w":32,"h":68}, …] },
+        "left":  { "mirrored": true, … },
+        "right": { … },
+        "up":    { … }
+      }
     }
   }
 }
@@ -161,36 +175,43 @@ tex.region = Rect2(Vector2(frame_index * 32, 0), Vector2(32, 68))
 
 ---
 
-## 6. Sinh lại / mở rộng bộ asset
+## 7. Sinh lại / mở rộng
 
 ```bash
 python -m venv .venv && .venv/bin/pip install pillow numpy scipy
 .venv/bin/python tools/build_assets.py
 ```
 
-Pipeline trong `tools/build_assets.py`:
+Pipeline:
 
-1. **Tách nền** magenta `#FF00FF` có *despill*: ước lượng phần nền lẫn vào từng
-   pixel viền rồi trừ ra, nên không còn quầng hồng khi ghép lên nền tối.
-2. **Cắt frame**: dò cột trống; nếu các pose dính nhau (áo choàng, khói) thì lấy
-   tâm khối alpha của từng pose và cắt cửa sổ quanh tâm đó.
-3. **Pixel hoá**: ép màu về bảng 21 màu ở độ phân giải gốc rồi **bầu chọn màu
-   trội** theo từng khối (majority vote) — giữ được mảng phẳng, viền nét; kèm lọc
-   bỏ pixel lẻ.
-4. **Chuẩn hoá**: mỗi nhân vật dùng chung một tỉ lệ cho mọi frame (không giật
-   size), chân đặt trên đường baseline, frame nới rộng theo pose rộng nhất.
-5. **Xuất**: sheet, clip, avatar, icon, GIF, JSON, gallery.
+1. **Tách nền** magenta `#FF00FF` có *despill* (trừ phần nền lẫn vào pixel viền),
+   đồng thời key luôn nền trắng thuần và các vạch separator trắng mà model đôi
+   khi vẽ chen giữa các pose.
+2. **Cắt frame**: dò cột trống; pose dính nhau thì cắt theo tâm khối alpha;
+   nhân vật 4 chân (nhiều khe hở giữa chân) dùng cắt đều + lọc thủ công (`keep`).
+3. **Pixel hoá**: ép màu về bảng chung ở độ phân giải gốc rồi bầu chọn màu trội
+   theo khối + lọc pixel lẻ.
+4. **Chuẩn hoá đa hướng**: mỗi hướng chuẩn hoá về cùng chiều cao, rồi **hợp nhất
+   khung frame** (lấy max) để mọi hướng dùng chung một ô, chân luôn thẳng hàng.
+5. **Xuất**: sheet từng hướng, từng clip, charset 4 hàng, avatar, GIF, JSON, gallery.
 
-Muốn thêm nhân vật: thêm một ảnh strip nền magenta vào `.work/raw/<id>.png`,
-thêm một mục vào `CHARACTERS` (kèm `head=(x0,x1,y0,y1)` cho avatar) rồi chạy lại.
+Thêm hướng mới: thêm ảnh strip nền magenta vào `.work/raw/`, khai báo trong
+`VIEWS_EXTRA` (id → dir, frames, slice, trim, keep, clips) rồi chạy lại.
 
 ---
 
-## 7. Ghi chú
+## 8. Ghi chú & phần còn thiếu
 
-* Ảnh nguồn được tạo trong một lượt (giới hạn 10 ảnh/lượt), nên hiện **chỉ có 1
-  chân dung bust** (Huyết Kiếm Tu). Các nhân vật còn lại đã có avatar 48×48 lấy
-  từ chính sprite; có thể bổ sung bust ở lượt sau theo cùng prompt/phong cách.
-* `source/` chứa ảnh gốc độ phân giải cao (600–1000 px) sau khi tách nền — dùng
-  để cắt thêm icon, đạo cụ, hoặc xuất lại ở tỉ lệ khác.
+* Giới hạn 10 ảnh sinh mỗi lượt, nên lượt này bổ sung được: **up + right cho 4
+  nhân vật người/boss**, **down (chính diện) cho 2 yêu thú**. Vẫn còn thiếu:
+  * `yeu-lang`, `yeu-ho`: hướng **up** (chỉ có down + phải/trái).
+  * Clip **attack / hurt / death** cho mọi nhân vật.
+  * Chân dung bust cho 6 nhân vật còn lại.
+* `yeu-lang` hướng down chỉ giữ 3 frame sạch (2 pose còn lại trong ảnh nguồn là
+  góc nghiêng, không dùng) — nên sinh lại nếu cần vòng đi mượt hơn.
+* `ma-ton` hướng up giữ 4/6 frame (các pose trong ảnh nguồn chồng lên nhau).
+* `cuong-thi` hướng right do model vẽ hơi chính diện; dùng được nhưng chưa phải
+  profile chuẩn.
+* `source/` chứa ảnh gốc độ phân giải cao đã tách nền — dùng để cắt thêm icon,
+  đạo cụ hoặc xuất lại tỉ lệ khác.
 * Toàn bộ asset sinh tự động, dùng thoải mái cho dự án cá nhân và thương mại.

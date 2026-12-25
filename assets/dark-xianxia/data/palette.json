@@ -82,5 +82,21 @@
   {
     "name": "gold_light",
     "hex": "#E9CE8B"
+  },
+  {
+    "name": "teal_dark",
+    "hex": "#22404E"
+  },
+  {
+    "name": "teal",
+    "hex": "#3E6E7C"
+  },
+  {
+    "name": "slate",
+    "hex": "#33495C"
+  },
+  {
+    "name": "teal_light",
+    "hex": "#5C8A97"
   }
 ]

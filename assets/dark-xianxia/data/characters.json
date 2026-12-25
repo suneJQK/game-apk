@@ -91,6 +91,22 @@
       {
         "name": "gold_light",
         "hex": "#E9CE8B"
+      },
+      {
+        "name": "teal_dark",
+        "hex": "#22404E"
+      },
+      {
+        "name": "teal",
+        "hex": "#3E6E7C"
+      },
+      {
+        "name": "slate",
+        "hex": "#33495C"
+      },
+      {
+        "name": "teal_light",
+        "hex": "#5C8A97"
       }
     ]
   },
@@ -115,25 +131,81 @@
         "Hút máu",
         "Đơn thể"
       ],
-      "frames": 5,
       "frame_w": 32,
       "frame_h": 68,
-      "clips": {
-        "idle": [
-          0,
-          1
-        ],
-        "walk": [
-          2,
-          3,
-          4,
-          1
-        ]
+      "dirs": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "primary": "down",
+      "total_frames": 20,
+      "views": {
+        "down": {
+          "sheet": "sprites/kiem-tu/kiem-tu-down-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4,
+              1
+            ]
+          }
+        },
+        "up": {
+          "sheet": "sprites/kiem-tu/kiem-tu-up-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "right": {
+          "sheet": "sprites/kiem-tu/kiem-tu-right-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "left": {
+          "sheet": "sprites/kiem-tu/kiem-tu-left-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        }
       },
+      "charset4": "sprites/kiem-tu/kiem-tu-charset4.png",
       "sheet": "sprites/kiem-tu/kiem-tu-sheet.png",
       "sheet2x": "sprites/kiem-tu/kiem-tu-sheet@2x.png",
       "avatar": "avatars/kiem-tu.png",
-      "preview": "preview/kiem-tu.gif"
+      "preview": "preview/kiem-tu.gif",
+      "preview4": "preview/kiem-tu-4dir.gif"
     },
     {
       "id": "quy-nu-tu",
@@ -155,25 +227,84 @@
         "Triệu hồi",
         "Khống chế"
       ],
-      "frames": 6,
       "frame_w": 49,
       "frame_h": 68,
-      "clips": {
-        "idle": [
-          0,
-          1,
-          2
-        ],
-        "hover": [
-          3,
-          4,
-          5
-        ]
+      "dirs": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "primary": "down",
+      "total_frames": 24,
+      "views": {
+        "down": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-down-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1,
+              2
+            ],
+            "hover": [
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        "up": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-up-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hover": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        "right": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-right-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hover": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        "left": {
+          "sheet": "sprites/quy-nu-tu/quy-nu-tu-left-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hover": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        }
       },
+      "charset4": "sprites/quy-nu-tu/quy-nu-tu-charset4.png",
       "sheet": "sprites/quy-nu-tu/quy-nu-tu-sheet.png",
       "sheet2x": "sprites/quy-nu-tu/quy-nu-tu-sheet@2x.png",
       "avatar": "avatars/quy-nu-tu.png",
-      "preview": "preview/quy-nu-tu.gif"
+      "preview": "preview/quy-nu-tu.gif",
+      "preview4": "preview/quy-nu-tu-4dir.gif"
     },
     {
       "id": "ma-ton",
@@ -195,24 +326,79 @@
         "Diện rộng",
         "Cuồng nộ"
       ],
-      "frames": 5,
       "frame_w": 126,
       "frame_h": 114,
-      "clips": {
-        "idle": [
-          0,
-          1
-        ],
-        "walk": [
-          2,
-          3,
-          4
-        ]
+      "dirs": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "primary": "down",
+      "total_frames": 19,
+      "views": {
+        "down": {
+          "sheet": "sprites/ma-ton/ma-ton-down-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "up": {
+          "sheet": "sprites/ma-ton/ma-ton-up-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3
+            ]
+          }
+        },
+        "right": {
+          "sheet": "sprites/ma-ton/ma-ton-right-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "left": {
+          "sheet": "sprites/ma-ton/ma-ton-left-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "walk": [
+              2,
+              3,
+              4
+            ]
+          }
+        }
       },
+      "charset4": "sprites/ma-ton/ma-ton-charset4.png",
       "sheet": "sprites/ma-ton/ma-ton-sheet.png",
       "sheet2x": "sprites/ma-ton/ma-ton-sheet@2x.png",
       "avatar": "avatars/ma-ton.png",
-      "preview": "preview/ma-ton.gif"
+      "preview": "preview/ma-ton.gif",
+      "preview4": "preview/ma-ton-4dir.gif"
     },
     {
       "id": "cuong-thi",
@@ -234,24 +420,83 @@
         "Chậm",
         "Bất tử"
       ],
-      "frames": 5,
       "frame_w": 32,
       "frame_h": 68,
-      "clips": {
-        "idle": [
-          0,
-          1
-        ],
-        "hop": [
-          2,
-          3,
-          4
-        ]
+      "dirs": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "primary": "down",
+      "total_frames": 23,
+      "views": {
+        "down": {
+          "sheet": "sprites/cuong-thi/cuong-thi-down-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hop": [
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "up": {
+          "sheet": "sprites/cuong-thi/cuong-thi-up-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hop": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        "right": {
+          "sheet": "sprites/cuong-thi/cuong-thi-right-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hop": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        "left": {
+          "sheet": "sprites/cuong-thi/cuong-thi-left-sheet@2x.png",
+          "clips": {
+            "idle": [
+              0,
+              1
+            ],
+            "hop": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        }
       },
+      "charset4": "sprites/cuong-thi/cuong-thi-charset4.png",
       "sheet": "sprites/cuong-thi/cuong-thi-sheet.png",
       "sheet2x": "sprites/cuong-thi/cuong-thi-sheet@2x.png",
       "avatar": "avatars/cuong-thi.png",
-      "preview": "preview/cuong-thi.gif"
+      "preview": "preview/cuong-thi.gif",
+      "preview4": "preview/cuong-thi-4dir.gif"
     },
     {
       "id": "yeu-lang",
@@ -273,22 +518,57 @@
         "Bầy đàn",
         "Truy kích"
       ],
-      "frames": 5,
-      "frame_w": 78,
-      "frame_h": 48,
-      "clips": {
-        "walk": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ]
+      "frame_w": 101,
+      "frame_h": 62,
+      "dirs": [
+        "down",
+        "left",
+        "right"
+      ],
+      "primary": "right",
+      "total_frames": 13,
+      "views": {
+        "right": {
+          "sheet": "sprites/yeu-lang/yeu-lang-right-sheet@2x.png",
+          "clips": {
+            "walk": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "down": {
+          "sheet": "sprites/yeu-lang/yeu-lang-down-sheet@2x.png",
+          "clips": {
+            "walk": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "left": {
+          "sheet": "sprites/yeu-lang/yeu-lang-left-sheet@2x.png",
+          "clips": {
+            "walk": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
       },
+      "charset4": "sprites/yeu-lang/yeu-lang-charset4.png",
       "sheet": "sprites/yeu-lang/yeu-lang-sheet.png",
       "sheet2x": "sprites/yeu-lang/yeu-lang-sheet@2x.png",
       "avatar": "avatars/yeu-lang.png",
-      "preview": "preview/yeu-lang.gif"
+      "preview": "preview/yeu-lang.gif",
+      "preview4": "preview/yeu-lang-4dir.gif"
     },
     {
       "id": "yeu-ho",
@@ -310,22 +590,59 @@
         "Né tránh",
         "Choáng"
       ],
-      "frames": 5,
       "frame_w": 42,
       "frame_h": 52,
-      "clips": {
-        "trot": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ]
+      "dirs": [
+        "down",
+        "left",
+        "right"
+      ],
+      "primary": "right",
+      "total_frames": 15,
+      "views": {
+        "right": {
+          "sheet": "sprites/yeu-ho/yeu-ho-right-sheet@2x.png",
+          "clips": {
+            "trot": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "down": {
+          "sheet": "sprites/yeu-ho/yeu-ho-down-sheet@2x.png",
+          "clips": {
+            "walk": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "left": {
+          "sheet": "sprites/yeu-ho/yeu-ho-left-sheet@2x.png",
+          "clips": {
+            "trot": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
       },
+      "charset4": "sprites/yeu-ho/yeu-ho-charset4.png",
       "sheet": "sprites/yeu-ho/yeu-ho-sheet.png",
       "sheet2x": "sprites/yeu-ho/yeu-ho-sheet@2x.png",
       "avatar": "avatars/yeu-ho.png",
-      "preview": "preview/yeu-ho.gif"
+      "preview": "preview/yeu-ho.gif",
+      "preview4": "preview/yeu-ho-4dir.gif"
     },
     {
       "id": "hon-dang",
@@ -347,21 +664,32 @@
         "Hút hồn",
         "Yếu máu"
       ],
-      "frames": 4,
       "frame_w": 52,
       "frame_h": 56,
-      "clips": {
-        "hover": [
-          0,
-          1,
-          2,
-          3
-        ]
+      "dirs": [
+        "down"
+      ],
+      "primary": "down",
+      "total_frames": 4,
+      "views": {
+        "down": {
+          "sheet": "sprites/hon-dang/hon-dang-down-sheet@2x.png",
+          "clips": {
+            "hover": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        }
       },
+      "charset4": "sprites/hon-dang/hon-dang-charset4.png",
       "sheet": "sprites/hon-dang/hon-dang-sheet.png",
       "sheet2x": "sprites/hon-dang/hon-dang-sheet@2x.png",
       "avatar": "avatars/hon-dang.png",
-      "preview": "preview/hon-dang.gif"
+      "preview": "preview/hon-dang.gif",
+      "preview4": null
     }
   ],
   "items": [
