@@ -9,24 +9,24 @@ def S(d):
 
 HEROES = {
     'SamuraiBlue': S(dict(
-        skin='#eec49b', hair='#20304c', eye='#182233', lip='#c98f78',
-        cloth='#2f7f96', inner='#dfeaef', trim='#b0402c', metal='#e9c46a',
-        pants='#2e4356', boots='#131a24', tie='#2f7f96', hat='#3f8fa0',
+        skin='#e8c096', hair='#1b2330', eye='#243044', lip='#c08a72',
+        cloth='#343c50', inner='#b03a3a', trim='#d0a850', metal='#b8c0cc',
+        pants='#4a5262', boots='#191c26', tie='#b03a3a', hat='#2b3040',
         hair_style='tie', garment='robe', headgear=None, sleeve=True,
     )),
     'SorcererBlack': S(dict(
-        skin='#f4cfad', hair='#251a35', eye='#6d4fa0', lip='#c86a74',
-        cloth='#4a3368', inner='#a04d88', trim='#e0bc70', metal='#f0d085',
-        pants='#3b2a54', boots='#1a1024', tie='#d8b060', hat='#443060',
+        skin='#f0cbaa', hair='#2a2040', eye='#9a68e0', lip='#c05a70',
+        cloth='#2a2340', inner='#8a2c52', trim='#c8c0dc', metal='#e0d8f0',
+        pants='#332a48', boots='#100c1a', tie='#b8b0c8', hat='#221c30',
         hair_style='long', garment='gown', headgear=None, female=True,
-        ribbon='#7d3e8a', sleeve=True,
+        ribbon='#7a2a4a', sleeve=True,
     )),
     'Monk2': S(dict(
-        skin='#cf9663', hair='#2b2118', eye='#241a12', lip='#a9704c',
-        cloth='#4a3a2c', inner='#8a6a4a', trim='#b03528', metal='#d8b46a',
-        pants='#4a3828', boots='#221a12', tie='#b03528', hat='#6a5a3a',
+        skin='#cf9663', hair='#221a14', eye='#241a12', lip='#a9704c',
+        cloth='#3f2d22', inner='#6a4a34', trim='#d85030', metal='#c8a878',
+        pants='#3a2a1e', boots='#1a1109', tie='#c8462c', hat='#2a1e16',
         hair_style='tie', garment='bare', headgear=None, sleeve=False,
-        wraps='#d9cdb8', bare_legs=False,
+        wraps='#d8ccb8', bare_legs=False,
     )),
 }
 

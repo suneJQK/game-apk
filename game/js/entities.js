@@ -9,7 +9,7 @@ const dirOf = (x, y) => Math.abs(x) > Math.abs(y) ? (x < 0 ? 2 : 3) : (y < 0 ? 1
 // Kích thước một khung của bảng sprite nhân vật (4 hướng x 7 hàng)
 const charFrame = key => { const im = IMG[key]; return [im.width >> 2, Math.round(im.height / 7)]; };
 // Quái (bảng 16x16) được vẽ to hơn cho cân với nhân vật cao 46px
-const MOB_SCALE = 1.5;
+const MOB_SCALE = 1.75;
 const DIRV = [[0, 1], [0, -1], [-1, 0], [1, 0]];
 
 function drawStrip(g, key, fw, f, x, y, o = {}) {
@@ -22,7 +22,7 @@ function drawStrip(g, key, fw, f, x, y, o = {}) {
 const shadow = (g, x, y, s = 1) => { g.globalAlpha = .45; g.drawImage(IMG['fx/shadow'], Math.round(x - 6 * s), Math.round(y - 3.5 * s), 12 * s, 7 * s); g.globalAlpha = 1; };
 
 class Player {
-  constructor(x, y) { this.x = x; this.y = y; this.dir = 0; this.ang = Math.PI / 2; this.ch = 19; this.tall = 48; this.t = 0; this.inv = 0; this.atkT = 0; this.atkCd = 0; this.combo = 0; this.comboT = 0; this.dashT = 0; this.dashCd = 0; this.cd = {}; this.kx = this.ky = 0; this.ghost = []; this.poseT = 0; this.moving = false; this.dead = false; this.burn = 0; }
+  constructor(x, y) { this.x = x; this.y = y; this.dir = 0; this.ang = Math.PI / 2; this.ch = 24; this.tall = 60; this.t = 0; this.inv = 0; this.atkT = 0; this.atkCd = 0; this.combo = 0; this.comboT = 0; this.dashT = 0; this.dashCd = 0; this.cd = {}; this.kx = this.ky = 0; this.ghost = []; this.poseT = 0; this.moving = false; this.dead = false; this.burn = 0; }
   target(range, cone = null) { let best = null, bd = range; for (const m of G.foes()) { const d = dist(this, m) - (m.r || 8); if (d > bd) continue; if (cone !== null && Math.abs(angDiff(Math.atan2(m.y - this.y, m.x - this.x), cone)) > 1.25) continue; bd = d; best = m; } return best; }
   aim(range) {
     const [x, y] = Input.dir(); let a = this.ang;
@@ -84,15 +84,15 @@ class Player {
     const b = G.S.eq.back && ITEMS[G.S.eq.back].fx; if (!b || b === 'lotus') return; const up = this.dir === 1; if (front !== up) return; const x = Math.round(this.x), y = Math.round(this.y - (this.ch - 1));
     if (b === 'swords') { const w = IMG['item/hand_' + ITEMS[G.S.eq.weapon].hand]; Vfx.glow(g, x, y - 4, 26, '#ffd36a', .35); for (let i = 0; i < 6; i++) { const a = this.t * 1.3 + i / 6 * TAU; g.save(); g.translate(x + Math.cos(a) * 18, y - 4 + Math.sin(a) * 15); g.rotate(a - Math.PI / 2); g.globalAlpha = .9; g.drawImage(w, -w.width * .75, -w.height * .75, w.width * 1.5, w.height * 1.5); g.restore(); } return; }
     const im = IMG['fx/wing_' + b], f = Math.sin(this.t * (this.moving ? 11 : 4)), col = { phoenix: '#ff7a2a', azure: '#8fd8ff', dark: '#9a5cf0' }[b]; Vfx.glow(g, x, y - 2, 26, col, .4 + f * .08);
-    for (const s of this.dir === 2 ? [1] : this.dir === 3 ? [-1] : [-1, 1]) { g.save(); g.translate(x + s * (this.dir > 1 ? 3 : 5), y - 2); g.scale(s, 1); g.rotate(-f * .28 - .05); g.drawImage(im, 0, -20, 27, 25); g.restore(); }
+    for (const s of this.dir === 2 ? [1] : this.dir === 3 ? [-1] : [-1, 1]) { g.save(); g.translate(x + s * (this.dir > 1 ? 3 : 5), y - 2); g.scale(s, 1); g.rotate(-f * .28 - .05); g.drawImage(im, 0, -26, 34, 31); g.restore(); }
   }
   draw(g) {
-    const im = G.look(), [FW, FH] = charFrame(im), H = FH, BX = Math.round(this.x - FW / 2), BY = Math.round(this.y + 2 - FH), cy = this.y - FH * .44;
-    g.globalCompositeOperation = 'lighter'; for (const q of this.ghost) { g.globalAlpha = q.t * 2.4; g.drawImage(whiteOf(im), q.dir * FW, 5 * H, FW, H, Math.round(q.x - FW / 2), Math.round(q.y + 2 - H), FW, H); g.globalAlpha = q.t * 1.6; g.drawImage(Vfx.dot('#4ab0ff'), q.x - 12, q.y - FH * .5, 24, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    const im = G.look(), [FW, FH] = charFrame(im), H = FH, BX = Math.round(this.x - FW / 2), BY = Math.round(this.y + 4 - FH), cy = this.y - FH * .44;
+    g.globalCompositeOperation = 'lighter'; for (const q of this.ghost) { g.globalAlpha = q.t * 2.4; g.drawImage(whiteOf(im), q.dir * FW, 5 * H, FW, H, Math.round(q.x - FW / 2), Math.round(q.y + 4 - H), FW, H); g.globalAlpha = q.t * 1.6; g.drawImage(Vfx.dot('#4ab0ff'), q.x - 12, q.y - FH * .5, 24, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     shadow(g, this.x, this.y, 1.5); if (this.dead) { g.save(); g.translate(Math.round(this.x), Math.round(this.y - FH * .25)); g.rotate(Math.PI / 2); g.drawImage(IMG[im], 0, 0, FW, H, -FW / 2, -H + 3, FW, H); g.restore(); return; }
     if ((G.S.fury || 0) >= 100 && G.S.lvl >= ULT_LVL) { Vfx.glow(g, this.x, cy, 24 + Math.sin(this.t * 8) * 2, '#ffb52e', .45); drawStrip(g, 'fx/aura', 25, Math.floor(this.t * 10) % 5, this.x, cy + 2, { a: .5 }); }
     if (this.inv > 0 && this.dashT <= 0 && this.poseT <= 0 && Math.floor(this.inv * 16) % 2) g.globalAlpha = .35; const ga = g.globalAlpha;
-    const w0 = ITEMS[G.S.eq.weapon], en = G.S.enh[G.S.eq.weapon] || 0, [c, r] = this.frame(), dw = () => { if (this.atkT <= 0) return; const w = IMG['item/hand_' + w0.hand], p = 1 - this.atkT / this.atkDur, sw = (this.combo === 1 ? 1 : -1) * lerp(1.1, -1.1, clamp(p * 1.6, 0, 1)), a = this.atkA + sw, X = this.x + Math.cos(a) * 11, Y = cy + Math.sin(a) * 9; if (en >= 4) Vfx.glow(g, X + Math.cos(a) * 8, Y + Math.sin(a) * 8, 10 + en, ELEM[w0.el || 'none'][0], .35 + en * .05); g.save(); g.translate(Math.round(X), Math.round(Y)); g.rotate(a - Math.PI / 2); g.drawImage(w, -w.width * .75, -3, w.width * 1.5, w.height * 1.5); g.restore(); };
+    const w0 = ITEMS[G.S.eq.weapon], en = G.S.enh[G.S.eq.weapon] || 0, [c, r] = this.frame(), dw = () => { if (this.atkT <= 0) return; const w = IMG['item/hand_' + w0.hand], p = 1 - this.atkT / this.atkDur, sw = (this.combo === 1 ? 1 : -1) * lerp(1.1, -1.1, clamp(p * 1.6, 0, 1)), a = this.atkA + sw, X = this.x + Math.cos(a) * 14, Y = cy + Math.sin(a) * 11; if (en >= 4) Vfx.glow(g, X + Math.cos(a) * 8, Y + Math.sin(a) * 8, 10 + en, ELEM[w0.el || 'none'][0], .35 + en * .05); g.save(); g.translate(Math.round(X), Math.round(Y)); g.rotate(a - Math.PI / 2); g.drawImage(w, -w.width * .75, -3, w.width * 1.5, w.height * 1.5); g.restore(); };
     this.drawBack(g, false); g.globalAlpha = ga; if (this.dir === 1) dw(); g.drawImage(IMG[im], c * FW, r * H, FW, H, BX, BY, FW, H); if (this.slow > 0) { g.globalAlpha = .35; g.globalCompositeOperation = 'lighter'; g.drawImage(Vfx.dot('#4ab0ff'), this.x - 16, cy - 12, 32, 32); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = 1; if (this.dir !== 1) dw(); this.drawBack(g, true);
     const s = this.shield; if (s) { const k = s.hp / s.max, a = s.t < 1 && Math.floor(s.t * 10) % 2 ? .25 : .75, R = 21; g.save(); g.translate(this.x, cy); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .4; g.drawImage(Vfx.dot('#ffb52e'), -R * 1.5, -R * 1.5, R * 3, R * 3); g.globalAlpha = a; g.strokeStyle = '#ffd36a'; g.lineWidth = 1 + k * 1.6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.strokeStyle = '#fff6d0'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = this.t * 2 + i / 6 * TAU; g.beginPath(); g.arc(0, 0, R, q, q + .35); g.stroke(); } g.restore(); }
   }
@@ -162,7 +162,7 @@ class Mob {
     shadow(g, this.x, this.y, this.s); if (this.elite) { const c = AFFIX[this.affix][1]; Vfx.glow(g, this.x, this.y - 9, 24 + Math.sin(this.t * 4) * 2, c, .5); g.globalAlpha = .55; drawStrip(g, 'fx/aura', 25, Math.floor(this.t * 10) % 5, this.x, this.y - 9, { s: 1.3 }); g.globalAlpha = 1; }
     if (bomb) Vfx.glow(g, this.x, y - 7, 14 + (1 - this.tt / this.wt) * 18, ELEM[this.d.el || 'fire'][0], .8);
     const pu = bomb ? 1 + (1 - this.tt / this.wt) * .4 : 1, sq = this.flash > 0 ? 1.14 : 1 + Math.sin(this.t * 6) * .025, w = fw0 * (this.d.char ? this.s : this.s * MOB_SCALE) * pu * (this.flash > 0 ? .92 : 1), h = fh0 * (this.d.char ? this.s : this.s * MOB_SCALE) * pu * sq, white = this.flash > 0 || (this.st === 'wind' && Math.floor(this.tt * 14) % 2);
-    if (this.age < .5) g.globalAlpha = this.age * 2; g.drawImage(white ? whiteOf(im) : IMG[im], this.dir * fw0, row * fh0, fw0, fh0, Math.round(this.x - w / 2 + wob), Math.round(y - h + 3), Math.round(w), Math.round(h));
+    if (this.age < .5) g.globalAlpha = this.age * 2; g.drawImage(white ? whiteOf(im) : IMG[im], this.dir * fw0, row * fh0, fw0, fh0, Math.round(this.x - w / 2 + wob), Math.round(y - h + 4), Math.round(w), Math.round(h));
     if (this.frozen || this.slow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = this.frozen ? .6 : .3; g.drawImage(Vfx.dot('#4ab8ff'), this.x - w * .55, y - h * .75, w * 1.1, h * 1.1); g.globalCompositeOperation = 'source-over'; if (this.frozen) { g.globalAlpha = .8; drawStrip(g, 'fx/iceb', 32, 5, this.x, y - 5, { s: .7 * this.s }); } } g.globalAlpha = 1;
     if (this.d.shell && this.open <= 0 && this.st !== 'strike' && this.st !== 'idle') { g.globalAlpha = .5 + Math.sin(this.t * 6) * .2; g.strokeStyle = '#d8ecff'; g.lineWidth = 1; g.beginPath(); g.arc(this.x, y - h * .45, w * .62, 0, TAU); g.stroke(); g.globalAlpha = 1; }
     if (this.stun > 0 && !this.frozen) drawStrip(g, 'fx/p_spark', 10, Math.floor(this.t * 9) % 7, this.x + Math.cos(this.t * 7) * 6, y - h + Math.sin(this.t * 7) * 2);
