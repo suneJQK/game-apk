@@ -24,7 +24,7 @@ const Vfx = {
     const [c1, c2] = ELEM[el] || ELEM.none, sp = full ? Math.PI : 1.25;
     this.add(dur, (g, k) => {
       const head = easeOut(Math.min(1, k * 1.8)), tail = clamp(k * 1.7 - .45, 0, 1), s = flip ? -1 : 1, a0 = -sp + 2 * sp * tail, a1 = -sp + 2 * sp * head; if (a1 - a0 < .02) return;
-      g.translate(e.x, e.y - 6); g.rotate(a); g.scale(1, s); g.globalCompositeOperation = 'lighter';
+      g.translate(e.x, e.y - (e.ch || 6)); g.rotate(a); g.scale(1, s); g.globalCompositeOperation = 'lighter';
       for (const [w, c, al] of [[.52, c1, .42], [.34, c1, .75], [.17, c2, 1]]) { g.globalAlpha = al * (1 - k * k); g.fillStyle = c; g.beginPath(); const N = 14; for (let i = 0; i <= N; i++) { const q = lerp(a0, a1, i / N); g.lineTo(Math.cos(q) * R, Math.sin(q) * R); } for (let i = N; i >= 0; i--) { const f = i / N, q = lerp(a0, a1, f), r = R * (1 - w * Math.sin(Math.PI * clamp(f * .9 + .08, 0, 1))); g.lineTo(Math.cos(q) * r, Math.sin(q) * r); } g.closePath(); g.fill(); }
     });
   },
