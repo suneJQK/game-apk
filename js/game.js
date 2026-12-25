@@ -117,9 +117,14 @@ function vnoise(x,y){ // value noise 2D mượt (dùng cho vệt cỏ/đá loang
   return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
 }
 const POND={x:700,y:1640,rx:120,ry:78};            // ao làng
-const STREAM={x0:1040,x1:1140,y0:1080,y1:1560};    // suối Trúc Hải (cầu vượt ở y≈1337)
+const STREAM={y0:1080,y1:1560};                    // suối Trúc Hải uốn lượn (cầu ở y≈1337)
+function streamCx(y){ return 1090 + Math.sin(y*0.017)*26 + Math.sin(y*0.043+2)*12; } //đường cong suối
+function streamHalf(y){ //thu nhỏ về 2 đầu → suối cạn dần, không cắt cụt
+  const taper=Math.min(clamp((y-STREAM.y0)/90,0,1), clamp((STREAM.y1-y)/90,0,1));
+  return (46 + Math.sin(y*0.031+1)*9) * taper;
+}
 function inWater(x,y){
-  if(x>STREAM.x0&&x<STREAM.x1&&y>STREAM.y0&&y<STREAM.y1) return true;
+  if(y>STREAM.y0 && y<STREAM.y1 && Math.abs(x-streamCx(y))<streamHalf(y)) return true;
   const dx=(x-POND.x)/POND.rx, dy=(y-POND.y)/POND.ry;
   return dx*dx+dy*dy<1;
 }
@@ -173,20 +178,20 @@ const ROAD_T={ // đường lát theo zone: [ô chính, ô phụ (loang màu)]
 };
 function roadTile(zk,tx,ty){
   const t=ROAD_T[zk]||ROAD_T.thanh_truc;
-  return [t[0], hash2(tx*5,ty*3)<0.28 ? t[2] : t[1]];
+  return [t[0], vnoise(tx/5+11,ty/5+5)<0.32 ? t[2] : t[1]]; //vệt phụ gộp cụm — đường sạch, không lốm đốm
 }
 function tileAt(tx,ty){
   const gx=tx*TILE+24, gy=ty*TILE+24;
   const MT=Math.floor(W/TILE), MH=Math.floor(H/TILE);
-  if(tx<2||ty<2||tx>MT-3||ty>MH-3) return ['ground', hash2(tx*3+1,ty*7+5)<0.5?8:13]; // vách đá viền map
+  if(tx<2||ty<2||tx>MT-3||ty>MH-3) return ['ground', vnoise(tx/3,ty/3)>0.5?8:13]; // vách đá gộp cụm (hết hạt tiêu)
   const z=zoneAt(gx,gy);
   if(roadClear(gx,gy)<0) return roadTile(z.key,tx,ty);      // đường đi (thắng nước — chỗ đó là CẦU)
-  if(inWater(gx,gy)) return ['ground', hash2(tx,ty)<0.3?5:6];                        // nước
+  if(inWater(gx,gy)) return ['ground', vnoise(tx/4+3,ty/4+9)>0.5?6:5];              // nước: vùng sâu/nông loang mượt
   const pdx=(gx-POND.x)/(POND.rx+54), pdy=(gy-POND.y)/(POND.ry+54);
-  if(pdx*pdx+pdy*pdy<1) return ['ground', hash2(tx+9,ty+4)<0.3?7:4];                 // cát quanh ao
+  if(pdx*pdx+pdy*pdy<1) return ['ground', vnoise(tx/5+2,ty/5+6)>0.45?7:4];          // cát quanh ao
   const pair=(ZT[z.key]||ZT.truc_hai);
-  const th = z.key==='hoa_coc' ? 0.72 : 0.62;   // lava loang ít, cỏ loang vừa
-  return vnoise(tx/6+7, ty/6+3)>th ? pair[1] : pair[0];
+  const th = z.key==='hoa_coc' ? 0.74 : 0.68;   // vệt loang ít + cụm to (bán kính ~9 ô)
+  return vnoise(tx/9+7, ty/9+3)>th ? pair[1] : pair[0];
 }
 function buildWorld(){
   decor=[]; obstacles=[]; herbs=[]; npcs=[];
@@ -219,17 +224,19 @@ function buildWorld(){
   /* — Cổng đá 4 cửa ải — */
   decor.push({type:'arch',x:450,y:545},{type:'arch',x:1250,y:478},{type:'arch',x:2475,y:458},{type:'arch',x:2625,y:1342});
   /* — Cầu tre qua suối Trúc Hải (đường lát tự phủ lên nước = mặt cầu) — */
-  decor.push({type:'bridge',x:1090,y:1337});
+  decor.push({type:'bridge',x:streamCx(1337),y:1337});
   /* — Địa hình chặn di chuyển: ao làng đặc + suối có lối عبر cầu — */
   for(let x=POND.x-POND.rx;x<=POND.x+POND.rx;x+=46)
     for(let y=POND.y-POND.ry;y<=POND.y+POND.ry;y+=46){
       const dx=(x-POND.x)/(POND.rx-14), dy=(y-POND.y)/(POND.ry-14);
       if(dx*dx+dy*dy<1) obstacles.push({x,y,r:26});
     }
-  for(let y=STREAM.y0+30;y<STREAM.y1;y+=50){
-    if(roadClear(1090,y)<70) continue; // giữ lối qua cầu
-    obstacles.push({x:1090,y,r:30});
-    if(Math.round(y)%100<50){ obstacles.push({x:1056,y:y+25,r:20},{x:1124,y:y+25,r:20}); }
+  for(let y=STREAM.y0+30;y<STREAM.y1;y+=44){ //chướng ngại bám theo đường cong suối
+    const cx=streamCx(y), hw=streamHalf(y);
+    if(hw<16) continue; //đầu mút suối cạn → đi qua được
+    if(roadClear(cx,y)<70) continue; // giữ lối qua cầu
+    const r=Math.max(15,hw*0.55);
+    obstacles.push({x:cx-hw*0.6,y,r},{x:cx,y,r},{x:cx+hw*0.6,y,r});
   }
   /* — Rừng/cây: không mọc lên đường — */
   const addTrees=(zone,type,n,avoid)=>{
@@ -814,8 +821,12 @@ function updateEnemy(e,dt){
   if(e.stunT>0){ e.stunT-=dt; return; }
   if(e.freezeT>0) return;
   const d=dist(e,P);
+  const dHome=Math.hypot(e.x-e.ax,e.y-e.ay);
   const aggroR = e.isBoss? 620 : 330;
-  if(d<aggroR||e.aggro) e.aggro=true;
+  const leash = e.isBoss? 700 : 460; //dây xích: không được kéo quái khỏi khu của nó
+  if(e.aggro){
+    if(dHome>leash || d>(e.isBoss?880:560)) e.aggro=false; //mục tiêu chạy mất quá xa → bỏ cuộc
+  } else if(d<aggroR && dHome<leash*0.8){ e.aggro=true; }   //chỉ dính khi còn trong vùng
   e.atkCd-=dt;
   if(e.chargeT>0){
     e.chargeT-=dt; tryMove(e,e.chargeDx*620*dt,e.chargeDy*620*dt);
@@ -837,11 +848,14 @@ function updateEnemy(e,dt){
       if(e.range==='ranged') enemyShoot(e,P);
       else { const aa=angTo(e,P); burst(e.x+Math.cos(aa)*30,e.y+Math.sin(aa)*30,e.color,6,150,0.25); damagePlayer(e.dmg,e.x,e.y); }
     }
+  } else if(dHome>130){ //chưa về tới trạm → lết về vị trí canh gác
+    const a=Math.atan2(e.ay-e.y, e.ax-e.x);
+    mx=Math.cos(a)*e.spd*0.85; my=Math.sin(a)*e.spd*0.85;
   } else {
     e.wanderT-=dt;
-    if(e.wanderT<=0){ e.wanderT=rnd(1.0,2.8); const a=rnd(0,6.28); e.wx=Math.cos(a)*75; e.wy=Math.sin(a)*75; }
+    if(e.wanderT<=0){ e.wanderT=rnd(1.0,2.8); const a=rnd(0,6.28); e.wx=Math.cos(a)*70; e.wy=Math.sin(a)*70; }
     mx=(e.wx||0); my=(e.wy||0);
-    if(Math.hypot(e.x-e.ax,e.y-e.ay)>180){ mx=0;my=0; }
+    if(dHome>170){ mx=0;my=0; } //quanh quẩn quanh trạm, không đi lung tung
   }
   if(mx||my){
     const L=Math.hypot(mx,my)||1; const sp=Math.hypot(mx,my);
@@ -1413,9 +1427,12 @@ function drawMinimap(){
   const sx=mm.width/W, sy=mm.height/H;
   for(const z of D.ZONES){ mctx.fillStyle=z.ground; mctx.globalAlpha=0.85; mctx.fillRect(z.x*sx,z.y*sy,z.w*sx,z.h*sy); }
   mctx.globalAlpha=1;
-  // nước (suối + ao)
+  // nước (suối uốn + ao)
+  mctx.strokeStyle='#2a6fd6'; mctx.lineWidth=Math.max(1.5,95*sx); mctx.lineCap='round';
+  mctx.beginPath();
+  for(let y=STREAM.y0;y<=STREAM.y1;y+=36){ const cx=streamCx(y); if(y===STREAM.y0) mctx.moveTo(cx*sx,y*sy); else mctx.lineTo(cx*sx,y*sy); }
+  mctx.stroke();
   mctx.fillStyle='#2a6fd6';
-  mctx.fillRect(STREAM.x0*sx,STREAM.y0*sy,(STREAM.x1-STREAM.x0)*sx,(STREAM.y1-STREAM.y0)*sy);
   mctx.beginPath(); mctx.ellipse(POND.x*sx,POND.y*sy,POND.rx*sx,POND.ry*sy,0,0,7); mctx.fill();
   // mạng đường đi
   mctx.strokeStyle='#e0c88f'; mctx.lineWidth=1.6;
