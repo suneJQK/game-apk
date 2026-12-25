@@ -43,7 +43,7 @@ def merge_look(base, over):
     return st
 
 
-ROWS = (('idle', 2), ('walk', 4), ('atk', 4), ('dash', 1), ('pose', 1))
+ROWS = (('idle', 4), ('walk', 6), ('atk', 6), ('cast', 5), ('hurt', 2), ('dead', 3))
 
 
 def build(style):

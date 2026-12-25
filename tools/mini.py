@@ -48,6 +48,7 @@ class Mini:
     def __init__(self):
         self.im = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
+        self.dx = 0                    # dịch ngang (pixel chi tiết)
 
     # --- pixel chi tiết
     def hpx(self, x, y, c):
@@ -55,7 +56,7 @@ class Mini:
             self.im.putpixel((int(x), int(y)), c)
 
     def hr_(self, hx0, hy0, hx1, hy1, c):
-        hx0, hx1 = min(hx0, hx1), max(hx0, hx1)
+        hx0, hx1 = min(hx0, hx1) + self.dx, max(hx0, hx1) + self.dx
         hy0, hy1 = min(hy0, hy1), max(hy0, hy1)
         hx0, hy0 = max(0, hx0), max(0, hy0)
         hx1, hy1 = min(PW - 1, hx1), min(PH - 1, hy1)
@@ -313,7 +314,7 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
     sh, waist, sash = u(SH + b), u(WAIST + b), u(SASH + b)
     side = d in (2, 3)
     near = 1 if d == 3 else -1
-    swing = (0, 1, 0, -1)[phase] if mode == 'walk' else 0
+    swing = (0, 1, 1, 0, -1, -1)[phase % 6] if mode == 'walk' else 0
 
     if side:
         bx0, bx1 = (18, 42) if near > 0 else (20, 44)
@@ -366,7 +367,9 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
             cv.hbox(bx0 - out, hy, bx1 + out, hy, main)
             cv.hcol(bx0 - out, hy, hy, cl)
             cv.hcol(bx1 + out, hy, hy, main_d)
-        cv.hbox(bx0 - 5, u(LEG + b) - 3, bx1 + 5, u(LEG + b) - 1, cd)
+        sway = swing * 2 if mode == 'walk' else 0
+        cv.hbox(bx0 - 5 + sway, u(LEG + b) - 3, bx1 + 5 + sway, u(LEG + b) - 1, cd)
+        cv.hline(bx0 - 4 + sway, bx1 + 4 + sway, u(LEG + b) - 1, cl)
         cv.hcol(29, sash + 6, u(LEG + b) - 2, cdd)               # đường xẻ trước
         cv.hcol(31, sash + 6, u(LEG + b) - 2, cdd)
 
@@ -378,16 +381,22 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
                 cv.hbox(ax + 3, sh + 2, ax + 9, sh + 12, main_d)
                 cv.hbox(ax + 4, sh + 12, ax + 8, sh + 15, mix(skin, sd, .25))
                 continue
-            if ph == 0:
-                cv.hbox(ax, sh + 2, ax + 6, sh + 10, main_d)
-                cv.hbox(ax + 4, sh + 9, ax + 8, sh + 12, mix(skin, sd, .25))
-            elif ph == 1:
+            if ph == 0:      # lấy đà: tay co sau lưng
+                cv.hbox(ax - 2, sh + 1, ax + 4, sh + 8, main_d)
+                cv.hbox(ax + 2, sh + 8, ax + 6, sh + 11, mix(skin, sd, .25))
+            elif ph == 1:    # giữ đà
+                cv.hbox(ax, sh + 1, ax + 6, sh + 9, main_d)
+                cv.hbox(ax + 5, sh + 8, ax + 9, sh + 11, mix(skin, sd, .25))
+            elif ph == 2:    # vung ngang
                 cv.hbox(ax, sh + 3, ax + 12, sh + 8, main_d)
                 cv.hbox(ax + 10, sh + 6, ax + 15, sh + 9, mix(skin, sd, .25))
-            elif ph == 2:
+            elif ph == 3:    # duỗi hết
+                cv.hbox(ax, sh + 4, ax + 14, sh + 8, main_d)
+                cv.hbox(ax + 12, sh + 5, ax + 17, sh + 8, mix(skin, sd, .25))
+            elif ph == 4:    # theo đà chéo xuống
                 cv.hbox(ax, sh + 6, ax + 12, sh + 12, main_d)
                 cv.hbox(ax + 10, sh + 11, ax + 15, sh + 14, mix(skin, sd, .25))
-            else:
+            else:            # thu tay
                 cv.hbox(ax, sh + 2, ax + 7, sh + 9, main_d)
                 cv.hbox(ax + 5, sh + 8, ax + 9, sh + 11, mix(skin, sd, .25))
     else:
@@ -415,10 +424,37 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
         hy = legy - u(lift)
         cv.hbox(lx, hy, lx + 7, u(FOOT + b), st.get('pants', cdd))
         cv.hbox(lx, u(FOOT + b) - 4, lx + 8, u(SOLE + b) - u(lift), boots)
-        cv.hline(lx, lx + 8, u(FOOT + b) - 5, light(boots, .3))
+        cv.hline(lx, lx + 8, u(FOOT + b) - 5, light(boots, .45))
+        cv.hpx(lx + 1, u(SOLE + b) - u(lift), light(boots, .5))
+
+    # ---- bị thương: hai tay giơ lên đỡ
+    if mode == 'hurt':
+        for s_, ax in ((-1, bx0 - 9), (1, bx1 + 1)):
+            cv.hbox(ax + 2, sh - 2, ax + 8, waist + 2, main if s_ < 0 else main_d)
+            cv.hbox(ax + 3, sh - 5, ax + 7, sh - 1, mix(skin, sd, .25))
+        cv.hbox(bx0 - 2, sash + 6, bx1 + 2, u(LEG) - 2, main)
+        cv.hline(bx0 - 2, bx1 + 2, u(LEG) - 2, cdd)
+
+    # ---- vận công: hai tay giơ, ngọn lửa đỏ trong tay
+    if mode == 'cast':
+        ph = phase or 0
+        k = ph / 4
+        for s, ax in ((-1, bx0 - 9), (1, bx1 + 1)):
+            tip = int(sh + 6 - 8 * k)
+            cv.hbox(ax + 2, tip, ax + 8, waist + 2, main if s < 0 else main_d)
+            cv.hbox(ax + 3, tip - 3, ax + 7, tip + 1, mix(skin, sd, .22))   # bàn tay giơ
+            r = 2 + int(3 * k)
+            cx0, cy0 = ax + 5, tip - 5
+            cv.hbox(cx0 - r, cy0 - r, cx0 + r, cy0 + r, mix(p['blade'], hexc('#000000'), .3 * (1 - k)))
+            cv.hbox(cx0 - r + 1, cy0 - r + 1, cx0 + r - 1, cy0 + r - 1, p['blade'])
+            cv.hbox(cx0 - 1, cy0 - 1, cx0 + 1, cy0 + 1, p['blade_l'])
+            cv.hpx(cx0, cy0, light(p['blade_l'], .5))
+        # vạt áo bay
+        cv.hbox(bx0 - 3, sash + 6, bx1 + 3, u(LEG) - 2, main)
+        cv.hline(bx0 - 3, bx1 + 3, u(LEG) - 2, cdd)
 
     # ---- kiếm đỏ cầm tay (trừ khung chém: engine tự vẽ vũ khí)
-    if mode != 'atk' and st.get('sword', True):
+    if mode not in ('atk', 'cast', 'hurt') and st.get('sword', True):
         sword(cv, st, d, mode, phase, bx1, waist)
 
 
@@ -448,6 +484,68 @@ def sword(cv, st, d, mode, phase, bx1, waist):
     cv.hline(45, 51, waist + 8, light(grip, .3))         # chắn tay
 
 
+def dying(cv, st, d, phase):
+    """Ba khung gục: 0 quỵ gối, 1 ngã nghiêng, 2 nằm sấp."""
+    p = pal(st)
+    skin, sd = p['skin'], p['sd']
+    hair, hd, hdd = p['hair'], p['hd'], p['hdd']
+    cloth, cd, cdd = p['cloth'], p['cd'], p['cdd']
+    trim, trd = p['trim'], p['trd']
+    boots = p['boots']
+    blade = p['blade']
+
+    if phase == 0:                                   # quỵ gối, đầu cúi
+        cv.hbox(16, 44, 44, 62, cloth)                        # thân
+        cv.hbox(14, 58, 46, 64, cd)
+        cv.hcol(16, 46, 62, cd)
+        cv.hline(18, 42, 50, trim)                            # đai
+        cv.hline(18, 42, 51, trd)
+        cv.hbox(18, 58, 26, 70, boots)                        # gối quỳ
+        cv.hbox(34, 62, 42, 70, boots)
+        cv.hbox(22, 28, 38, 44, skin)                         # mặt cúi
+        cv.hbox(18, 22, 42, 32, hair)                         # tóc phủ
+        cv.hcol(18, 24, 32, hd)
+        cv.hcol(42, 24, 32, hd)
+        cv.hline(23, 37, 34, deep(hair))
+        cv.hpx(26, 36, deep(hair))
+        cv.hpx(33, 36, deep(hair))
+        cv.hbox(10, 44, 18, 60, cdd)                          # tay chống
+        cv.hbox(42, 44, 50, 60, cdd)
+        cv.hbox(8, 58, 16, 64, mix(skin, sd, .3))
+    elif phase == 1:                                 # ngã nghiêng
+        cv.hbox(20, 36, 50, 60, cloth)                        # thân
+        cv.hbox(18, 54, 54, 62, cd)
+        cv.hline(22, 48, 44, trim)
+        cv.hbox(6, 26, 28, 44, hair)                          # tóc
+        cv.hbox(10, 34, 24, 44, skin)                         # mặt
+        cv.hpx(14, 38, deep(hair))
+        cv.hpx(20, 38, deep(hair))
+        cv.hcol(6, 28, 44, hd)
+        cv.hline(8, 26, 30, hl_of(p))
+        cv.hbox(46, 54, 58, 62, boots)
+        cv.hbox(12, 44, 20, 52, cdd)                          # tay
+        cv.hbox(38, 40, 46, 46, mix(skin, sd, .3))
+        cv.hbox(30, 60, 50, 62, blade)                        # kiếm rơi
+    else:                                            # nằm sấp
+        cv.hbox(2, 44, 34, 54, hair)                          # tóc xoà
+        cv.hbox(4, 46, 30, 52, hd)
+        cv.hbox(6, 40, 18, 48, skin)                          # mặt nghiêng
+        cv.hpx(10, 43, deep(hair))
+        cv.hpx(15, 43, deep(hair))
+        cv.hbox(16, 44, 48, 58, cloth)                        # lưng áo
+        cv.hbox(18, 54, 46, 58, cd)
+        cv.hline(18, 46, 50, trim)                            # đai
+        cv.hline(18, 46, 51, trd)
+        cv.hbox(40, 46, 52, 54, boots)
+        cv.hbox(52, 44, 58, 50, mix(skin, sd, .3))            # tay duỗi
+        cv.hbox(24, 60, 56, 62, blade)                        # kiếm rơi
+        cv.hline(22, 54, 62, cd)
+
+
+def hl_of(p):
+    return mix(p['hair'], light(p['hair'], .3), .5)
+
+
 def downscale(im, ss=SS, cut=.42):
     """Thu 3× về 1× bằng màu trội trong mỗi ô — nét cứng như pixel art."""
     src = im.load()
@@ -471,17 +569,26 @@ def downscale(im, ss=SS, cut=.42):
 def render_mini(st, d, mode='walk', phase=0, outline=True):
     cv = Mini()
     bob = 0
-    if mode == 'walk' and phase in (1, 3):
+    if mode == 'walk' and phase in (1, 2, 4, 5):
         bob = -1
-    elif mode == 'idle' and phase == 1:
+    elif mode == 'idle' and phase in (1, 3):
         bob = -1
-    elif mode == 'atk':
-        bob = (0, -1, 0, 0)[phase]
+    elif mode == 'cast':
+        bob = -1 if phase >= 2 else 0
+    elif mode == 'hurt':
+        bob = 0
+    elif mode == 'dead':
+        dying(cv, st, d, min(2, phase))
+        im = downscale(cv.im)
+        return outline_pass(im, k=.5) if outline else im
     elif mode == 'pose':
         bob = -1
+    if mode == 'hurt':
+        cv.dx = -3 if phase == 0 else (3 if phase == 1 else 0)
     hair_back(cv, st, d, bob, mode, phase)
     body(cv, st, d, bob, phase, mode)
-    head(cv, st, d, bob if mode != 'atk' else (0 if phase == 0 else -1))
+    head(cv, st, d, bob)
+    cv.dx = 0
     im = downscale(cv.im)                         # hạ mẫu 3× giữ nét
     if outline:
         im = outline_pass(im, k=.5)

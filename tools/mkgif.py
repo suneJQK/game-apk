@@ -1,6 +1,5 @@
-"""Xuất GIF xem trước hiệu ứng hành động (theo thông số khuyến nghị của
-trang sprite-animator: idle 2 khung 5 fps ping-pong, walk 4 khung 9 fps loop,
-chém 4 khung 14 fps once + giữ khung lấy đà, lướt/vận công 1-2 khung).
+"""Xuất GIF xem trước 26 hàng động tác: idle 4, đi 6, chém 6, phép 5, đau–chết 5
+(theo bố cục ảnh mẫu).
 
     python3 tools/mkgif.py
 
@@ -17,17 +16,18 @@ SCALE = 4
 
 # (tên, danh sách hàng trong sheet, ms mỗi khung, lặp 0 = vô hạn / 1 = một lần)
 ACTS = [
-    ('idle', [0, 1, 0, 1], 200, 0),          # ping-pong 5 fps
-    ('walk', [2, 3, 4, 5], 110, 0),          # 9 fps
-    ('attack', [6, 6, 7, 8, 9], 70, 1),      # 14 fps, giữ khung lấy đà
-    ('dash', [10, 11, 0], 90, 1),
+    ('idle', [0, 1, 2, 3, 2, 1], 200, 0),        # 4 khung ping-pong
+    ('walk', [4, 5, 6, 7, 8, 9], 100, 0),        # 6 khung loop
+    ('attack', [10, 11, 12, 13, 14, 15, 0], 65, 1),
+    ('cast', [16, 17, 18, 19, 20, 0], 110, 1),   # vận công / phép
+    ('hurt', [21, 22, 23, 24, 25], 130, 1),      # đau → chết
 ]
 HEROES = ['SamuraiBlue', 'SorcererBlack', 'Monk2']
 
 
 def frames(path, rows, d=0):
     im = Image.open(path).convert('RGBA')
-    fw, fh = im.width // 4, im.height // 12
+    fw, fh = im.width // 4, im.height // 26
     out = []
     for r in rows:
         f = im.crop((d * fw, r * fh, (d + 1) * fw, (r + 1) * fh))
