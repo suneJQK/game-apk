@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bát Hoang Lục — bảng giao diện</title>
+<link rel="stylesheet" href="../game/style.css">
+<style>
+html,body{height:auto;min-height:100%;overflow:auto;touch-action:auto;user-select:auto;background:
+ radial-gradient(ellipse at 50% 0%,#0e2140 0%,#071321 55%,#040b15 100%) fixed;font-size:15px}
+body{padding:26px 20px 70px}
+.wp{max-width:1020px;margin:0 auto;display:grid;gap:22px}
+.hd{text-align:center;display:grid;gap:6px;margin-bottom:6px}
+.hd h1{font-family:var(--serif);font-size:34px;line-height:1;color:var(--gold2);letter-spacing:.01em}
+.hd p{color:var(--jade3);font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+.sect{display:grid;gap:10px}
+.sect>h2{font-family:var(--serif);font-size:16px;color:var(--gold3);letter-spacing:.04em}
+.rowx{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.win{height:auto}
+.cell img{width:44px;height:44px}
+.chip{display:flex;gap:8px;align-items:flex-start;background:rgba(7,19,33,.86);border:1px solid var(--line);
+ padding:6px 14px 6px 6px;clip-path:var(--px-sm);width:max-content}
+.chip .fc{width:52px;height:52px;background:url(../game/assets/ui/face.png) 0 0/52px 52px;image-rendering:pixelated;padding:5px}
+.chip .fc img{width:42px;height:42px;display:block}
+.chip .bb{width:150px;display:grid;gap:4px}
+.chip .who{display:flex;gap:7px;font-size:13px;line-height:16px;color:var(--pale)}
+.quest{max-width:250px;background:rgba(7,19,33,.86);border:1px solid var(--line);border-left:3px solid var(--gold3);
+ padding:8px 12px 9px;clip-path:var(--px-sm);font-size:13.5px;line-height:1.35}
+.quest b{display:block;color:var(--gold2)}
+.quest small{display:block;color:var(--mist);margin-top:3px;font-size:12px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw div{display:grid;gap:6px;font-size:11.5px;color:var(--mist)}
+.sw i{display:block;height:38px;border:1px solid var(--line);clip-path:var(--px-sm)}
+.band2{position:relative;height:150px;overflow:hidden;border:1px solid var(--line);clip-path:var(--px);background:#04101d}
+.band2 .band{animation:none;transform:translateY(-50%) rotate(-5deg)}
+.band2 img{position:absolute;left:16%;top:50%;height:150%;transform:translateY(-46%) rotate(5deg);image-rendering:pixelated}
+.band2 b{position:absolute;left:50%;right:10%;top:50%;transform:translateY(-50%);font-family:var(--serif);
+ font-size:min(46px,5.6vw);line-height:.95;color:#fff;-webkit-text-stroke:6px #04101d;paint-order:stroke fill}
+</style>
+</head>
+<body>
+<div class="wp">
+  <div class="hd"><h1>Bát Hoang Lục</h1><p>Bảng giao diện · hướng Bát Hoang Lục online</p></div>
+
+  <div class="sect">
+    <h2>Màu nền tảng</h2>
+    <div class="sw">
+      <div><i style="background:#071321"></i>ink #071321</div>
+      <div><i style="background:#0c1b31"></i>ink-2 #0c1b31</div>
+      <div><i style="background:#101f34"></i>panel #101f34</div>
+      <div><i style="background:#2b4056"></i>line #2b4056</div>
+      <div><i style="background:linear-gradient(180deg,#fff3c8,#f6d27a,#d9a441)"></i>gold #f6d27a</div>
+      <div><i style="background:linear-gradient(180deg,#9be3c2,#3f9e78,#2f7a5e)"></i>jade #3f9e78</div>
+      <div><i style="background:#e9e4d4"></i>text #e9e4d4</div>
+      <div><i style="background:#c4473d"></i>seal #c4473d</div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Nút</h2>
+    <div class="rowx">
+      <button class="btn">Nhận thưởng</button>
+      <button class="btn">Chơi ngay</button>
+      <button class="btn" disabled>Chưa có</button>
+      <span style="color:var(--mist);font-size:12px">nút vàng = hành động chính · xám = khoá</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Bảng</h2>
+    <div class="win">
+      <div class="head"><h2>Túi đồ</h2>
+        <div class="tabs"><button class="on">Trang bị</button><button>Đan dược</button><button>Nguyên liệu</button><button>Nhiệm vụ</button></div>
+        <span class="purse">1.240 vàng</span><button class="x">✕</button>
+      </div>
+      <div class="pane">
+        <div class="cols">
+          <div>
+            <div class="grid">
+              <div class="cell sel"><img src="../game/assets/item/w_katana.png" alt=""><span class="e">E</span></div>
+              <div class="cell"><img src="../game/assets/item/hp.png" alt=""><s>12</s></div>
+              <div class="cell"><img src="../game/assets/item/mp.png" alt=""><s>7</s></div>
+              <div class="cell no" style="opacity:.5"><img src="../game/assets/item/coin.png" alt=""></div>
+              <div class="cell"><img src="../game/assets/ui/s_ult.png" alt=""></div>
+            </div>
+            <h3 class="skh">Công pháp chủ động</h3>
+            <div class="row"><div class="cell"><img class="sk" src="../game/assets/ui/s_ult.png" alt=""></div>
+              <div class="t"><h3>Kiếm Khí Trảm<span class="pips"><i class="on"></i><i class="on"></i><i></i></span></h3>
+              <p>Chém ra luồng kiếm khí xuyên qua yêu thú phía trước, sát thương 180% công lực.</p></div>
+              <button class="btn">Nâng</button></div>
+            <div class="row"><div class="cell"><img class="sk" src="../game/assets/ui/s_ult.png" alt=""></div>
+              <div class="t"><h3>Thân Pháp<span class="pips"><i class="on"></i><i></i><i></i></span></h3>
+              <p>Lướt nhanh một đoạn, miễn thương trong lúc lướt.</p></div>
+              <button class="btn" disabled>Tối đa</button></div>
+          </div>
+          <div class="info">
+            <h3>Kiếm Khí Trảm</h3>
+            <p>Chiêu thức khởi đầu của Kiếm Tu. Đánh trúng kẻ địch sẽ hồi một ít nộ khí.</p>
+            <div class="stat"><span>Cấp</span><b>2 / 3</b></div>
+            <div class="stat"><span>Sát thương</span><b>180%</b></div>
+            <div class="stat"><span>Linh lực</span><b>12</b></div>
+            <div class="acts"><button class="btn">Gắn vào ô 1</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>HUD</h2>
+    <div class="rowx" style="align-items:flex-start">
+      <div class="chip">
+        <div class="fc"><img src="../game/assets/char/SamuraiBlue.png" alt="" style="object-fit:cover;object-position:0 0"></div>
+        <div class="bb">
+          <div class="who"><b>Cấp 12</b><span style="color:var(--mist)">Luyện Khí</span></div>
+          <div class="bar hp" style="--c:var(--red)"><i style="width:78%"></i></div>
+          <div class="bar mp" style="--c:var(--blue)"><i style="width:54%"></i></div>
+          <div class="bar xp" style="width:100%"><i style="width:36%"></i></div>
+        </div>
+      </div>
+      <div class="quest"><b>Nhiệm vụ chính</b>Tới gặp Lý trưởng ở đầu làng<small>Thưởng: 120 vàng · 400 kinh nghiệm</small></div>
+      <div class="toast"><img src="../game/assets/item/coin.png" alt="">Nhận 120 vàng</div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Thẻ nhân vật (màn chọn)</h2>
+    <div class="cards" style="width:100%;max-width:none">
+      <button class="card on">
+        <div class="pa"><img src="../game/assets/art/SamuraiBlue.png" alt=""><canvas width="40" height="60"></canvas></div>
+        <h3>Kiếm Tu</h3><p>Thân pháp nhanh, kiếm khí sắc bén, hợp với người thích cận chiến.</p>
+        <div class="m"><span>Sinh lực</span><div><i style="width:80%"></i></div><span>Linh lực</span><div><i style="width:55%"></i></div><span>Công lực</span><div><i style="width:86%"></i></div></div>
+        <small>Vạn Kiếm Quy Tông</small>
+      </button>
+      <button class="card">
+        <div class="pa"><img src="../game/assets/art/SorcererBlack.png" alt=""><canvas width="40" height="60"></canvas></div>
+        <h3>Yêu Nữ</h3><p>Dùng huyết thuật và yêu khí, mạnh khi đứng xa.</p>
+        <div class="m"><span>Sinh lực</span><div><i style="width:50%"></i></div><span>Linh lực</span><div><i style="width:95%"></i></div><span>Công lực</span><div><i style="width:70%"></i></div></div>
+        <small>Huyết Nguyệt</small>
+      </button>
+      <button class="card">
+        <div class="pa"><img src="../game/assets/art/Monk2.png" alt=""><canvas width="40" height="60"></canvas></div>
+        <h3>Thể Tu</h3><p>Da thịt hoá kim cương, chịu đòn giỏi, đấm tay không.</p>
+        <div class="m"><span>Sinh lực</span><div><i style="width:96%"></i></div><span>Linh lực</span><div><i style="width:35%"></i></div><span>Công lực</span><div><i style="width:65%"></i></div></div>
+        <small>Kim Cương Bất Hoại</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Tuyệt kỹ</h2>
+    <div class="band2"><div class="band SamuraiBlue" style="top:50%"></div>
+      <img src="../game/assets/art/SamuraiBlue.png" alt=""><b>Vạn Kiếm<br>Quy Tông</b></div>
+  </div>
+</div>
+</body>
+</html>
