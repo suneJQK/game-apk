@@ -46,11 +46,21 @@ def merge_look(base, over):
 ROWS = (('idle', 4), ('walk', 6), ('atk', 6), ('cast', 5), ('hurt', 2), ('dead', 3))
 
 
+# Nhân vật chính dùng sprite tô lại từ ảnh mẫu (traced.py) cho khớp ảnh gốc
+TRACED = {'SamuraiBlue'}
+
+
 def build(style):
-    plan = [m for m, n in ROWS for _ in range(n)]     # 12 hàng: idle 2, walk 4, atk 4, dash 1, pose 1
+    plan = [m for m, n in ROWS for _ in range(n)]
+    traced = bool(style.get('_traced'))
 
     def mk(row, col):
-        return render_mini(style, col, plan[row], row - sum(n for m, n in ROWS[: [m for m, _ in ROWS].index(plan[row])]))
+        ph = row - sum(n for m, n in ROWS[: [m for m, _ in ROWS].index(plan[row])])
+        if traced:
+            from tracedraw import ORDER, render_traced
+            name = ORDER[min(len(ORDER) - 1, row)]
+            return render_traced(style, col, name)
+        return render_mini(style, col, plan[row], ph)
     return S.sheet(mk, rows=len(plan))
 
 
@@ -66,10 +76,15 @@ def main():
     for hero, base in HEROES.items():
         if only and hero not in only:
             continue
-        save(hero, build(base))
+        tb = dict(base)
+        if hero in TRACED:
+            tb['_traced'] = True
+        save(hero, build(tb))
         made += 1
         for look, over in LOOKS.items():
             st = merge_look(base, over)
+            if hero in TRACED:
+                st['_traced'] = True
             save(f'{hero}_{look}', build(st))
             made += 1
     for npc, base in NPC.items():

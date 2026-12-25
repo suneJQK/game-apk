@@ -15,7 +15,8 @@ import spritelib as S
 import mini
 from mini import render_mini
 from styles import HEROES, LOOKS, NPC
-from mkchar import merge_look, merge
+from mkchar import merge_look, merge, TRACED
+from tracedraw import render_any
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'game', 'assets')
 FACE, ART = os.path.join(ROOT, 'face'), os.path.join(ROOT, 'art')
@@ -24,12 +25,13 @@ TINT = {'SamuraiBlue': (63, 158, 120), 'SorcererBlack': (140, 90, 190), 'Monk2':
 
 
 def big(st):
-    return render_mini(st, 0, 'walk', 0)
+    return render_any(st, 0, 'walk', 1)
 
 
 def face(st, path):
     im = big(st)
-    src = im.crop((11, 0, 29, 18)).convert('RGBA')                  # 18x18: đầu + vai
+    box = (9, 0, 31, 22) if st.get('_traced') else (11, 0, 29, 18)
+    src = im.crop(box).convert('RGBA')                              # đầu + vai
     card = Image.new('RGBA', (38, 38), (12, 22, 34, 255))
     card.alpha_composite(src.resize((38, 38), Image.NEAREST), (0, 0))
     d = ImageDraw.Draw(card)
@@ -61,11 +63,17 @@ def main():
     os.makedirs(ART, exist_ok=True)
     n = 0
     for hero, base in HEROES.items():
-        face(base, os.path.join(FACE, hero + '.png'))
-        art(base, os.path.join(ART, hero + '.png'), TINT.get(hero, (90, 120, 160)))
+        tb = dict(base)
+        if hero in TRACED:
+            tb['_traced'] = True
+        face(tb, os.path.join(FACE, hero + '.png'))
+        art(tb, os.path.join(ART, hero + '.png'), TINT.get(hero, (90, 120, 160)))
         n += 2
         for look, over in LOOKS.items():
-            face(merge_look(base, over), os.path.join(FACE, f'{hero}_{look}.png'))
+            st = merge_look(base, over)
+            if hero in TRACED:
+                st['_traced'] = True
+            face(st, os.path.join(FACE, f'{hero}_{look}.png'))
             n += 1
     for name, base in NPC.items():
         st = merge(base, {'dy': 0})
