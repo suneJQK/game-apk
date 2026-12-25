@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw
 
 from spritelib import hexc, shade, light, deep, mix, outline_pass
 
-W, H = 20, 24
+W, H = 32, 24          # 32x24: thân 20px ở giữa, 6px mỗi bên cho tóc / kiếm / hào quang
+OX = 6                 # lề trái (mọi toạ độ vẽ vẫn dùng hệ 20px cũ)
 CX = 10
 
 TOP = 0        # đỉnh tóc
@@ -42,26 +43,26 @@ class Mini:
         self.dx = 0
 
     def px(self, x, y, c):
-        x += self.dx
+        x += self.dx + OX
         if 0 <= x < W and 0 <= y < H:
             self.im.putpixel((int(x), int(y)), c)
 
     def hr(self, x0, x1, y, c):
-        x0, x1 = x0 + self.dx, x1 + self.dx
+        x0, x1 = x0 + self.dx + OX, x1 + self.dx + OX
         if x1 < x0:
             x0, x1 = x1, x0
         if 0 <= y < H:
             self.d.rectangle([x0, y, x1, y], fill=c)
 
     def vr(self, x, y0, y1, c):
-        x += self.dx
+        x += self.dx + OX
         if y1 < y0:
             y0, y1 = y1, y0
         if 0 <= x < W:
             self.d.rectangle([x, y0, x, y1], fill=c)
 
     def box(self, x0, y0, x1, y1, c):
-        x0, x1 = x0 + self.dx, x1 + self.dx
+        x0, x1 = x0 + self.dx + OX, x1 + self.dx + OX
         if x1 < x0:
             x0, x1 = x1, x0
         if y1 < y0:
@@ -105,21 +106,29 @@ def hair_back(cv, st, d, bob=0, mode='walk', phase=0):
         cv.vr(bx, 10 + sway, 12 + sway, hd)
         return
 
-    # nhìn thẳng: lọn dài buông ngoài vai, vẽ trước thân nên nằm sau tay áo
+    # nhìn thẳng: tóc dài xoã hai bên, vẽ trước thân nên thân/tay áo che phần giữa
     if long:
-        sway = 1 if (mode in ('walk', 'dash') and phase in (1, 3)) else 0
-        cv.hr(4, 4, 9, hair)
-        cv.hr(4, 4, 10, hair)
-        cv.hr(4, 5, 11, hair)
-        cv.hr(4, 5, 12 + sway, mix(hair, hd, .2))
-        cv.px(4, 13 + sway, hd)
-        cv.px(5, 13 + sway, hd)
-        cv.hr(15, 15, 9, mix(hair, hd, .35))
-        cv.hr(15, 15, 10, mix(hair, hd, .2))
-        cv.hr(14, 15, 11, mix(hair, hd, .3))
-        cv.hr(14, 15, 12, mix(hair, hd, .45))
-        cv.px(15, 13, hd)
-        cv.px(14, 13, hd)
+        cv.hr(2, 6, 4, hair)                          # mảng tóc bay sang trái
+        cv.hr(1, 5, 5, hair)
+        cv.hr(2, 5, 6, hair)
+        cv.px(1, 3, mix(hair, hl, .2))
+        cv.px(1, 6, mix(hair, hd, .3))
+        cv.hr(4, 15, 5, hair)                         # tóc sát đầu
+        cv.hr(3, 16, 6, hair)                         # xoè ra ngang vai
+        cv.hr(3, 16, 7, hair)
+        cv.hr(4, 15, 8, hair)
+        cv.hr(6, 13, 9, hair)
+        cv.hr(4, 15, 10, hair)
+        cv.hr(3, 16, 11 + sway, hair)                 # tóc phủ qua vai
+        cv.hr(3, 16, 12 + sway, mix(hair, hd, .1))
+        cv.hr(4, 15, 13 + sway, hair)
+        cv.hr(5, 14, 14 + sway, mix(hair, hd, .18))
+        cv.px(5, 15 + sway, hd)
+        cv.px(14, 15 + sway, hd)
+        cv.px(3, 7, mix(hair, hl, .1))
+        cv.px(16, 7, hd)
+        cv.px(3, 11, mix(hair, hd, .15))
+        cv.px(16, 11, mix(hair, hd, .45))
     if style == 'bun':
         cv.box(8, t - 1 if t else t, 11, t + 1, hair)
 
@@ -488,6 +497,16 @@ def body(cv, st, d, bob=0, phase=0, mode='walk'):
         cv.hr(lx - 1, lx + 1, FOOT + b - lift, boots)       # ủng rộng
         cv.hr(lx - 1, lx + 1, SOLE + b - lift, shade(boots, .8))
         cv.px(lx - 1, FOOT + b - lift, light(boots, .2))
+    # ---- hào quang tím đỏ dưới chân (như ảnh mẫu)
+    if not bare and st.get('sword', False) and d == 0 and mode in ('idle', 'pose'):
+        aura = hexc('#8a3a7c')
+        aurb = mix(aura, p['blade_l'], .3)
+        cv.hr(5, 6, FOOT + b, aura)                   # hào quang hai bên chân
+        cv.hr(14, 15, FOOT + b, aura)
+        cv.px(4, FOOT + b - 1, mix(aura, p['cloth'], .4))
+        cv.px(16, FOOT + b - 1, mix(aura, p['cloth'], .4))
+        cv.px(5, SOLE + b, aurb)
+        cv.px(14, SOLE + b, aurb)
 
 
 def render_mini(st, d, mode='walk', phase=0, outline=True):
@@ -540,28 +559,33 @@ def cast_orb(cv, st, d, phase):
 
 
 def sword(cv, st, d, x1, waist, lx=None):
-    """Hai thanh kiếm đỏ: mỗi tay một thanh, mũi chĩa xuống hai bên (như ảnh mẫu)."""
+    """Hai thanh kiếm đỏ dài, mũi chĩa xuống hai bên như ảnh mẫu."""
     p = pal(st)
     blade, bl = p['blade'], p['blade_l']
     grip = st.get('metal', hexc('#c9a24a'))
+    dark = mix(blade, deep(blade), .35)
+    edge = mix(blade, bl, .3)
     if lx is None:
         lx = x1 - 8
     if d in (2, 3):
         near = 1 if d == 3 else -1
-        x = x1 + 2 if near > 0 else x1 - 6          # ngoài vạt áo, phía trước
-        cv.vr(x, waist + 3, waist + 8, blade)       # lưỡi 1px
-        cv.px(x, waist + 8, bl)                     # mũi sáng
-        cv.hr(x - 1, x, waist + 2, grip)            # hộ thủ nối bàn tay
-        cv.px(x, waist + 1, shade(grip, .8))        # chuôi
+        hx = x1 + 1 if near > 0 else lx
+        cv.px(hx, waist + 3, mix(p['skin'], p['sd'], .3))
+        cv.px(hx + near, waist + 3, grip)
+        for i in range(5):
+            x = hx + near * (1 + i)
+            y = waist + 4 + i
+            cv.px(x, y, dark)
+            cv.px(x + near, y, edge if i < 4 else bl)
         return
-    hy = waist + 2                                  # hàng bàn tay
-    for ax, sgn in ((lx, -1), (x1 + 1, 1)):
-        cv.px(ax, hy + 1, shade(grip, .8))          # hộ thủ dưới tay
-        for i in range(4):
-            x, y = ax + sgn * (i + 1), hy + 2 + i
-            cv.px(x, y, mix(blade, deep(blade), .45))                # sống lưỡi
-            cv.px(x, y + 1, mix(blade, bl, .18) if i < 2 else bl)    # thân lưỡi
-        cv.px(ax + sgn * 4, hy + 6, mix(bl, blade, .45))             # mũi lưỡi
+    for hx, sgn in ((lx, -1), (x1 + 1, 1)):
+        cv.px(hx, waist + 3, mix(p['skin'], p['sd'], .3))     # bàn tay (trùng tay áo)
+        cv.px(hx + sgn, waist + 3, grip)                      # hộ thủ
+        for i in range(6):
+            x = hx + sgn * (1 + i)
+            y = waist + 4 + i
+            cv.px(x, y, dark)                                 # sống lưỡi
+            cv.px(x, y + 1, edge if i < 5 else bl)            # thân lưỡi
 
 
 def dying(cv, st, d, phase):

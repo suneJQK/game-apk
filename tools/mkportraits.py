@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image, ImageDraw, ImageFilter
 
 import spritelib as S
+import mini
 from mini import render_mini
 from styles import HEROES, LOOKS, NPC
 from mkchar import merge_look, merge
@@ -28,7 +29,7 @@ def big(st):
 
 def face(st, path):
     im = big(st)
-    src = im.crop((3, 0, 17, 14)).convert('RGBA')      # vuông 14x14: đầu + vai
+    src = im.crop((mini.OX + 2, 0, mini.OX + 16, 14)).convert('RGBA')   # 14x14: đầu + vai
     card = Image.new('RGBA', (38, 38), (12, 22, 34, 255))
     card.alpha_composite(src.resize((38, 38), Image.NEAREST), (0, 0))
     d = ImageDraw.Draw(card)
@@ -38,9 +39,9 @@ def face(st, path):
 
 def art(st, path, tint=(90, 120, 160)):
     im = big(st)
-    src = im.crop((0, 0, im.width, im.height)).convert('RGBA')
-    sc = 15
-    bigim = src.resize((src.width * sc, src.height * sc), Image.NEAREST)
+    src = im.crop(im.getbbox() or (0, 0, im.width, im.height)).convert('RGBA')
+    sc = min(300 / src.width, 356 / src.height)
+    bigim = src.resize((int(src.width * sc), int(src.height * sc)), Image.NEAREST)
     card = Image.new('RGBA', (320, 420), (9, 17, 26, 255))
     glow = Image.new('RGBA', (320, 420), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
