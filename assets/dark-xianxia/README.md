@@ -16,12 +16,13 @@ nội dung sang hắc đạo tu chân và ép toàn bộ màu về một bảng 
 
 | Nhóm | Số lượng | Ghi chú |
 |---|---|---|
-| Nhân vật | 7 nhân vật · **161 frame** | mỗi hướng một sheet, `1x` + `@2x` |
+| Nhân vật | 7 nhân vật · **196 frame** | mỗi hướng một sheet, `1x` + `@2x` |
 | Hướng nhìn | **4 hướng** (↓ ← → ↑) cho 4 nhân vật người + boss; **3 hướng** cho 2 yêu thú; 1 hướng cho Hồn Đăng | trái = lật ngang từ phải |
 | Charset 4 hướng | 7 sheet, layout 4 hàng × N cột | dùng trực tiếp cho engine |
 | Avatar UI | 7 ô 48×48 + 1 sheet `@4x` | khung bo góc kiểu ảnh mẫu |
 | Chân dung hội thoại | 1 bust 128px (+ `@2x`) | Huyết Kiếm Tu |
 | Linh khí | 9 icon 32×32 + sheet | |
+| Hành động | **5 clip/hướng**: đứng thở, đứng im, thở, đi/chạy, tấn công | xem mục 4 |
 | GIF xem trước | 7 GIF chính + 6 GIF "4 hướng" | |
 | Dữ liệu | `atlas.json`, `characters.json`, `palette.json` | |
 | Gallery | `index.html` | đổi hướng + đổi clip ngay trên web |
@@ -39,11 +40,11 @@ assets/dark-xianxia/
 │   ├── characters.json              # roster, lore, stats
 │   └── palette.json                 # bảng màu dùng chung
 ├── sprites/<id>/
-│   ├── <id>-down-sheet.png          # ↓ nhìn xuống toàn bộ frame (1 hàng)
+│   ├── <id>-down-sheet.png          # ↓ toàn bộ frame của hướng đó (1 hàng)
 │   ├── <id>-up-sheet.png            # ↑ quay lưng
 │   ├── <id>-right-sheet.png         # → nghiêng phải
 │   ├── <id>-left-sheet.png          # ← lật từ phải
-│   ├── <id>-<dir>-<clip>.png        # từng clip rời (idle / walk / hover / hop)
+│   ├── <id>-<dir>-<clip>.png        # từng clip rời (stand/breath/idle/walk/attack…)
 │   ├── <id>-charset4.png            # 4 hàng: ↓ ← → ↑ (RPG charset)
 │   ├── <id>-sheet.png               # alias = hướng chính (tương thích bản cũ)
 │   └── …@2x.png                     # mọi file đều có bản phóng 2x
@@ -68,17 +69,49 @@ assets/dark-xianxia/
 
 | id | frame | ↓ down | ← left | → right | ↑ up |
 |---|---|---|---|---|---|
-| `kiem-tu` | 32×68 | 5f · idle, walk | 5f · idle, walk | 5f · idle, walk | 5f · idle, walk |
-| `quy-nu-tu` | 49×68 | 6f · idle, hover | 6f · idle, hover | 6f · idle, hover | 6f · idle, hover |
-| `ma-ton` | 126×114 | 5f · idle, walk | 5f · idle, walk | 5f · idle, walk | 4f · idle, walk |
-| `cuong-thi` | 32×68 | 5f · idle, hop | 6f · idle, hop | 6f · idle, hop | 6f · idle, hop |
-| `yeu-lang` | 101×62 | 3f · walk | 5f · walk | 5f · walk | — |
-| `yeu-ho` | 42×52 | 5f · walk | 5f · trot | 5f · trot | — |
-| `hon-dang` | 52×56 | 4f · hover | — | — | — |
+| `kiem-tu` | 36×68 | 5 clip | 5 clip | 5 clip | 5 clip |
+| `quy-nu-tu` | 70×68 | 5 clip | 4 clip | 4 clip | 4 clip |
+| `ma-ton` | 150×114 | 5 clip | 5 clip | 5 clip | 4 clip |
+| `cuong-thi` | 32×68 | 4 clip | 4 clip | 4 clip | 4 clip |
+| `yeu-lang` | 101×62 | 4 clip | 3 clip | 3 clip | — |
+| `yeu-ho` | 47×52 | 4 clip | 3 clip | 3 clip | — |
+| `hon-dang` | 55×56 | 5 clip | — | — | — |
 
 ---
 
-## 4. Nhân vật
+## 4. Bộ hành động (animation clip)
+
+Mỗi hướng nhìn đều phát lại được 5 hành động sau (tên clip dùng trong
+`atlas.json`, nhãn tiếng Việt dùng cho UI):
+
+| clip | Nhãn UI | Frame | fps gợi ý | Nội dung | Có ở hướng nào |
+|---|---|---|---|---|---|
+| `stand` | Đứng im | 1 | 1 | đứng yên tuyệt đối (frame idle đầu) | tất cả |
+| `breath` | Thở | 2 | 3 | idle + frame thở (thân trên nhích lên 1px) | tất cả |
+| `idle` | Đứng thở | 2–3 | 4 | nhịp thở/dao động gốc của nhân vật | tất cả |
+| `walk` / `trot` / `hop` / `hover` | Đi bộ / Chạy / Nhảy / Lượn | 3–5 | 9–11 | di chuyển | tất cả trừ hướng thiếu art |
+| `attack` | Tấn công | 5 | 13 | đòn đánh 5 pose: lấy đà → vung → trúng → thu về | ↓ và → ← của người/boss, ↓ của yêu thú & hồn đăng |
+
+Ghi chú:
+
+* `stand` và `breath` được **sinh tự động** từ frame idle của từng hướng (không
+  tốn art mới): `breath` = frame idle + bản dịch thân trên lên 1px, nên chuyển
+  `stand → breath → walk` không bị giật.
+* `attack` là art sinh riêng, ghép nối tiếp vào cuối sheet của hướng đó — nên
+  index frame trong `atlas.json` đã tính sẵn, dùng `clips.attack.frames`.
+* Hướng `left` của mọi nhân vật là lật của `right`, gồm cả `attack`.
+* Nếu một hướng không có `attack` (ví dụ `quy-nu-tu` hướng ↑), engine nên fallback
+  về `attack` của hướng `down` (đòn đánh chính diện) — nhân vật vẫn đánh được.
+
+### Đọc fps trong code
+
+```js
+const d = atlas.characters['kiem-tu'].directions['down'];
+const clip = d.clips['attack'];        // {frames:[…], count:5, fps:13, label:'Tấn công'}
+// thời lượng 1 frame = 1000 / clip.fps  (ms)
+```
+
+## 5. Nhân vật
 
 | Nhân vật | Vai trò | Hệ | Độ hiếm |
 |---|---|---|---|
@@ -95,7 +128,7 @@ Trấn Hồn Phù, Độc Châm Túi, Oán Hồn Châu, Huyết Liên, Chiêu H�
 
 ---
 
-## 5. Charset 4 hướng (khuyến nghị cho game top-down)
+## 6. Charset 4 hướng (khuyến nghị cho game top-down)
 
 `sprites/<id>/<id>-charset4.png` — lưới **4 hàng × N cột**, mỗi ô đúng
 `frame_w × frame_h`:
@@ -113,7 +146,7 @@ thước ô luôn cố định. Thông tin hàng/cột nằm ở
 
 ---
 
-## 6. Dùng trong code
+## 7. Dùng trong code
 
 ### JavaScript / Canvas
 
@@ -175,7 +208,7 @@ tex.region = Rect2(Vector2(f * 32, 0), Vector2(32, 68))  # 32x68 = frame_w x fra
 
 ---
 
-## 7. Sinh lại / mở rộng
+## 8. Sinh lại / mở rộng
 
 ```bash
 python -m venv .venv && .venv/bin/pip install pillow numpy scipy
@@ -200,18 +233,23 @@ Thêm hướng mới: thêm ảnh strip nền magenta vào `.work/raw/`, khai b�
 
 ---
 
-## 8. Ghi chú & phần còn thiếu
+## 9. Ghi chú & phần còn thiếu
 
-* Giới hạn 10 ảnh sinh mỗi lượt, nên lượt này bổ sung được: **up + right cho 4
-  nhân vật người/boss**, **down (chính diện) cho 2 yêu thú**. Vẫn còn thiếu:
-  * `yeu-lang`, `yeu-ho`: hướng **up** (chỉ có down + phải/trái).
-  * Clip **attack / hurt / death** cho mọi nhân vật.
+* Giới hạn 10 ảnh sinh mỗi lượt. Đã có: **4 hướng** cho 4 nhân vật người/boss,
+  **3 hướng** cho 2 yêu thú, **attack** cho 6/7 nhân vật.
+* Còn thiếu:
+  * `cuong-thi`: clip **attack** (lượt sinh ảnh đã hết hạn mức, bị chặn nội dung
+    1 lần) — chỉ có idle/hop/stand/breath.
+  * `attack` cho các hướng còn lại: `quy-nu-tu` (↑←→), `ma-ton` (↑),
+    `yeu-lang` / `yeu-ho` (←→).
+  * Clip **hurt** (trúng đòn) và **death** (gục ngã) — đã khai báo tên + fps
+    trong `CLIP_LABEL`/`CLIP_FPS` của `tools/build_assets.py`, chưa có art.
+  * Hướng **↑** cho `yeu-lang`, `yeu-ho`; đủ 4 hướng cho `hon-dang`.
   * Chân dung bust cho 6 nhân vật còn lại.
-* `yeu-lang` hướng down chỉ giữ 3 frame sạch (2 pose còn lại trong ảnh nguồn là
-  góc nghiêng, không dùng) — nên sinh lại nếu cần vòng đi mượt hơn.
-* `ma-ton` hướng up giữ 4/6 frame (các pose trong ảnh nguồn chồng lên nhau).
-* `cuong-thi` hướng right do model vẽ hơi chính diện; dùng được nhưng chưa phải
-  profile chuẩn.
+* Chất lượng art cần sinh lại khi rảnh lượt: `kiem-tu` attack (pose hơi mảnh),
+  `yeu-lang` attack + hướng down (chi tiết vảy bị bết ở 60px).
+* `ma-ton` hướng ↑ giữ 4/6 frame; `yeu-lang` hướng ↓ giữ 3/5 frame (pose nguồn
+  chồng nhau / lệch góc).
 * `source/` chứa ảnh gốc độ phân giải cao đã tách nền — dùng để cắt thêm icon,
   đạo cụ hoặc xuất lại tỉ lệ khác.
 * Toàn bộ asset sinh tự động, dùng thoải mái cho dự án cá nhân và thương mại.

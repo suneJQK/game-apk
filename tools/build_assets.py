@@ -78,6 +78,8 @@ CHARACTERS = [
         id="kiem-tu", head=(0.45, 0.71, 0.05, 0.29), name="Tạ Vô Danh", title="Huyết Kiếm Tu",
         role="Kiếm tu · Phản đạo", element="Huyết", frames=5, slice="cols",
         height=66, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4, 1])],
+        append=[dict(stem="kiem-tu-atk-down", frames=5, slice="equal", trim=0.90,
+                     clips=[("attack", [0, 1, 2, 3, 4])])],
         rarity="SSR",
         stats={"hp": 1180, "atk": 246, "def": 132, "spd": 168},
         lore="Kẻ duy nhất sống sót sau trận đồ môn Xích Vân. Hắn nuôi kiếm bằng "
@@ -90,6 +92,8 @@ CHARACTERS = [
         id="quy-nu-tu", head=(0.3, 0.76, 0.01, 0.27), name="Lam Yểm", title="Quỷ Nữ Tu",
         role="Âm dương sư · Triệu hồn", element="Quỷ", frames=6, slice="cols",
         height=66, anchor="foot", clips=[("idle", [0, 1, 2]), ("hover", [3, 4, 5])],
+        append=[dict(stem="quy-nu-tu-atk-down", frames=7, slice="cols", trim=1.0,
+                     keep=[0, 1, 3, 5, 6], clips=[("attack", [0, 1, 2, 3, 4])])],
         rarity="SSR",
         stats={"hp": 940, "atk": 212, "def": 96, "spd": 204},
         lore="Nàng chết một lần dưới đáy giếng Âm Tuyền, rồi tự mình bước ra. "
@@ -101,6 +105,8 @@ CHARACTERS = [
         id="ma-ton", head=(0.56, 0.86, 0.04, 0.3), name="Huyết Ma Tôn", title="Ma đoàn chi chủ",
         role="BOSS · Ma tu", element="Huyết", frames=5, slice="equal", trim=0.9,
         height=112, anchor="foot", clips=[("idle", [0, 1]), ("walk", [2, 3, 4])], avatar_zoom=1.12,
+        append=[dict(stem="ma-ton-atk-down", frames=5, slice="vor",
+                     clips=[("attack", [0, 1, 2, 3, 4])])],
         rarity="BOSS",
         stats={"hp": 24000, "atk": 760, "def": 540, "spd": 84},
         lore="Hắn nuốt chửng chín ngọn núi tu hành để luyện thành Ma Thai. Bộ "
@@ -144,6 +150,8 @@ CHARACTERS = [
         id="hon-dang", head=(0.06, 0.94, 0.02, 0.64), name="Hồn Đăng", title="Đèn Lồng Thâu Hồn",
         role="Âm linh · Trôi nổi", element="Hồn", frames=4, slice="cols",
         height=54, anchor="center", clips=[("hover", [0, 1, 2, 3])],
+        append=[dict(stem="hon-dang-atk-down", frames=5, slice="equal", trim=0.90,
+                     clips=[("attack", [0, 1, 2, 3, 4])])],
         rarity="R",
         stats={"hp": 420, "atk": 168, "def": 58, "spd": 150},
         lore="Ngọn đèn của người đưa tang bị bỏ lại giữa nghĩa địa. Ba trăm năm "
@@ -184,9 +192,13 @@ DIR_ORDER = ["down", "left", "right", "up"]
 VIEWS_EXTRA = {
     "kiem-tu": [
         dict(dir="up", stem="kiem-tu-up", frames=5,
-             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
+             append=[dict(stem="kiem-tu-atk-up", frames=5, slice="equal", trim=0.88,
+                          clips=[("attack", [0, 1, 2, 3, 4])])]),
         dict(dir="right", stem="kiem-tu-right", frames=5, slice="equal", trim=0.88,
-             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
+             append=[dict(stem="kiem-tu-atk-right", frames=5, slice="equal", trim=0.88,
+                          clips=[("attack", [0, 1, 2, 3, 4])])]),
     ],
     "quy-nu-tu": [
         dict(dir="up", stem="quy-nu-tu-up", frames=6,
@@ -198,7 +210,9 @@ VIEWS_EXTRA = {
         dict(dir="up", stem="ma-ton-up", frames=6, slice="equal", trim=0.94,
              keep=[0, 2, 3, 5], clips=[("idle", [0, 1]), ("walk", [2, 3])]),
         dict(dir="right", stem="ma-ton-right", frames=5, slice="equal", trim=0.86,
-             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])]),
+             clips=[("idle", [0, 1]), ("walk", [2, 3, 4])],
+             append=[dict(stem="ma-ton-atk-right", frames=5, slice="vor",
+                          clips=[("attack", [0, 1, 2, 3, 4])])]),
     ],
     "cuong-thi": [
         dict(dir="up", stem="cuong-thi-up", frames=6,
@@ -209,11 +223,15 @@ VIEWS_EXTRA = {
     # quadrupeds: the newly generated front view + the original side strip
     "yeu-lang": [
         dict(dir="down", stem="yeu-lang-down", frames=5, slice="equal", trim=0.92,
-             keep=[0, 2, 4], clips=[("walk", [0, 1, 2])]),
+             keep=[0, 2, 4], clips=[("walk", [0, 1, 2])],
+             append=[dict(stem="yeu-lang-atk-down", frames=5, slice="cols",
+                          clips=[("attack", [0, 1, 2, 3, 4])])]),
     ],
     "yeu-ho": [
         dict(dir="down", stem="yeu-ho-down", frames=5,
-             clips=[("walk", [0, 1, 2, 3, 4])]),
+             clips=[("walk", [0, 1, 2, 3, 4])],
+             append=[dict(stem="yeu-ho-atk-down", frames=5, slice="cols",
+                          clips=[("attack", [0, 1, 2, 3, 4])])]),
     ],
 }
 
@@ -330,6 +348,13 @@ def slice_frames(img: Image.Image, count: int, method: str, char_trim: float = 1
         print(f"    ! {len(segs)} column segments for {count} frames -> equal split")
         step = w / count
         return [(int(i * step), 0, int((i + 1) * step), img.height) for i in range(count)]
+
+    if method == "vor":
+        # weapons / capes reach across the gap into the neighbour's cell, so give
+        # every pose the whole gap up to the midpoint instead of its own columns
+        bounds = [0] + [(segs[i][1] + segs[i + 1][0]) // 2
+                        for i in range(len(segs) - 1)] + [w]
+        segs = list(zip(bounds[:-1], bounds[1:]))
 
     boxes = []
     for l, r in segs:
@@ -478,6 +503,15 @@ def recenter(frame: Image.Image, fw: int, fh: int, FW: int, FH: int, anchor: str
     return canvas
 
 
+def breath_frame(frame: Image.Image, ratio: float = 0.56) -> Image.Image:
+    """Lift the upper body by 1px -> a cheap, clean breathing frame."""
+    a = np.array(frame)
+    line = max(3, int(a.shape[0] * ratio))
+    top, bottom = a[:line], a[line:]
+    top = np.concatenate([top[:1], top[:-1]], axis=0)
+    return Image.fromarray(np.concatenate([top, bottom], axis=0), "RGBA")
+
+
 def charset_sheet(views: dict, order: list, fw: int, fh: int):
     """Classic 4-row RPG charset: one row per direction, frames left to right."""
     rows = [d for d in order if d in views and views[d]["frames"]]
@@ -580,21 +614,46 @@ def main():
         specs = [dict(dir=PRIMARY_DIR.get(cid, "down"), stem=cid,
                       frames=char["frames"], slice=char["slice"],
                       trim=char.get("trim", 1.0),
-                      clips=[(n, list(i)) for n, i in char["clips"]])]
+                      clips=[(n, list(i)) for n, i in char["clips"]],
+                      append=[dict(a) for a in char.get("append", [])])]
         specs += [dict(d) for d in VIEWS_EXTRA.get(cid, [])]
+
+        def cut(stem, n, method, trim, keep):
+            art = load_art(raw_path(stem))
+            save(art, OUT / "source" / f"{stem}-source.png")
+            boxes = [bbox_of(art, b) for b in slice_frames(art, n, method, trim)]
+            if keep:
+                boxes = [boxes[i] for i in keep]
+            frames, fw, fh = normalise_frames(art, boxes, char)
+            return art, boxes, frames, fw, fh
 
         views = {}
         for spec in specs:
-            art = load_art(raw_path(spec["stem"]))
-            save(art, OUT / "source" / f"{spec['stem']}-source.png")
-            boxes = slice_frames(art, spec["frames"], spec.get("slice", "cols"),
-                                 spec.get("trim", 1.0))
-            boxes = [bbox_of(art, b) for b in boxes]
-            if spec.get("keep"):
-                boxes = [boxes[i] for i in spec["keep"]]
-            frames, fw, fh = normalise_frames(art, boxes, char)
-            views[spec["dir"]] = dict(frames=frames, fw=fw, fh=fh,
-                                      clips=spec["clips"], art=art, boxes=boxes)
+            # a direction == the base strip (idle/walk) + any extra strips
+            # (attack poses, ...) that share the same cell
+            groups = []
+            art, boxes, frames, fw, fh = cut(
+                spec["stem"], spec["frames"], spec.get("slice", "cols"),
+                spec.get("trim", 1.0), spec.get("keep"))
+            groups.append((frames, fw, fh))
+            clips = [(n, list(i)) for n, i in spec["clips"]]
+
+            for ex in spec.get("append", []):
+                _, _, f2, w2, h2 = cut(ex["stem"], ex["frames"],
+                                        ex.get("slice", "equal"),
+                                        ex.get("trim", 1.0), ex.get("keep"))
+                offset = sum(len(g[0]) for g in groups)
+                groups.append((f2, w2, h2))
+                for n, idxs in ex["clips"]:
+                    clips.append((n, [i + offset for i in idxs]))
+
+            vfw, vfh = max(g[1] for g in groups), max(g[2] for g in groups)
+            merged = []
+            for gf, gw, gh in groups:
+                merged += [recenter(f, gw, gh, vfw, vfh, char["anchor"]) for f in gf]
+
+            views[spec["dir"]] = dict(frames=merged, fw=vfw, fh=vfh,
+                                      clips=clips, art=art, boxes=boxes)
 
         # ---- 2. left = mirror of right ------------------------------------
         if "right" in views:
@@ -612,8 +671,23 @@ def main():
             v["frames"] = [recenter(f, v["fw"], v["fh"], FW, FH, char["anchor"])
                            for f in v["frames"]]
 
+        # ---- 3b. derived idle actions: stand still + breathe --------------
+        for v in views.values():
+            names = [n for n, _ in v["clips"]]
+            base = 0
+            for wish in ("idle", "hover", "walk", "trot", "hop"):
+                if wish in names:
+                    base = v["clips"][names.index(wish)][1][0]
+                    break
+            v["frames"].append(breath_frame(v["frames"][base]))
+            bp = len(v["frames"]) - 1
+            v["clips"] += [("stand", [base]), ("breath", [base, bp])]
+
         # ---- 4. write sheets, clips, charset ------------------------------
         cdir = OUT / "sprites" / cid
+        for v in views.values():
+            v["clips"].sort(key=lambda c: CLIP_ORDER.index(c[0])
+                            if c[0] in CLIP_ORDER else 99)
         atlas_dirs = {}
         for d, v in views.items():
             base = f"{cid}-{d}"
@@ -624,7 +698,9 @@ def main():
                 sub = [v["frames"][i] for i in idxs]
                 save(sheet(sub, 1), cdir / f"{base}-{clip_name}.png")
                 save(sheet(sub, DISPLAY), cdir / f"{base}-{clip_name}@2x.png")
-                clips[clip_name] = dict(frames=idxs, count=len(idxs), fps=8)
+                clips[clip_name] = dict(frames=idxs, count=len(idxs),
+                                        fps=CLIP_FPS.get(clip_name, 8),
+                                        label=CLIP_LABEL.get(clip_name, clip_name))
             atlas_dirs[d] = dict(
                 sheet=f"sprites/{cid}/{base}-sheet.png",
                 sheet2x=f"sprites/{cid}/{base}-sheet@2x.png",
@@ -645,8 +721,15 @@ def main():
              cdir / f"{cid}-charset4@2x.png")
 
         # ---- 5. animated previews ----------------------------------------
+        def pick(v):
+            names = [n for n, _ in v["clips"]]
+            for wish in ("walk", "trot", "hover", "idle", "attack"):
+                if wish in names:
+                    return v["clips"][names.index(wish)][1]
+            return v["clips"][0][1]
+
         pv = views[primary]
-        longest = max(pv["clips"], key=lambda c: len(c[1]))
+        longest = ("", pick(pv))
         gif_preview([pv["frames"][i] for i in longest[1]],
                     OUT / "preview" / f"{cid}.gif")
         if len(views) > 1:
@@ -655,8 +738,7 @@ def main():
                 if d not in views:
                     continue
                 v = views[d]
-                clip = max(v["clips"], key=lambda c: len(c[1]))[1]
-                seq += [v["frames"][i] for i in clip] * 2
+                seq += [v["frames"][i] for i in pick(v)] * 2
             gif_preview(seq, OUT / "preview" / f"{cid}-4dir.gif", scale=3, fps=8)
 
         # ---- 6. avatar & data --------------------------------------------
@@ -882,6 +964,19 @@ def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+CLIP_LABEL = {
+    "idle": "Đứng thở", "stand": "Đứng im", "breath": "Thở",
+    "walk": "Đi bộ", "run": "Chạy", "trot": "Chạy", "hop": "Nhảy",
+    "hover": "Lượn", "attack": "Tấn công", "hurt": "Trúng đòn",
+    "death": "Gục ngã",
+}
+CLIP_ORDER = ["idle", "stand", "breath", "walk", "run", "trot", "hop",
+              "hover", "attack", "hurt", "death"]
+CLIP_FPS = {
+    "idle": 4, "stand": 1, "breath": 3, "walk": 10, "run": 13, "trot": 11,
+    "hop": 9, "hover": 8, "attack": 13, "hurt": 10, "death": 7,
+}
+
 DIR_LABEL = {"down": "↓", "left": "←", "right": "→", "up": "↑"}
 DIR_TITLE = {"down": "Nhìn xuống", "left": "Sang trái", "right": "Sang phải", "up": "Quay lưng"}
 
@@ -950,6 +1045,8 @@ def build_gallery(chars, items, av_sheet: Image.Image):
         frame=FRAME,
         order=DIR_ORDER,
         labels=DIR_LABEL,
+        cliplabels=CLIP_LABEL,
+        clipfps=CLIP_FPS,
         frames={c["id"]: [c["frame_w"], c["frame_h"]] for c in chars},
         views={c["id"]: c["views"] for c in chars},
         primary={c["id"]: c["primary"] for c in chars},

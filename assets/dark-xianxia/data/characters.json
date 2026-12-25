@@ -131,7 +131,7 @@
         "Hút máu",
         "Đơn thể"
       ],
-      "frame_w": 32,
+      "frame_w": 36,
       "frame_h": 68,
       "dirs": [
         "down",
@@ -140,7 +140,7 @@
         "up"
       ],
       "primary": "down",
-      "total_frames": 20,
+      "total_frames": 44,
       "views": {
         "down": {
           "sheet": "sprites/kiem-tu/kiem-tu-down-sheet@2x.png",
@@ -149,11 +149,25 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4,
               1
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         },
@@ -164,10 +178,24 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         },
@@ -178,10 +206,24 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         },
@@ -192,10 +234,24 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         }
@@ -227,7 +283,7 @@
         "Triệu hồi",
         "Khống chế"
       ],
-      "frame_w": 49,
+      "frame_w": 70,
       "frame_h": 68,
       "dirs": [
         "down",
@@ -236,7 +292,7 @@
         "up"
       ],
       "primary": "down",
-      "total_frames": 24,
+      "total_frames": 33,
       "views": {
         "down": {
           "sheet": "sprites/quy-nu-tu/quy-nu-tu-down-sheet@2x.png",
@@ -246,10 +302,24 @@
               1,
               2
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              11
+            ],
             "hover": [
               3,
               4,
               5
+            ],
+            "attack": [
+              6,
+              7,
+              8,
+              9,
+              10
             ]
           }
         },
@@ -259,6 +329,13 @@
             "idle": [
               0,
               1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              6
             ],
             "hover": [
               2,
@@ -275,6 +352,13 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              6
+            ],
             "hover": [
               2,
               3,
@@ -289,6 +373,13 @@
             "idle": [
               0,
               1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              6
             ],
             "hover": [
               2,
@@ -326,7 +417,7 @@
         "Diện rộng",
         "Cuồng nộ"
       ],
-      "frame_w": 126,
+      "frame_w": 150,
       "frame_h": 114,
       "dirs": [
         "down",
@@ -335,7 +426,7 @@
         "up"
       ],
       "primary": "down",
-      "total_frames": 19,
+      "total_frames": 38,
       "views": {
         "down": {
           "sheet": "sprites/ma-ton/ma-ton-down-sheet@2x.png",
@@ -344,10 +435,24 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         },
@@ -357,6 +462,13 @@
             "idle": [
               0,
               1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              4
             ],
             "walk": [
               2,
@@ -371,10 +483,24 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         },
@@ -385,10 +511,24 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         }
@@ -429,7 +569,7 @@
         "up"
       ],
       "primary": "down",
-      "total_frames": 23,
+      "total_frames": 27,
       "views": {
         "down": {
           "sheet": "sprites/cuong-thi/cuong-thi-down-sheet@2x.png",
@@ -437,6 +577,13 @@
             "idle": [
               0,
               1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
             ],
             "hop": [
               2,
@@ -451,6 +598,13 @@
             "idle": [
               0,
               1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              6
             ],
             "hop": [
               2,
@@ -467,6 +621,13 @@
               0,
               1
             ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              6
+            ],
             "hop": [
               2,
               3,
@@ -481,6 +642,13 @@
             "idle": [
               0,
               1
+            ],
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              6
             ],
             "hop": [
               2,
@@ -526,11 +694,18 @@
         "right"
       ],
       "primary": "right",
-      "total_frames": 13,
+      "total_frames": 21,
       "views": {
         "right": {
           "sheet": "sprites/yeu-lang/yeu-lang-right-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
+            ],
             "walk": [
               0,
               1,
@@ -543,16 +718,37 @@
         "down": {
           "sheet": "sprites/yeu-lang/yeu-lang-down-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              8
+            ],
             "walk": [
               0,
               1,
               2
+            ],
+            "attack": [
+              3,
+              4,
+              5,
+              6,
+              7
             ]
           }
         },
         "left": {
           "sheet": "sprites/yeu-lang/yeu-lang-left-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
+            ],
             "walk": [
               0,
               1,
@@ -590,7 +786,7 @@
         "Né tránh",
         "Choáng"
       ],
-      "frame_w": 42,
+      "frame_w": 47,
       "frame_h": 52,
       "dirs": [
         "down",
@@ -598,11 +794,18 @@
         "right"
       ],
       "primary": "right",
-      "total_frames": 15,
+      "total_frames": 23,
       "views": {
         "right": {
           "sheet": "sprites/yeu-ho/yeu-ho-right-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
+            ],
             "trot": [
               0,
               1,
@@ -615,18 +818,39 @@
         "down": {
           "sheet": "sprites/yeu-ho/yeu-ho-down-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              10
+            ],
             "walk": [
               0,
               1,
               2,
               3,
               4
+            ],
+            "attack": [
+              5,
+              6,
+              7,
+              8,
+              9
             ]
           }
         },
         "left": {
           "sheet": "sprites/yeu-ho/yeu-ho-left-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              5
+            ],
             "trot": [
               0,
               1,
@@ -664,22 +888,36 @@
         "Hút hồn",
         "Yếu máu"
       ],
-      "frame_w": 52,
+      "frame_w": 55,
       "frame_h": 56,
       "dirs": [
         "down"
       ],
       "primary": "down",
-      "total_frames": 4,
+      "total_frames": 10,
       "views": {
         "down": {
           "sheet": "sprites/hon-dang/hon-dang-down-sheet@2x.png",
           "clips": {
+            "stand": [
+              0
+            ],
+            "breath": [
+              0,
+              9
+            ],
             "hover": [
               0,
               1,
               2,
               3
+            ],
+            "attack": [
+              4,
+              5,
+              6,
+              7,
+              8
             ]
           }
         }

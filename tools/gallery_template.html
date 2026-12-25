@@ -321,7 +321,7 @@ document.querySelectorAll('.card').forEach(card => {
     clipNames().forEach(name => {
       const b = document.createElement('button');
       b.className = 'clip' + (name === clip ? ' on' : '');
-      b.textContent = name;
+      b.textContent = (PACK.cliplabels && PACK.cliplabels[name]) || name;
       b.addEventListener('click', () => { clip = name; frame = 0; buildClipButtons(); start(); });
       clipsBox.appendChild(b);
     });
@@ -349,7 +349,7 @@ document.querySelectorAll('.card').forEach(card => {
     clearInterval(timer);
     sprite.style.backgroundImage = `url("${views[dir].sheet}")`;
     play();
-    timer = setInterval(play, 1000 / FPS);
+    timer = setInterval(play, 1000 / ((PACK.clipfps || {})[clip] || FPS));
   }
 
   clip = clipNames()[0];
