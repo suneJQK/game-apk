@@ -1,0 +1,560 @@
+{
+  "meta": {
+    "name": "Bộ tài nguyên nhân vật — Tiên Hiệp Hắc Ám",
+    "author": "Sinh tự động từ bộ ảnh mẫu pixel-art hiện có",
+    "frame_floor": 32,
+    "display_scale": 2,
+    "sheet_layout": "các frame xếp ngang trên một hàng; kích thước frame riêng cho từng nhân vật (xem frame_w/frame_h), neo dưới-giữa cho nhân vật đứng đất, giữa-giữa cho linh thể bay",
+    "anchor": "bottom-center (characters) / center (hon-dang)",
+    "notes": "mọi pixel đã ép về bảng màu chung; alpha nhị phân (0/255)",
+    "palette": [
+      {
+        "name": "ink",
+        "hex": "#0A0D12"
+      },
+      {
+        "name": "shadow",
+        "hex": "#161B24"
+      },
+      {
+        "name": "deep_blue",
+        "hex": "#232C42"
+      },
+      {
+        "name": "steel",
+        "hex": "#4E6376"
+      },
+      {
+        "name": "ash",
+        "hex": "#7E766C"
+      },
+      {
+        "name": "bone",
+        "hex": "#BFB5A6"
+      },
+      {
+        "name": "bone_light",
+        "hex": "#E8E1D3"
+      },
+      {
+        "name": "blood_dark",
+        "hex": "#380D14"
+      },
+      {
+        "name": "maroon",
+        "hex": "#5E1622"
+      },
+      {
+        "name": "crimson",
+        "hex": "#A82A38"
+      },
+      {
+        "name": "blood",
+        "hex": "#D8504A"
+      },
+      {
+        "name": "violet_dark",
+        "hex": "#241A35"
+      },
+      {
+        "name": "violet",
+        "hex": "#5F4589"
+      },
+      {
+        "name": "violet_light",
+        "hex": "#AE97D2"
+      },
+      {
+        "name": "jade_dark",
+        "hex": "#23463A"
+      },
+      {
+        "name": "jade",
+        "hex": "#4C8A65"
+      },
+      {
+        "name": "jade_light",
+        "hex": "#95AE97"
+      },
+      {
+        "name": "cyan",
+        "hex": "#79BFD2"
+      },
+      {
+        "name": "gold_dark",
+        "hex": "#9A7734"
+      },
+      {
+        "name": "gold",
+        "hex": "#C9A24A"
+      },
+      {
+        "name": "gold_light",
+        "hex": "#E9CE8B"
+      }
+    ]
+  },
+  "characters": {
+    "kiem-tu": {
+      "sheet": "sprites/kiem-tu/kiem-tu-sheet.png",
+      "frame_w": 32,
+      "frame_h": 68,
+      "count": 5,
+      "clips": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "count": 2,
+          "fps": 8
+        },
+        "walk": {
+          "frames": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "count": 4,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        }
+      ]
+    },
+    "quy-nu-tu": {
+      "sheet": "sprites/quy-nu-tu/quy-nu-tu-sheet.png",
+      "frame_w": 49,
+      "frame_h": 68,
+      "count": 6,
+      "clips": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "count": 3,
+          "fps": 8
+        },
+        "hover": {
+          "frames": [
+            3,
+            4,
+            5
+          ],
+          "count": 3,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 49,
+          "h": 68
+        },
+        {
+          "x": 49,
+          "y": 0,
+          "w": 49,
+          "h": 68
+        },
+        {
+          "x": 98,
+          "y": 0,
+          "w": 49,
+          "h": 68
+        },
+        {
+          "x": 147,
+          "y": 0,
+          "w": 49,
+          "h": 68
+        },
+        {
+          "x": 196,
+          "y": 0,
+          "w": 49,
+          "h": 68
+        },
+        {
+          "x": 245,
+          "y": 0,
+          "w": 49,
+          "h": 68
+        }
+      ]
+    },
+    "ma-ton": {
+      "sheet": "sprites/ma-ton/ma-ton-sheet.png",
+      "frame_w": 126,
+      "frame_h": 114,
+      "count": 5,
+      "clips": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "count": 2,
+          "fps": 8
+        },
+        "walk": {
+          "frames": [
+            2,
+            3,
+            4
+          ],
+          "count": 3,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 126,
+          "h": 114
+        },
+        {
+          "x": 126,
+          "y": 0,
+          "w": 126,
+          "h": 114
+        },
+        {
+          "x": 252,
+          "y": 0,
+          "w": 126,
+          "h": 114
+        },
+        {
+          "x": 378,
+          "y": 0,
+          "w": 126,
+          "h": 114
+        },
+        {
+          "x": 504,
+          "y": 0,
+          "w": 126,
+          "h": 114
+        }
+      ]
+    },
+    "cuong-thi": {
+      "sheet": "sprites/cuong-thi/cuong-thi-sheet.png",
+      "frame_w": 32,
+      "frame_h": 68,
+      "count": 5,
+      "clips": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "count": 2,
+          "fps": 8
+        },
+        "hop": {
+          "frames": [
+            2,
+            3,
+            4
+          ],
+          "count": 3,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        },
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 68
+        }
+      ]
+    },
+    "yeu-lang": {
+      "sheet": "sprites/yeu-lang/yeu-lang-sheet.png",
+      "frame_w": 78,
+      "frame_h": 48,
+      "count": 5,
+      "clips": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "count": 5,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 78,
+          "h": 48
+        },
+        {
+          "x": 78,
+          "y": 0,
+          "w": 78,
+          "h": 48
+        },
+        {
+          "x": 156,
+          "y": 0,
+          "w": 78,
+          "h": 48
+        },
+        {
+          "x": 234,
+          "y": 0,
+          "w": 78,
+          "h": 48
+        },
+        {
+          "x": 312,
+          "y": 0,
+          "w": 78,
+          "h": 48
+        }
+      ]
+    },
+    "yeu-ho": {
+      "sheet": "sprites/yeu-ho/yeu-ho-sheet.png",
+      "frame_w": 42,
+      "frame_h": 52,
+      "count": 5,
+      "clips": {
+        "trot": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "count": 5,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 42,
+          "h": 52
+        },
+        {
+          "x": 42,
+          "y": 0,
+          "w": 42,
+          "h": 52
+        },
+        {
+          "x": 84,
+          "y": 0,
+          "w": 42,
+          "h": 52
+        },
+        {
+          "x": 126,
+          "y": 0,
+          "w": 42,
+          "h": 52
+        },
+        {
+          "x": 168,
+          "y": 0,
+          "w": 42,
+          "h": 52
+        }
+      ]
+    },
+    "hon-dang": {
+      "sheet": "sprites/hon-dang/hon-dang-sheet.png",
+      "frame_w": 52,
+      "frame_h": 56,
+      "count": 4,
+      "clips": {
+        "hover": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 4,
+          "fps": 8
+        }
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 52,
+          "h": 56
+        },
+        {
+          "x": 52,
+          "y": 0,
+          "w": 52,
+          "h": 56
+        },
+        {
+          "x": 104,
+          "y": 0,
+          "w": 52,
+          "h": 56
+        },
+        {
+          "x": 156,
+          "y": 0,
+          "w": 52,
+          "h": 56
+        }
+      ]
+    }
+  },
+  "items": {
+    "sheet": "items/item-sheet.png",
+    "frame_w": 32,
+    "frame_h": 32,
+    "count": 9,
+    "ids": [
+      "huyet-nguyen-dan",
+      "ma-dien-ngoc-bai",
+      "huyet-ngan-kiem",
+      "huyet-sat-dao",
+      "tran-hon-phu",
+      "doc-cham-tui",
+      "oan-hon-chau",
+      "huyet-lien",
+      "chieu-hon-linh"
+    ],
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 32,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 64,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 96,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 128,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 160,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 224,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 256,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      }
+    ]
+  },
+  "portraits": {
+    "kiem-tu": {
+      "image": "portraits/kiem-tu-bust.png",
+      "size": 128
+    }
+  }
+}

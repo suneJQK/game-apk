@@ -1,0 +1,86 @@
+[
+  {
+    "name": "ink",
+    "hex": "#0A0D12"
+  },
+  {
+    "name": "shadow",
+    "hex": "#161B24"
+  },
+  {
+    "name": "deep_blue",
+    "hex": "#232C42"
+  },
+  {
+    "name": "steel",
+    "hex": "#4E6376"
+  },
+  {
+    "name": "ash",
+    "hex": "#7E766C"
+  },
+  {
+    "name": "bone",
+    "hex": "#BFB5A6"
+  },
+  {
+    "name": "bone_light",
+    "hex": "#E8E1D3"
+  },
+  {
+    "name": "blood_dark",
+    "hex": "#380D14"
+  },
+  {
+    "name": "maroon",
+    "hex": "#5E1622"
+  },
+  {
+    "name": "crimson",
+    "hex": "#A82A38"
+  },
+  {
+    "name": "blood",
+    "hex": "#D8504A"
+  },
+  {
+    "name": "violet_dark",
+    "hex": "#241A35"
+  },
+  {
+    "name": "violet",
+    "hex": "#5F4589"
+  },
+  {
+    "name": "violet_light",
+    "hex": "#AE97D2"
+  },
+  {
+    "name": "jade_dark",
+    "hex": "#23463A"
+  },
+  {
+    "name": "jade",
+    "hex": "#4C8A65"
+  },
+  {
+    "name": "jade_light",
+    "hex": "#95AE97"
+  },
+  {
+    "name": "cyan",
+    "hex": "#79BFD2"
+  },
+  {
+    "name": "gold_dark",
+    "hex": "#9A7734"
+  },
+  {
+    "name": "gold",
+    "hex": "#C9A24A"
+  },
+  {
+    "name": "gold_light",
+    "hex": "#E9CE8B"
+  }
+]

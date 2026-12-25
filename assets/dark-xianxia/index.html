@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ tài nguyên nhân vật — Tiên Hiệp Hắc Ám</title>
+<style>
+  :root{
+    --ink:#080a0e; --panel:#101520; --panel2:#151b28; --line:#222c3d;
+    --bone:#e8e1d3; --ash:#8f887c; --blood:#a82a38; --blood2:#d8504a;
+    --violet:#5f4589; --gold:#c9a24a; --jade:#4c8a65; --cyan:#79bfd2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--bone)}
+  body{
+    font-family:"Segoe UI",Inter,system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 600px at 12% -8%, rgba(168,42,56,.20), transparent 62%),
+      radial-gradient(900px 520px at 92% 4%, rgba(95,69,137,.20), transparent 60%),
+      radial-gradient(700px 700px at 50% 110%, rgba(76,138,101,.10), transparent 60%),
+      var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:52px 52px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 40%,transparent 90%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:56px 24px 96px}
+
+  header.hero{text-align:center;margin-bottom:64px}
+  .eyebrow{
+    font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:11px;letter-spacing:.34em;
+    text-transform:uppercase;color:var(--blood2);margin:0 0 20px
+  }
+  h1{
+    font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.02em;
+    font-size:clamp(32px,5.6vw,62px);line-height:1.06;margin:0 0 8px;
+  }
+  h1 em{font-style:normal;color:var(--blood2)}
+  .seal{
+    display:inline-block;margin:18px 0 6px;padding:4px 10px;border:1px solid var(--blood);
+    color:var(--blood2);font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+    font-family:ui-monospace,monospace
+  }
+  .lede{max-width:620px;margin:16px auto 0;color:var(--ash);font-size:15.5px}
+  .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .chip{
+    border:1px solid var(--line);background:rgba(21,27,40,.72);border-radius:2px;
+    padding:8px 14px;font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.08em;
+    color:var(--ash)
+  }
+  .chip b{color:var(--bone);font-weight:600}
+
+  h2{
+    font-family:Georgia,serif;font-weight:400;font-size:22px;letter-spacing:.04em;margin:0 0 4px;
+    display:flex;align-items:center;gap:14px
+  }
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .section-head{margin:72px 0 26px}
+  .section-head p{margin:0;color:var(--ash);font-size:13px;font-family:ui-monospace,monospace;letter-spacing:.06em}
+
+  /* ---------- character cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+  .card{
+    background:linear-gradient(180deg,rgba(21,27,40,.9),rgba(12,16,24,.94));
+    border:1px solid var(--line);border-radius:3px;overflow:hidden;
+    display:flex;flex-direction:column;transition:border-color .25s, transform .25s
+  }
+  .card:hover{border-color:#3a4a66;transform:translateY(-2px)}
+  .stage{
+    position:relative;height:244px;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 50% 78%, rgba(168,42,56,.20), transparent 58%),
+      linear-gradient(180deg,#0c1119,#0a0d13);
+    border-bottom:1px solid var(--line);overflow:hidden
+  }
+  .stage::after{
+    content:"";position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+    width:120px;height:13px;border-radius:50%;
+    background:radial-gradient(ellipse, rgba(0,0,0,.6), transparent 70%)
+  }
+  .sprite{
+    image-rendering:pixelated;
+    background-repeat:no-repeat;
+    background-position:0 0;
+    position:relative;z-index:2;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))
+  }
+  .stage[data-clip="hover"] .sprite, .stage[data-clip="trot"] .sprite{}
+  .rarity{
+    position:absolute;top:12px;right:12px;z-index:3;font-family:ui-monospace,monospace;
+    font-size:10px;letter-spacing:.18em;padding:3px 8px;border-radius:2px;
+    border:1px solid currentColor;background:rgba(8,10,14,.7)
+  }
+  .rarity.ssr{color:var(--gold)}
+  .rarity.sr{color:var(--violet-light,#ae97d2)}
+  .rarity.r{color:var(--cyan)}
+  .rarity.boss{color:var(--blood2)}
+  .count{
+    position:absolute;bottom:10px;left:12px;z-index:3;font-family:ui-monospace,monospace;
+    font-size:10px;letter-spacing:.1em;color:#5d6a80
+  }
+  .card-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .role{
+    margin:0;font-family:ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--blood2)
+  }
+  .card-body h3{margin:0;font-family:Georgia,serif;font-weight:400;font-size:23px;letter-spacing:.02em}
+  .pname{margin:-6px 0 0;color:var(--ash);font-size:13px;font-style:italic}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{
+    font-size:10.5px;font-family:ui-monospace,monospace;letter-spacing:.06em;
+    padding:2px 7px;border:1px solid var(--line);border-radius:2px;color:#8b96a8;background:#0d121b
+  }
+  .stats{display:flex;flex-direction:column;gap:5px;margin:4px 0 2px}
+  .stat{display:grid;grid-template-columns:34px 1fr 54px;align-items:center;gap:9px;font-family:ui-monospace,monospace;font-size:10px;color:#6f7c90}
+  .stat b{text-align:right;color:var(--bone);font-weight:600;font-size:10.5px}
+  .bar{height:4px;background:#0a0e15;border:1px solid #1b2433;border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blood),#e0713f)}
+  .stat:nth-child(2) .bar i{background:linear-gradient(90deg,#c9a24a,#e9ce8b)}
+  .stat:nth-child(3) .bar i{background:linear-gradient(90deg,#4e6376,#89a0b3)}
+  .stat:nth-child(4) .bar i{background:linear-gradient(90deg,#4c8a65,#95ae97)}
+  .lore{margin:6px 0 0;font-size:13px;color:#9aa3b1;min-height:76px}
+  .clips{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+  .clip{
+    font-family:ui-monospace,monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    background:#0d121b;color:#8b96a8;border:1px solid var(--line);border-radius:2px;
+    padding:5px 10px;cursor:pointer;transition:.2s
+  }
+  .clip:hover{color:var(--bone);border-color:#3a4a66}
+  .clip.on{background:rgba(168,42,56,.18);border-color:var(--blood);color:#f0c9c6}
+  .dls{display:flex;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #18202e}
+  .dls a{
+    color:#7f8b9d;font-family:ui-monospace,monospace;font-size:10.5px;letter-spacing:.06em;
+    text-decoration:none;border-bottom:1px dotted #2b3648;padding-bottom:1px
+  }
+  .dls a:hover{color:var(--blood2);border-color:var(--blood)}
+
+  /* ---------- items ---------- */
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px}
+  .item{
+    margin:0;display:flex;gap:12px;align-items:flex-start;
+    background:linear-gradient(180deg,#121824,#0c1017);
+    border:1px solid var(--line);border-radius:3px;padding:12px
+  }
+  .item img{
+    image-rendering:pixelated;width:56px;height:56px;flex:0 0 56px;
+    background:radial-gradient(circle at 50% 45%,#1a2230,transparent 70%);border-radius:3px
+  }
+  .item figcaption{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .item b{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+  .item .ir{font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.16em;color:var(--gold)}
+  .item.sr .ir{color:#ae97d2}.item.r .ir{color:var(--cyan)}
+  .item em{font-style:normal;font-size:11px;color:#7d8899;line-height:1.45}
+
+  /* ---------- avatar sheet / palette ---------- */
+  .panel{
+    background:linear-gradient(180deg,rgba(21,27,40,.85),rgba(11,15,22,.92));
+    border:1px solid var(--line);border-radius:3px;padding:22px
+  }
+  .avatars{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+  .avatars img{image-rendering:pixelated;width:256px;max-width:100%;border:1px solid #1c2431;border-radius:3px;background:#0a0d13;padding:8px}
+  .note{color:#7d8899;font-size:12.5px;max-width:520px;margin:0}
+  .note code{font-family:ui-monospace,monospace;color:var(--cyan);font-size:11.5px}
+  .sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:18px}
+  .sw{display:flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:10px;color:#7d8899}
+  .sw i{width:20px;height:20px;border-radius:2px;border:1px solid #26303f;flex:0 0 20px}
+  .sw b{color:#a9b3c1;font-weight:500;letter-spacing:.03em}
+  .sw span{margin-left:auto;font-size:9px;opacity:.6}
+
+  footer{margin-top:80px;padding-top:26px;border-top:1px solid var(--line);color:#5d6a80;font-size:11.5px;font-family:ui-monospace,monospace;letter-spacing:.05em;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  @media (max-width:640px){
+    .wrap{padding:36px 16px 64px}
+    .stage{height:168px}
+    .lore{min-height:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Pixel Art Character Pack · Tiên Hiệp Hắc Ám</p>
+    <h1>Bộ tài nguyên <em>nhân vật</em></h1>
+    <div class="seal">Hắc Đạo Tu Chân</div>
+    <p class="lede">
+      Dựng lại từ chính bộ ảnh mẫu pixel-art có sẵn: giữ nguyên ngôn ngữ hình khối
+      (pixel dày, viền mực đậm, bóng đổ phẳng, nền trong suốt) và chuyển toàn bộ
+      sang bảng màu hắc ám của thể loại tu tiên.
+    </p>
+    <div class="chips">
+      <span class="chip"><b>7</b> nhân vật</span>
+      <span class="chip"><b>9</b> linh khí</span>
+      <span class="chip">frame <b>32×32</b></span>
+      <span class="chip">bảng màu <b>21</b> màu</span>
+      <span class="chip">PNG trong suốt · <b>@1x/@2x</b></span>
+    </div>
+  </header>
+
+  <div class="section-head">
+    <h2>Nhân vật</h2>
+    <p>Bấm vào tên animation để đổi clip · sheet xếp ngang, mỗi frame 32px</p>
+  </div>
+  <section class="grid">
+      <article class="card" data-id="kiem-tu">
+        <div class="stage" data-clip="idle">
+          <div class="sprite"></div>
+          <span class="rarity ssr">SSR</span>
+          <span class="count">5 frames · Huyết</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Kiếm tu · Phản đạo</p>
+          <h3>Huyết Kiếm Tu</h3>
+          <p class="pname">Tạ Vô Danh</p>
+          <div class="tags"><span class="tag">Cận chiến</span><span class="tag">Hút máu</span><span class="tag">Đơn thể</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>1.180</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:32%"></i></div><b>246</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:24%"></i></div><b>132</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:63%"></i></div><b>168</b></div></div>
+          <p class="lore">Kẻ duy nhất sống sót sau trận đồ môn Xích Vân. Hắn nuôi kiếm bằng máu của chính mình, mỗi nhát chém lại cắt đi một phần thọ mệnh. Thiên hạ gọi hắn là Vô Danh, vì tên thật đã bị hắn tự tay khắc lên lưỡi kiếm rồi bẻ gãy.</p>
+          <div class="clips"><button class="clip" data-clip="idle">idle</button><button class="clip" data-clip="walk">walk</button></div>
+          <div class="dls">
+            <a href="sprites/kiem-tu/kiem-tu-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/kiem-tu/kiem-tu-sheet.png" download>sheet 1x</a>
+            <a href="preview/kiem-tu.gif" download>gif</a>
+            <a href="avatars/kiem-tu.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="quy-nu-tu">
+        <div class="stage" data-clip="idle">
+          <div class="sprite"></div>
+          <span class="rarity ssr">SSR</span>
+          <span class="count">6 frames · Quỷ</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Âm dương sư · Triệu hồn</p>
+          <h3>Quỷ Nữ Tu</h3>
+          <p class="pname">Lam Yểm</p>
+          <div class="tags"><span class="tag">Tầm xa</span><span class="tag">Triệu hồi</span><span class="tag">Khống chế</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>940</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:28%"></i></div><b>212</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:18%"></i></div><b>96</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:76%"></i></div><b>204</b></div></div>
+          <p class="lore">Nàng chết một lần dưới đáy giếng Âm Tuyền, rồi tự mình bước ra. Bóng của nàng không còn in lên tường, và mỗi lần chuông tay rung, một oán hồn trong làng lại quên mất tên mình.</p>
+          <div class="clips"><button class="clip" data-clip="idle">idle</button><button class="clip" data-clip="hover">hover</button></div>
+          <div class="dls">
+            <a href="sprites/quy-nu-tu/quy-nu-tu-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/quy-nu-tu/quy-nu-tu-sheet.png" download>sheet 1x</a>
+            <a href="preview/quy-nu-tu.gif" download>gif</a>
+            <a href="avatars/quy-nu-tu.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="ma-ton">
+        <div class="stage" data-clip="idle">
+          <div class="sprite"></div>
+          <span class="rarity boss">BOSS</span>
+          <span class="count">5 frames · Huyết</span>
+        </div>
+        <div class="card-body">
+          <p class="role">BOSS · Ma tu</p>
+          <h3>Ma đoàn chi chủ</h3>
+          <p class="pname">Huyết Ma Tôn</p>
+          <div class="tags"><span class="tag">BOSS</span><span class="tag">Diện rộng</span><span class="tag">Cuồng nộ</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:100%"></i></div><b>24.000</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:100%"></i></div><b>760</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:100%"></i></div><b>540</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:31%"></i></div><b>84</b></div></div>
+          <p class="lore">Hắn nuốt chửng chín ngọn núi tu hành để luyện thành Ma Thai. Bộ giáp đen trên người hắn thở, và mỗi đường nứt đỏ là một tông môn đã bị hắn xóa khỏi bản đồ tu chân.</p>
+          <div class="clips"><button class="clip" data-clip="idle">idle</button><button class="clip" data-clip="walk">walk</button></div>
+          <div class="dls">
+            <a href="sprites/ma-ton/ma-ton-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/ma-ton/ma-ton-sheet.png" download>sheet 1x</a>
+            <a href="preview/ma-ton.gif" download>gif</a>
+            <a href="avatars/ma-ton.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="cuong-thi">
+        <div class="stage" data-clip="idle">
+          <div class="sprite"></div>
+          <span class="rarity r">R</span>
+          <span class="count">5 frames · Thi</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Tạp binh · Âm vật</p>
+          <h3>Cương Thi Giáp Đinh</h3>
+          <p class="pname">Thi Khôi</p>
+          <div class="tags"><span class="tag">Đỡ đòn</span><span class="tag">Chậm</span><span class="tag">Bất tử</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>760</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:16%"></i></div><b>118</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:35%"></i></div><b>190</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:16%"></i></div><b>42</b></div></div>
+          <p class="lore">Xác của một vị quan triều trước, bị đóng đinh phù vào trán suốt ba trăm năm. Nó chỉ tiến về phía trước, chậm rãi, và không gì cản nổi ngoài lửa.</p>
+          <div class="clips"><button class="clip" data-clip="idle">idle</button><button class="clip" data-clip="hop">hop</button></div>
+          <div class="dls">
+            <a href="sprites/cuong-thi/cuong-thi-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/cuong-thi/cuong-thi-sheet.png" download>sheet 1x</a>
+            <a href="preview/cuong-thi.gif" download>gif</a>
+            <a href="avatars/cuong-thi.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="yeu-lang">
+        <div class="stage" data-clip="walk">
+          <div class="sprite"></div>
+          <span class="rarity sr">SR</span>
+          <span class="count">5 frames · Yêu</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Yêu thú · Truy kích</p>
+          <h3>Sói Yêu Vảy Đen</h3>
+          <p class="pname">Hắc Lân Yêu Lang</p>
+          <div class="tags"><span class="tag">Nhanh</span><span class="tag">Bầy đàn</span><span class="tag">Truy kích</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>880</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:26%"></i></div><b>196</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:23%"></i></div><b>124</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:100%"></i></div><b>268</b></div></div>
+          <p class="lore">Bầy sói sống trong sương độc của Hắc Lâm, xương sườn hở ra vì đói mà chẳng bao giờ chết. Chúng săn theo mùi linh khí, và chỉ dừng lại khi con mồi tắt thở.</p>
+          <div class="clips"><button class="clip" data-clip="walk">walk</button></div>
+          <div class="dls">
+            <a href="sprites/yeu-lang/yeu-lang-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/yeu-lang/yeu-lang-sheet.png" download>sheet 1x</a>
+            <a href="preview/yeu-lang.gif" download>gif</a>
+            <a href="avatars/yeu-lang.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="yeu-ho">
+        <div class="stage" data-clip="trot">
+          <div class="sprite"></div>
+          <span class="rarity sr">SR</span>
+          <span class="count">5 frames · Huyễn</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Yêu thú · Ảo thuật</p>
+          <h3>Hồ Ly Chín Đuôi</h3>
+          <p class="pname">Cửu Vĩ Yêu Hồ</p>
+          <div class="tags"><span class="tag">Ảo ảnh</span><span class="tag">Né tránh</span><span class="tag">Choáng</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>1.020</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:29%"></i></div><b>224</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:20%"></i></div><b>110</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:87%"></i></div><b>232</b></div></div>
+          <p class="lore">Mỗi cái đuôi là một kiếp người nó đã mượn. Chín đuôi là chín lần phản bội, và cũng là chín lần nó quên mất mình từng là người.</p>
+          <div class="clips"><button class="clip" data-clip="trot">trot</button></div>
+          <div class="dls">
+            <a href="sprites/yeu-ho/yeu-ho-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/yeu-ho/yeu-ho-sheet.png" download>sheet 1x</a>
+            <a href="preview/yeu-ho.gif" download>gif</a>
+            <a href="avatars/yeu-ho.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-id="hon-dang">
+        <div class="stage" data-clip="hover">
+          <div class="sprite"></div>
+          <span class="rarity r">R</span>
+          <span class="count">4 frames · Hồn</span>
+        </div>
+        <div class="card-body">
+          <p class="role">Âm linh · Trôi nổi</p>
+          <h3>Đèn Lồng Thâu Hồn</h3>
+          <p class="pname">Hồn Đăng</p>
+          <div class="tags"><span class="tag">Trôi nổi</span><span class="tag">Hút hồn</span><span class="tag">Yếu máu</span></div>
+          <div class="stats"><div class="stat"><span>HP</span><div class="bar"><i style="width:6%"></i></div><b>420</b></div><div class="stat"><span>ATK</span><div class="bar"><i style="width:22%"></i></div><b>168</b></div><div class="stat"><span>DEF</span><div class="bar"><i style="width:11%"></i></div><b>58</b></div><div class="stat"><span>SPD</span><div class="bar"><i style="width:56%"></i></div><b>150</b></div></div>
+          <p class="lore">Ngọn đèn của người đưa tang bị bỏ lại giữa nghĩa địa. Ba trăm năm nến không tắt, và bên trong là khuôn mặt của kẻ cuối cùng đã thắp nó.</p>
+          <div class="clips"><button class="clip" data-clip="hover">hover</button></div>
+          <div class="dls">
+            <a href="sprites/hon-dang/hon-dang-sheet@2x.png" download>sheet @2x</a>
+            <a href="sprites/hon-dang/hon-dang-sheet.png" download>sheet 1x</a>
+            <a href="preview/hon-dang.gif" download>gif</a>
+            <a href="avatars/hon-dang.png" download>avatar</a>
+          </div>
+        </div>
+      </article>
+  </section>
+
+  <div class="section-head">
+    <h2>Linh khí &amp; vật phẩm</h2>
+    <p>Cùng bảng màu, cùng độ phân giải 32×32 · dùng cho ô túi đồ</p>
+  </div>
+  <section class="items">
+        <figure class="item sr">
+          <img src="items/huyet-nguyen-dan.png" alt="Huyết Nguyên Đan" width="64" height="64">
+          <figcaption><b>Huyết Nguyên Đan</b><span class="ir">SR</span>
+            <em>Luyện từ tinh huyết yêu thú, hồi 40% HP nhưng giảm 10 thọ mệnh.</em></figcaption>
+        </figure>
+        <figure class="item ssr">
+          <img src="items/ma-dien-ngoc-bai.png" alt="Ma Diện Ngọc Bài" width="64" height="64">
+          <figcaption><b>Ma Diện Ngọc Bài</b><span class="ir">SSR</span>
+            <em>Ngọc bài khắc mặt ma, tăng 15% sát thương hệ Huyết.</em></figcaption>
+        </figure>
+        <figure class="item ssr">
+          <img src="items/huyet-ngan-kiem.png" alt="Huyết Ngân Kiếm" width="64" height="64">
+          <figcaption><b>Huyết Ngân Kiếm</b><span class="ir">SSR</span>
+            <em>Lưỡi kiếm bạc nhuộm máu, mỗi đòn đánh hút 8% sát thương.</em></figcaption>
+        </figure>
+        <figure class="item sr">
+          <img src="items/huyet-sat-dao.png" alt="Huyết Sát Đao" width="64" height="64">
+          <figcaption><b>Huyết Sát Đao</b><span class="ir">SR</span>
+            <em>Đao cong của ma tu, đòn chí mạng gây chảy máu kéo dài.</em></figcaption>
+        </figure>
+        <figure class="item r">
+          <img src="items/tran-hon-phu.png" alt="Trấn Hồn Phù" width="64" height="64">
+          <figcaption><b>Trấn Hồn Phù</b><span class="ir">R</span>
+            <em>Phù lục chu sa, trấn áp cương thi và oán linh trong 6 giây.</em></figcaption>
+        </figure>
+        <figure class="item r">
+          <img src="items/doc-cham-tui.png" alt="Độc Châm Túi" width="64" height="64">
+          <figcaption><b>Độc Châm Túi</b><span class="ir">R</span>
+            <em>Túi kim châm tẩm độc, gây tê liệt mục tiêu nếu trúng điểm huyệt.</em></figcaption>
+        </figure>
+        <figure class="item sr">
+          <img src="items/oan-hon-chau.png" alt="Oán Hồn Châu" width="64" height="64">
+          <figcaption><b>Oán Hồn Châu</b><span class="ir">SR</span>
+            <em>Chuỗi sọ oán hồn, mỗi hồn chứa một lần hồi sinh.</em></figcaption>
+        </figure>
+        <figure class="item ssr">
+          <img src="items/huyet-lien.png" alt="Huyết Liên" width="64" height="64">
+          <figcaption><b>Huyết Liên</b><span class="ir">SSR</span>
+            <em>Sen máu nở dưới Âm Tuyền, hồi sinh một lần với 30% HP.</em></figcaption>
+        </figure>
+        <figure class="item sr">
+          <img src="items/chieu-hon-linh.png" alt="Chiêu Hồn Linh" width="64" height="64">
+          <figcaption><b>Chiêu Hồn Linh</b><span class="ir">SR</span>
+            <em>Chuông sắt rỉ, triệu hồi một oán linh chiến đấu cùng.</em></figcaption>
+        </figure>
+  </section>
+
+  <div class="section-head">
+    <h2>Chân dung &amp; avatar UI</h2>
+    <p>Khung avatar tròn-bo góc kiểu bộ ảnh mẫu, viền mực, nền ngà</p>
+  </div>
+  <section class="panel avatars">
+    <img src="avatars/avatar-sheet@4x.png" alt="Avatar sheet">
+    <p class="note">
+      <code>avatars/avatar-sheet@4x.png</code> — lưới 4 cột, mỗi ô 32px gốc
+      (bản @4x dùng để xem). Bản lẻ từng nhân vật nằm trong <code>avatars/&lt;id&gt;.png</code>.<br><br>
+      Chân dung hội thoại: <code>portraits/kiem-tu-bust.png</code> (128px) và bản @2x 256px,
+      cùng phong cách pixel dày với sprite.
+    </p>
+  </section>
+
+  <div class="section-head">
+    <h2>Bảng màu chung</h2>
+    <p>Mọi pixel trong pack đã được ép về đúng 21 màu này</p>
+  </div>
+  <section class="panel">
+    <div class="sws"><div class="sw"><i style="background:#0A0D12"></i><b>ink</b><span>#0A0D12</span></div><div class="sw"><i style="background:#161B24"></i><b>shadow</b><span>#161B24</span></div><div class="sw"><i style="background:#232C42"></i><b>deep_blue</b><span>#232C42</span></div><div class="sw"><i style="background:#4E6376"></i><b>steel</b><span>#4E6376</span></div><div class="sw"><i style="background:#7E766C"></i><b>ash</b><span>#7E766C</span></div><div class="sw"><i style="background:#BFB5A6"></i><b>bone</b><span>#BFB5A6</span></div><div class="sw"><i style="background:#E8E1D3"></i><b>bone_light</b><span>#E8E1D3</span></div><div class="sw"><i style="background:#380D14"></i><b>blood_dark</b><span>#380D14</span></div><div class="sw"><i style="background:#5E1622"></i><b>maroon</b><span>#5E1622</span></div><div class="sw"><i style="background:#A82A38"></i><b>crimson</b><span>#A82A38</span></div><div class="sw"><i style="background:#D8504A"></i><b>blood</b><span>#D8504A</span></div><div class="sw"><i style="background:#241A35"></i><b>violet_dark</b><span>#241A35</span></div><div class="sw"><i style="background:#5F4589"></i><b>violet</b><span>#5F4589</span></div><div class="sw"><i style="background:#AE97D2"></i><b>violet_light</b><span>#AE97D2</span></div><div class="sw"><i style="background:#23463A"></i><b>jade_dark</b><span>#23463A</span></div><div class="sw"><i style="background:#4C8A65"></i><b>jade</b><span>#4C8A65</span></div><div class="sw"><i style="background:#95AE97"></i><b>jade_light</b><span>#95AE97</span></div><div class="sw"><i style="background:#79BFD2"></i><b>cyan</b><span>#79BFD2</span></div><div class="sw"><i style="background:#9A7734"></i><b>gold_dark</b><span>#9A7734</span></div><div class="sw"><i style="background:#C9A24A"></i><b>gold</b><span>#C9A24A</span></div><div class="sw"><i style="background:#E9CE8B"></i><b>gold_light</b><span>#E9CE8B</span></div></div>
+  </section>
+
+  <footer>
+    <span>assets/dark-xianxia · sinh bằng tools/build_assets.py</span>
+    <span>sheet ngang · prop JSON trong data/atlas.json</span>
+  </footer>
+</div>
+
+<script>
+const PACK = {"frame": 32, "animation": {"kiem-tu": {"idle": [0, 1], "walk": [2, 3, 4, 1]}, "quy-nu-tu": {"idle": [0, 1, 2], "hover": [3, 4, 5]}, "ma-ton": {"idle": [0, 1], "walk": [2, 3, 4]}, "cuong-thi": {"idle": [0, 1], "hop": [2, 3, 4]}, "yeu-lang": {"walk": [0, 1, 2, 3, 4]}, "yeu-ho": {"trot": [0, 1, 2, 3, 4]}, "hon-dang": {"hover": [0, 1, 2, 3]}}, "sheets": {"kiem-tu": "sprites/kiem-tu/kiem-tu-sheet@2x.png", "quy-nu-tu": "sprites/quy-nu-tu/quy-nu-tu-sheet@2x.png", "ma-ton": "sprites/ma-ton/ma-ton-sheet@2x.png", "cuong-thi": "sprites/cuong-thi/cuong-thi-sheet@2x.png", "yeu-lang": "sprites/yeu-lang/yeu-lang-sheet@2x.png", "yeu-ho": "sprites/yeu-ho/yeu-ho-sheet@2x.png", "hon-dang": "sprites/hon-dang/hon-dang-sheet@2x.png"}, "frames": {"kiem-tu": [32, 68], "quy-nu-tu": [49, 68], "ma-ton": [126, 114], "cuong-thi": [32, 68], "yeu-lang": [78, 48], "yeu-ho": [42, 52], "hon-dang": [52, 56]}};
+// mỗi nhân vật có kích thước frame riêng (creature 4 chân rộng hơn, boss to hơn)
+function dimsOf(id){
+  const [fw, fh] = PACK.frames[id];
+  const k = 2;      // sheet @2x hiển thị đúng 1:1 => pixel sắc nét, tỉ lệ giữa các nhân vật đúng
+  return { w: fw * k, h: fh * k };
+}
+
+document.querySelectorAll('.card').forEach(card => {
+  const id = card.dataset.id;
+  const stage = card.querySelector('.stage');
+  const sprite = card.querySelector('.sprite');
+  const clips = PACK.animation[id];
+  const sheet = PACK.sheets[id];
+  const { w, h } = dimsOf(id);
+  sprite.style.backgroundImage = `url("${sheet}")`;
+  sprite.style.width = w + 'px';
+  sprite.style.height = h + 'px';
+  sprite.style.backgroundSize = `auto ${h}px`;
+
+  let frame = 0, timer = null, current = stage.dataset.clip;
+
+  function play() {
+    const seq = clips[current] || [0];
+    frame = (frame + 1) % seq.length;
+    const idx = seq[frame];
+    sprite.style.backgroundPosition = `-${idx * w}px 0`;
+  }
+  function start() {
+    clearInterval(timer);
+    frame = 0; play();
+    timer = setInterval(play, 1000 / 8);
+  }
+  card.querySelectorAll('.clip').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.clip === current);
+    btn.addEventListener('click', () => {
+      current = btn.dataset.clip;
+      stage.dataset.clip = current;
+      card.querySelectorAll('.clip').forEach(b => b.classList.toggle('on', b === btn));
+      start();
+    });
+  });
+  start();
+});
+</script>
+</body>
+</html>

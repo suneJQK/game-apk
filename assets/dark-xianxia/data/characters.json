@@ -1,0 +1,441 @@
+{
+  "meta": {
+    "name": "Bộ tài nguyên nhân vật — Tiên Hiệp Hắc Ám",
+    "author": "Sinh tự động từ bộ ảnh mẫu pixel-art hiện có",
+    "frame_floor": 32,
+    "display_scale": 2,
+    "sheet_layout": "các frame xếp ngang trên một hàng; kích thước frame riêng cho từng nhân vật (xem frame_w/frame_h), neo dưới-giữa cho nhân vật đứng đất, giữa-giữa cho linh thể bay",
+    "anchor": "bottom-center (characters) / center (hon-dang)",
+    "notes": "mọi pixel đã ép về bảng màu chung; alpha nhị phân (0/255)",
+    "palette": [
+      {
+        "name": "ink",
+        "hex": "#0A0D12"
+      },
+      {
+        "name": "shadow",
+        "hex": "#161B24"
+      },
+      {
+        "name": "deep_blue",
+        "hex": "#232C42"
+      },
+      {
+        "name": "steel",
+        "hex": "#4E6376"
+      },
+      {
+        "name": "ash",
+        "hex": "#7E766C"
+      },
+      {
+        "name": "bone",
+        "hex": "#BFB5A6"
+      },
+      {
+        "name": "bone_light",
+        "hex": "#E8E1D3"
+      },
+      {
+        "name": "blood_dark",
+        "hex": "#380D14"
+      },
+      {
+        "name": "maroon",
+        "hex": "#5E1622"
+      },
+      {
+        "name": "crimson",
+        "hex": "#A82A38"
+      },
+      {
+        "name": "blood",
+        "hex": "#D8504A"
+      },
+      {
+        "name": "violet_dark",
+        "hex": "#241A35"
+      },
+      {
+        "name": "violet",
+        "hex": "#5F4589"
+      },
+      {
+        "name": "violet_light",
+        "hex": "#AE97D2"
+      },
+      {
+        "name": "jade_dark",
+        "hex": "#23463A"
+      },
+      {
+        "name": "jade",
+        "hex": "#4C8A65"
+      },
+      {
+        "name": "jade_light",
+        "hex": "#95AE97"
+      },
+      {
+        "name": "cyan",
+        "hex": "#79BFD2"
+      },
+      {
+        "name": "gold_dark",
+        "hex": "#9A7734"
+      },
+      {
+        "name": "gold",
+        "hex": "#C9A24A"
+      },
+      {
+        "name": "gold_light",
+        "hex": "#E9CE8B"
+      }
+    ]
+  },
+  "characters": [
+    {
+      "id": "kiem-tu",
+      "name": "Tạ Vô Danh",
+      "title": "Huyết Kiếm Tu",
+      "role": "Kiếm tu · Phản đạo",
+      "element": "Huyết",
+      "rarity": "SSR",
+      "rare_attr": "ssr",
+      "stats": {
+        "hp": 1180,
+        "atk": 246,
+        "def": 132,
+        "spd": 168
+      },
+      "lore": "Kẻ duy nhất sống sót sau trận đồ môn Xích Vân. Hắn nuôi kiếm bằng máu của chính mình, mỗi nhát chém lại cắt đi một phần thọ mệnh. Thiên hạ gọi hắn là Vô Danh, vì tên thật đã bị hắn tự tay khắc lên lưỡi kiếm rồi bẻ gãy.",
+      "tags": [
+        "Cận chiến",
+        "Hút máu",
+        "Đơn thể"
+      ],
+      "frames": 5,
+      "frame_w": 32,
+      "frame_h": 68,
+      "clips": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          1
+        ]
+      },
+      "sheet": "sprites/kiem-tu/kiem-tu-sheet.png",
+      "sheet2x": "sprites/kiem-tu/kiem-tu-sheet@2x.png",
+      "avatar": "avatars/kiem-tu.png",
+      "preview": "preview/kiem-tu.gif"
+    },
+    {
+      "id": "quy-nu-tu",
+      "name": "Lam Yểm",
+      "title": "Quỷ Nữ Tu",
+      "role": "Âm dương sư · Triệu hồn",
+      "element": "Quỷ",
+      "rarity": "SSR",
+      "rare_attr": "ssr",
+      "stats": {
+        "hp": 940,
+        "atk": 212,
+        "def": 96,
+        "spd": 204
+      },
+      "lore": "Nàng chết một lần dưới đáy giếng Âm Tuyền, rồi tự mình bước ra. Bóng của nàng không còn in lên tường, và mỗi lần chuông tay rung, một oán hồn trong làng lại quên mất tên mình.",
+      "tags": [
+        "Tầm xa",
+        "Triệu hồi",
+        "Khống chế"
+      ],
+      "frames": 6,
+      "frame_w": 49,
+      "frame_h": 68,
+      "clips": {
+        "idle": [
+          0,
+          1,
+          2
+        ],
+        "hover": [
+          3,
+          4,
+          5
+        ]
+      },
+      "sheet": "sprites/quy-nu-tu/quy-nu-tu-sheet.png",
+      "sheet2x": "sprites/quy-nu-tu/quy-nu-tu-sheet@2x.png",
+      "avatar": "avatars/quy-nu-tu.png",
+      "preview": "preview/quy-nu-tu.gif"
+    },
+    {
+      "id": "ma-ton",
+      "name": "Huyết Ma Tôn",
+      "title": "Ma đoàn chi chủ",
+      "role": "BOSS · Ma tu",
+      "element": "Huyết",
+      "rarity": "BOSS",
+      "rare_attr": "boss",
+      "stats": {
+        "hp": 24000,
+        "atk": 760,
+        "def": 540,
+        "spd": 84
+      },
+      "lore": "Hắn nuốt chửng chín ngọn núi tu hành để luyện thành Ma Thai. Bộ giáp đen trên người hắn thở, và mỗi đường nứt đỏ là một tông môn đã bị hắn xóa khỏi bản đồ tu chân.",
+      "tags": [
+        "BOSS",
+        "Diện rộng",
+        "Cuồng nộ"
+      ],
+      "frames": 5,
+      "frame_w": 126,
+      "frame_h": 114,
+      "clips": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4
+        ]
+      },
+      "sheet": "sprites/ma-ton/ma-ton-sheet.png",
+      "sheet2x": "sprites/ma-ton/ma-ton-sheet@2x.png",
+      "avatar": "avatars/ma-ton.png",
+      "preview": "preview/ma-ton.gif"
+    },
+    {
+      "id": "cuong-thi",
+      "name": "Thi Khôi",
+      "title": "Cương Thi Giáp Đinh",
+      "role": "Tạp binh · Âm vật",
+      "element": "Thi",
+      "rarity": "R",
+      "rare_attr": "r",
+      "stats": {
+        "hp": 760,
+        "atk": 118,
+        "def": 190,
+        "spd": 42
+      },
+      "lore": "Xác của một vị quan triều trước, bị đóng đinh phù vào trán suốt ba trăm năm. Nó chỉ tiến về phía trước, chậm rãi, và không gì cản nổi ngoài lửa.",
+      "tags": [
+        "Đỡ đòn",
+        "Chậm",
+        "Bất tử"
+      ],
+      "frames": 5,
+      "frame_w": 32,
+      "frame_h": 68,
+      "clips": {
+        "idle": [
+          0,
+          1
+        ],
+        "hop": [
+          2,
+          3,
+          4
+        ]
+      },
+      "sheet": "sprites/cuong-thi/cuong-thi-sheet.png",
+      "sheet2x": "sprites/cuong-thi/cuong-thi-sheet@2x.png",
+      "avatar": "avatars/cuong-thi.png",
+      "preview": "preview/cuong-thi.gif"
+    },
+    {
+      "id": "yeu-lang",
+      "name": "Hắc Lân Yêu Lang",
+      "title": "Sói Yêu Vảy Đen",
+      "role": "Yêu thú · Truy kích",
+      "element": "Yêu",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "stats": {
+        "hp": 880,
+        "atk": 196,
+        "def": 124,
+        "spd": 268
+      },
+      "lore": "Bầy sói sống trong sương độc của Hắc Lâm, xương sườn hở ra vì đói mà chẳng bao giờ chết. Chúng săn theo mùi linh khí, và chỉ dừng lại khi con mồi tắt thở.",
+      "tags": [
+        "Nhanh",
+        "Bầy đàn",
+        "Truy kích"
+      ],
+      "frames": 5,
+      "frame_w": 78,
+      "frame_h": 48,
+      "clips": {
+        "walk": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "sheet": "sprites/yeu-lang/yeu-lang-sheet.png",
+      "sheet2x": "sprites/yeu-lang/yeu-lang-sheet@2x.png",
+      "avatar": "avatars/yeu-lang.png",
+      "preview": "preview/yeu-lang.gif"
+    },
+    {
+      "id": "yeu-ho",
+      "name": "Cửu Vĩ Yêu Hồ",
+      "title": "Hồ Ly Chín Đuôi",
+      "role": "Yêu thú · Ảo thuật",
+      "element": "Huyễn",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "stats": {
+        "hp": 1020,
+        "atk": 224,
+        "def": 110,
+        "spd": 232
+      },
+      "lore": "Mỗi cái đuôi là một kiếp người nó đã mượn. Chín đuôi là chín lần phản bội, và cũng là chín lần nó quên mất mình từng là người.",
+      "tags": [
+        "Ảo ảnh",
+        "Né tránh",
+        "Choáng"
+      ],
+      "frames": 5,
+      "frame_w": 42,
+      "frame_h": 52,
+      "clips": {
+        "trot": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "sheet": "sprites/yeu-ho/yeu-ho-sheet.png",
+      "sheet2x": "sprites/yeu-ho/yeu-ho-sheet@2x.png",
+      "avatar": "avatars/yeu-ho.png",
+      "preview": "preview/yeu-ho.gif"
+    },
+    {
+      "id": "hon-dang",
+      "name": "Hồn Đăng",
+      "title": "Đèn Lồng Thâu Hồn",
+      "role": "Âm linh · Trôi nổi",
+      "element": "Hồn",
+      "rarity": "R",
+      "rare_attr": "r",
+      "stats": {
+        "hp": 420,
+        "atk": 168,
+        "def": 58,
+        "spd": 150
+      },
+      "lore": "Ngọn đèn của người đưa tang bị bỏ lại giữa nghĩa địa. Ba trăm năm nến không tắt, và bên trong là khuôn mặt của kẻ cuối cùng đã thắp nó.",
+      "tags": [
+        "Trôi nổi",
+        "Hút hồn",
+        "Yếu máu"
+      ],
+      "frames": 4,
+      "frame_w": 52,
+      "frame_h": 56,
+      "clips": {
+        "hover": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "sheet": "sprites/hon-dang/hon-dang-sheet.png",
+      "sheet2x": "sprites/hon-dang/hon-dang-sheet@2x.png",
+      "avatar": "avatars/hon-dang.png",
+      "preview": "preview/hon-dang.gif"
+    }
+  ],
+  "items": [
+    {
+      "id": "huyet-nguyen-dan",
+      "name": "Huyết Nguyên Đan",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "desc": "Luyện từ tinh huyết yêu thú, hồi 40% HP nhưng giảm 10 thọ mệnh.",
+      "image": "items/huyet-nguyen-dan.png"
+    },
+    {
+      "id": "ma-dien-ngoc-bai",
+      "name": "Ma Diện Ngọc Bài",
+      "rarity": "SSR",
+      "rare_attr": "ssr",
+      "desc": "Ngọc bài khắc mặt ma, tăng 15% sát thương hệ Huyết.",
+      "image": "items/ma-dien-ngoc-bai.png"
+    },
+    {
+      "id": "huyet-ngan-kiem",
+      "name": "Huyết Ngân Kiếm",
+      "rarity": "SSR",
+      "rare_attr": "ssr",
+      "desc": "Lưỡi kiếm bạc nhuộm máu, mỗi đòn đánh hút 8% sát thương.",
+      "image": "items/huyet-ngan-kiem.png"
+    },
+    {
+      "id": "huyet-sat-dao",
+      "name": "Huyết Sát Đao",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "desc": "Đao cong của ma tu, đòn chí mạng gây chảy máu kéo dài.",
+      "image": "items/huyet-sat-dao.png"
+    },
+    {
+      "id": "tran-hon-phu",
+      "name": "Trấn Hồn Phù",
+      "rarity": "R",
+      "rare_attr": "r",
+      "desc": "Phù lục chu sa, trấn áp cương thi và oán linh trong 6 giây.",
+      "image": "items/tran-hon-phu.png"
+    },
+    {
+      "id": "doc-cham-tui",
+      "name": "Độc Châm Túi",
+      "rarity": "R",
+      "rare_attr": "r",
+      "desc": "Túi kim châm tẩm độc, gây tê liệt mục tiêu nếu trúng điểm huyệt.",
+      "image": "items/doc-cham-tui.png"
+    },
+    {
+      "id": "oan-hon-chau",
+      "name": "Oán Hồn Châu",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "desc": "Chuỗi sọ oán hồn, mỗi hồn chứa một lần hồi sinh.",
+      "image": "items/oan-hon-chau.png"
+    },
+    {
+      "id": "huyet-lien",
+      "name": "Huyết Liên",
+      "rarity": "SSR",
+      "rare_attr": "ssr",
+      "desc": "Sen máu nở dưới Âm Tuyền, hồi sinh một lần với 30% HP.",
+      "image": "items/huyet-lien.png"
+    },
+    {
+      "id": "chieu-hon-linh",
+      "name": "Chiêu Hồn Linh",
+      "rarity": "SR",
+      "rare_attr": "sr",
+      "desc": "Chuông sắt rỉ, triệu hồi một oán linh chiến đấu cùng.",
+      "image": "items/chieu-hon-linh.png"
+    }
+  ]
+}
