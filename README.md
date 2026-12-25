@@ -54,3 +54,7 @@ Trước khi đóng gói bản mới, tăng `versionCode` trong `android/Android
 ## Ghi công
 
 Đồ hoạ, nhạc, âm thanh: Ninja Adventure Asset Pack của pixel-boy và AAA (CC0). Phông chữ: Handjet (SIL OFL 1.1). Sprite nhân vật do `tools/` sinh ra (dựa trên dáng và bảng màu của pack gốc). Tranh nhân vật, bản đồ thế giới và ba hiệu ứng tuyệt kỹ (`game/assets/art`, `game/assets/fx/v_*.png`) được tạo bằng AI. Trang phục và cánh được vẽ lại từ hình của Ninja Adventure.
+
+## Xem trước giao diện
+
+Mở `docs/preview-ui.html` (hoặc `python3 -m http.server 8100` rồi vào `/docs/preview-ui.html`) để xem bảng màu, tạo hình nhân vật 4 hướng, thang 9 cảnh giới, cửa sổ Đột phá, phẩm trang bị và yêu lục bậc.

@@ -1,0 +1,10 @@
+import fs from 'fs';
+const src = fs.readFileSync('../game/js/data.js','utf8');
+const run = new Function(src + '; return {HEROES,REALM_NAMES,PIN,QUAL,realmTitle,realmFull,STAGES,MAX_LEVEL,KIEPS};');
+const o = run();
+console.log('HEROES', JSON.stringify(o.HEROES.map(h=>[h.id,h.name,h.title])));
+console.log('REALMS', JSON.stringify(o.REALM_NAMES));
+console.log('PIN', JSON.stringify(o.PIN));
+console.log('QUAL', JSON.stringify(o.QUAL.map(q=>[q.name,q.c,q.m])));
+console.log('TITLES', JSON.stringify(o.REALM_NAMES.map((n,i)=>o.realmTitle(i*4))));
+console.log('KIEPS', JSON.stringify(o.KIEPS.map(k=>[k.name,k.bolts])));

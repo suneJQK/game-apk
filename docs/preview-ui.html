@@ -36,11 +36,41 @@ body{padding:26px 20px 70px}
 .band2 img{position:absolute;left:16%;top:50%;height:150%;transform:translateY(-46%) rotate(5deg);image-rendering:pixelated}
 .band2 b{position:absolute;left:50%;right:10%;top:50%;transform:translateY(-50%);font-family:var(--serif);
  font-size:min(46px,5.6vw);line-height:.95;color:#fff;-webkit-text-stroke:6px #04101d;paint-order:stroke fill}
+/* --- khối mới: tạo hình, cảnh giới, phẩm, yêu lục --- */
+.sp{width:120px;height:180px;background-image:url(../game/assets/char/SamuraiBlue.png);
+ background-size:400% 700%;background-position:0 0;image-rendering:pixelated;border:1px solid var(--line);
+ background-color:#0b1728;clip-path:var(--px-sm)}
+.sp.dir1{background-position:33.33% 0}.sp.dir2{background-position:66.66% 0}.sp.dir3{background-position:100% 0}
+.sp.sm{width:60px;height:90px}
+.hcard{display:grid;grid-template-columns:150px 1fr;gap:12px;background:linear-gradient(180deg,#112238,#0b1728);
+ border:1px solid var(--line);clip-path:var(--px);padding:10px 12px;max-width:330px}
+.hcard h3{font:700 15px/1.2 var(--serif);color:var(--gold2)}
+.hcard p{color:var(--text2);font-size:12px;line-height:1.4}
+.hcard .fc{width:82px;height:82px;background:url(../game/assets/ui/face.png) 0 0/82px 82px;image-rendering:pixelated;padding:5px}
+.hcard .fc img{width:100%;height:100%;image-rendering:pixelated}
+.dirs{display:flex;gap:4px;margin-top:4px}
+.rl{display:flex;flex-wrap:wrap;gap:8px}
+.rl .r{display:grid;gap:4px;background:rgba(7,19,33,.9);border:1px solid var(--line);clip-path:var(--px-sm);
+ padding:6px 10px;min-width:112px}
+.rl .r b{font:700 13px/1.1 var(--serif);color:var(--gold2);letter-spacing:.02em}
+.rl .r small{color:var(--mist);font-size:11px}
+.rl .r .pips{margin:0}
+.rl .r.x{border-color:#3a5a7a;background:rgba(16,31,52,.95)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.qz{font:700 12px/1.9 var(--sans);letter-spacing:.08em;padding:0 10px;border:1px solid currentColor;
+ background:rgba(7,19,33,.85);clip-path:var(--px-sm)}
+.tierp{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.tierp em{font-style:normal;color:var(--gold3);border:1px solid #3a5374;background:rgba(16,31,52,.9);
+ padding:1px 7px;clip-path:var(--px-sm);font-size:11px}
+.nameplate{display:grid;gap:2px;justify-items:center;width:max-content}
+.nameplate b{font:700 11px/1 system-ui,sans-serif;color:#f4f7f4;text-shadow:0 0 3px #04101d,0 1px 0 #04101d}
+.nameplate span{font:700 9px/1 system-ui,sans-serif;color:#2b1704;background:linear-gradient(180deg,#f6d27a,#d9a441);
+ padding:2px 7px 3px;clip-path:var(--px-sm)}
 </style>
 </head>
 <body>
 <div class="wp">
-  <div class="hd"><h1>Bát Hoang Lục</h1><p>Bảng giao diện · hướng Bát Hoang Lục online</p></div>
+  <div class="hd"><h1>Bát Hoang Lục</h1><p>Bảng giao diện · tu luyện · tạo hình nhân vật</p></div>
 
   <div class="sect">
     <h2>Màu nền tảng</h2>
@@ -53,6 +83,161 @@ body{padding:26px 20px 70px}
       <div><i style="background:linear-gradient(180deg,#9be3c2,#3f9e78,#2f7a5e)"></i>jade #3f9e78</div>
       <div><i style="background:#e9e4d4"></i>text #e9e4d4</div>
       <div><i style="background:#c4473d"></i>seal #c4473d</div>
+    </div>
+    <div class="chips" style="margin-top:6px">
+      <span class="qz" style="color:#cfd7d1">Phàm phẩm ×1.00</span>
+      <span class="qz" style="color:#5aa8d8">Linh phẩm ×1.30</span>
+      <span class="qz" style="color:#a87cf0">Bảo phẩm ×1.65</span>
+      <span class="qz" style="color:#f0a03c">Tiên phẩm ×2.10</span>
+      <span class="qz" style="color:#e0533f">Thần phẩm ×2.70</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Tạo hình nhân vật</h2>
+    <div class="rowx" style="align-items:flex-start">
+      <div class="hcard">
+        <div><div class="fc"><img src="../game/assets/face/SamuraiBlue.png" alt=""></div>
+          <div class="dirs">
+            <div class="sp sm" style="background-image:url(../game/assets/char/SamuraiBlue.png)"></div>
+            <div class="sp sm dir1" style="background-image:url(../game/assets/char/SamuraiBlue.png)"></div>
+            <div class="sp sm dir2" style="background-image:url(../game/assets/char/SamuraiBlue.png)"></div>
+            <div class="sp sm dir3" style="background-image:url(../game/assets/char/SamuraiBlue.png)"></div>
+          </div>
+        </div>
+        <div><h3>Lý Trường Phong</h3><p>Kiếm Tu · tóc đen dựng, ở trần, khố trắng, mắt xanh.</p>
+          <div class="stat"><span>Khung</span><b>40 × 60</b></div>
+          <div class="stat"><span>Hướng</span><b>4</b></div>
+          <div class="stat"><span>Ngoại trang</span><b>9 bộ</b></div></div>
+      </div>
+      <div class="hcard">
+        <div><div class="fc"><img src="../game/assets/face/SorcererBlack.png" alt=""></div>
+          <div class="dirs">
+            <div class="sp sm" style="background-image:url(../game/assets/char/SorcererBlack.png)"></div>
+            <div class="sp sm dir1" style="background-image:url(../game/assets/char/SorcererBlack.png)"></div>
+            <div class="sp sm dir2" style="background-image:url(../game/assets/char/SorcererBlack.png)"></div>
+            <div class="sp sm dir3" style="background-image:url(../game/assets/char/SorcererBlack.png)"></div>
+          </div>
+        </div>
+        <div><h3>Huyền Mị</h3><p>Yêu Nữ · búi tóc cao cài trâm, yếm trắng, váy quấn.</p>
+          <div class="stat"><span>Khung</span><b>40 × 60</b></div>
+          <div class="stat"><span>Hướng</span><b>4</b></div>
+          <div class="stat"><span>Ngoại trang</span><b>9 bộ</b></div></div>
+      </div>
+      <div class="hcard">
+        <div><div class="fc"><img src="../game/assets/face/Monk2.png" alt=""></div>
+          <div class="dirs">
+            <div class="sp sm" style="background-image:url(../game/assets/char/Monk2.png)"></div>
+            <div class="sp sm dir1" style="background-image:url(../game/assets/char/Monk2.png)"></div>
+            <div class="sp sm dir2" style="background-image:url(../game/assets/char/Monk2.png)"></div>
+            <div class="sp sm dir3" style="background-image:url(../game/assets/char/Monk2.png)"></div>
+          </div>
+        </div>
+        <div><h3>Thạch Hùng</h3><p>Thể Tu · da rám nắng, cùng tạo hình cơ bản.</p>
+          <div class="stat"><span>Khung</span><b>40 × 60</b></div>
+          <div class="stat"><span>Hướng</span><b>4</b></div>
+          <div class="stat"><span>Ngoại trang</span><b>9 bộ</b></div></div>
+      </div>
+    </div>
+    <div class="rowx" style="margin-top:4px">
+      <div class="sp" style="background-image:url(../game/assets/char/SamuraiBlue_bamboo.png)"></div>
+      <div class="sp" style="background-image:url(../game/assets/char/SamuraiBlue_flame.png)"></div>
+      <div class="sp" style="background-image:url(../game/assets/char/SamuraiBlue_tuyet.png)"></div>
+      <div class="sp" style="background-image:url(../game/assets/char/SamuraiBlue_huyet.png)"></div>
+      <div class="sp" style="background-image:url(../game/assets/char/SamuraiBlue_kimlong.png)"></div>
+      <span style="color:var(--mist);font-size:12px">Ngoại trang phủ lên tạo hình nền: trúc · hoả · tuyết · huyết · kim long</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Bảng tên &amp; nhãn yêu thú (trong game)</h2>
+    <div class="rowx">
+      <div class="nameplate"><span>Kim Đan Nhất</span><b>Lý Trường Phong</b></div>
+      <div class="sp sm" style="background-image:url(../game/assets/char/SamuraiBlue.png)"></div>
+      <span class="tierp" style="color:#8fd8ff">Yêu thú cấp 4</span>
+      <span class="tierp"><em>Tinh anh bậc 9</em> (vàng)</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Cảnh giới · 9 cảnh × 4 kỳ = 36 bậc</h2>
+    <div class="rl">
+      <div class="r x"><b>Luyện Khí</b><small>Tán Nhân</small><span class="pips"><i class="on"></i><i></i><i></i><i></i></span></div>
+      <div class="r"><b>Trúc Cơ</b><small>Chân Nhân</small><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+      <div class="r"><b>Kim Đan</b><small>Kim Đan Chân Nhân</small><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="r"><b>Nguyên Anh</b><small>Nguyên Anh Chân Nhân</small><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="r"><b>Hoá Thần</b><small>Hoá Thần Chân Quân</small><span class="pips"><i class="on"></i><i></i><i></i><i></i></span></div>
+      <div class="r"><b>Luyện Hư</b><small>Luyện Hư Chân Quân</small><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+      <div class="r"><b>Hợp Thể</b><small>Hợp Thể Đạo Quân</small><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+      <div class="r"><b>Đại Thừa</b><small>Đại Thừa Đạo Quân</small><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="r"><b>Độ Kiếp</b><small>Độ Kiếp Tiên Tôn</small><span class="pips"><i class="on"></i><i></i><i></i><i></i></span></div>
+    </div>
+    <div class="chips" style="margin-top:6px">
+      <span class="qz" style="color:var(--gold3)">4 kỳ: Sơ · Trung · Hậu · Viên mãn</span>
+      <span class="qz" style="color:#9be3c2">Đạo tâm 3 / 5</span>
+      <span class="qz" style="color:#f6d27a">Khí vận 84</span>
+      <span class="qz" style="color:#8fd8ff">Kim Đan: Nhất → Cửu phẩm</span>
+      <span class="qz" style="color:var(--seal)">Thiên kiếp: Cửu Cửu · 9 đạo sét</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Cửa sổ Đột phá</h2>
+    <div class="win">
+      <div class="head"><h2>Đột phá · Kim Đan · Viên mãn</h2><button class="x">✕</button></div>
+      <div class="pane">
+        <div class="bk">
+          <p class="bkt">Kim Đan · Viên mãn → <b>Nguyên Anh · Sơ kỳ</b></p>
+          <div class="bklist">
+            <div class="stat"><span>✓ Tu vi viên mãn</span><b>8.420 / 8.420</b></div>
+            <div class="stat"><span>✓ Khí vận</span><b>84</b></div>
+            <div class="stat"><span>✓ Đạo tâm</span><b>3 / 5</b></div>
+            <div class="stat"><span>· Phá Cảnh Đan</span><b>không có</b></div>
+          </div>
+          <p class="bkh">Lục Cửu Thiên Kiếp: 7 đạo sét, mỗi đạo báo trước. Né càng nhiều, phẩm càng cao. Trúng sét mất 12% sinh lực; gục là hỏng đột phá.</p>
+          <div class="bkuse">
+            <button class="btn">Định Tâm Hương ×2</button>
+            <span class="bknone">Hộ Đạo Phù</span>
+            <button class="btn">Nguyên Khí Châu ×3</button>
+          </div>
+          <div class="bkrow"><span class="odds">Tỉ lệ <b>72% ~ 94%</b></span><button class="btn">Bắt đầu độ kiếp</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="qz" style="color:#9be3c2">Né 2/6 đạo sét → Đột phá thành công</span>
+      <span class="qz" style="color:var(--seal)">Gục → hỏng, mất 10% tu vi, +1 đạo tâm</span>
+      <span class="qz" style="color:var(--gold3)">Đạo tâm đủ 5 → lần sau chắc chắn thành</span>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Trang bị · phẩm &amp; Hoán Phôi</h2>
+    <div class="rowx">
+      <div class="cell sel"><img src="../game/assets/item/w_katana.png" alt=""><span class="e">E</span></div>
+      <div class="cell"><img src="../game/assets/item/a_ice.png" alt=""></div>
+      <div class="cell"><img src="../game/assets/item/g_purple.png" alt=""></div>
+      <div class="cell"><img src="../game/assets/item/core.png" alt=""></div>
+      <div class="cell"><img src="../game/assets/item/silk.png" alt=""></div>
+      <div class="info" style="max-width:280px">
+        <h3 style="color:#a87cf0">Thanh Phong Kiếm · Bảo phẩm</h3>
+        <div class="stat"><span>Công lực</span><b>+42 (×1.65)</b></div>
+        <div class="stat"><span>Tinh luyện</span><b>+7 / 10</b></div>
+        <div class="acts"><button class="btn">Hoán Phôi</button><button class="btn" disabled>Tối đa</button></div>
+      </div>
+    </div>
+    <p style="color:var(--mist);font-size:12px">Hoán Phôi: đổi phẩm ngẫu nhiên bằng linh thạch + Huyền Thiết; yêu vương rơi đồ có phẩm ngẫu nhiên.</p>
+  </div>
+
+  <div class="sect">
+    <h2>Yêu lục · bậc yêu thú</h2>
+    <div class="rowx">
+      <div class="qx" style="color:#8fd8ff">cấp 1</div>
+      <div class="qx" style="color:#8fd8ff">cấp 4</div>
+      <div class="qx" style="color:#8fd8ff">cấp 8</div>
+      <div class="qx" style="color:#ffd36a">tinh anh</div>
+      <div class="qx" style="color:#e0533f">yêu vương</div>
+      <span style="color:var(--mist);font-size:12px">16 bậc, bậc = ⌈cấp/2⌉ · hiện trên đầu quái khi lại gần</span>
     </div>
   </div>
 
@@ -80,7 +265,7 @@ body{padding:26px 20px 70px}
               <div class="cell sel"><img src="../game/assets/item/w_katana.png" alt=""><span class="e">E</span></div>
               <div class="cell"><img src="../game/assets/item/hp.png" alt=""><s>12</s></div>
               <div class="cell"><img src="../game/assets/item/mp.png" alt=""><s>7</s></div>
-              <div class="cell no" style="opacity:.5"><img src="../game/assets/item/coin.png" alt=""></div>
+              <div class="cell"><img src="../game/assets/item/g_purple.png" alt=""><s>3</s></div>
               <div class="cell"><img src="../game/assets/ui/s_ult.png" alt=""></div>
             </div>
             <h3 class="skh">Công pháp chủ động</h3>
@@ -110,15 +295,15 @@ body{padding:26px 20px 70px}
     <h2>HUD</h2>
     <div class="rowx" style="align-items:flex-start">
       <div class="chip">
-        <div class="fc"><img src="../game/assets/char/SamuraiBlue.png" alt="" style="object-fit:cover;object-position:0 0"></div>
+        <div class="fc"><img src="../game/assets/face/SamuraiBlue.png" alt=""></div>
         <div class="bb">
-          <div class="who"><b>Cấp 12</b><span style="color:var(--mist)">Luyện Khí</span></div>
+          <div class="who"><b>Kim Đan · Viên mãn</b><span style="color:var(--mist)">Cấp 12</span></div>
           <div class="bar hp" style="--c:var(--red)"><i style="width:78%"></i></div>
           <div class="bar mp" style="--c:var(--blue)"><i style="width:54%"></i></div>
           <div class="bar xp" style="width:100%"><i style="width:36%"></i></div>
         </div>
       </div>
-      <div class="quest"><b>Nhiệm vụ chính</b>Tới gặp Lý trưởng ở đầu làng<small>Thưởng: 120 vàng · 400 kinh nghiệm</small></div>
+      <div class="quest"><b>Nhiệm vụ chính</b>Vượt Lục Cửu Thiên Kiếp, kết Nguyên Anh<small>Thưởng: 120 vàng · 400 kinh nghiệm</small></div>
       <div class="toast"><img src="../game/assets/item/coin.png" alt="">Nhận 120 vàng</div>
     </div>
   </div>
@@ -127,19 +312,19 @@ body{padding:26px 20px 70px}
     <h2>Thẻ nhân vật (màn chọn)</h2>
     <div class="cards" style="width:100%;max-width:none">
       <button class="card on">
-        <div class="pa"><img src="../game/assets/art/SamuraiBlue.png" alt=""><canvas width="40" height="60"></canvas></div>
+        <div class="pa"><img src="../game/assets/art/SamuraiBlue.png" alt=""></div>
         <h3>Kiếm Tu</h3><p>Thân pháp nhanh, kiếm khí sắc bén, hợp với người thích cận chiến.</p>
         <div class="m"><span>Sinh lực</span><div><i style="width:80%"></i></div><span>Linh lực</span><div><i style="width:55%"></i></div><span>Công lực</span><div><i style="width:86%"></i></div></div>
         <small>Vạn Kiếm Quy Tông</small>
       </button>
       <button class="card">
-        <div class="pa"><img src="../game/assets/art/SorcererBlack.png" alt=""><canvas width="40" height="60"></canvas></div>
+        <div class="pa"><img src="../game/assets/art/SorcererBlack.png" alt=""></div>
         <h3>Yêu Nữ</h3><p>Dùng huyết thuật và yêu khí, mạnh khi đứng xa.</p>
         <div class="m"><span>Sinh lực</span><div><i style="width:50%"></i></div><span>Linh lực</span><div><i style="width:95%"></i></div><span>Công lực</span><div><i style="width:70%"></i></div></div>
         <small>Huyết Nguyệt</small>
       </button>
       <button class="card">
-        <div class="pa"><img src="../game/assets/art/Monk2.png" alt=""><canvas width="40" height="60"></canvas></div>
+        <div class="pa"><img src="../game/assets/art/Monk2.png" alt=""></div>
         <h3>Thể Tu</h3><p>Da thịt hoá kim cương, chịu đòn giỏi, đấm tay không.</p>
         <div class="m"><span>Sinh lực</span><div><i style="width:96%"></i></div><span>Linh lực</span><div><i style="width:35%"></i></div><span>Công lực</span><div><i style="width:65%"></i></div></div>
         <small>Kim Cương Bất Hoại</small>
