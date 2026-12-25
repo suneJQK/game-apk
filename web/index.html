@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xianxia Sprite Set — Character Studio</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171c23; --panel2:#1d232c; --line:#2b333f;
+    --ink:#e8ecf2; --dim:#8d99a8; --jade:#79c9a0; --gold:#e2ab4a;
+    --azure:#7c9ccd; --crimson:#cf6c71;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 15% -10%, #1b2430 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, #1a2a26 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    padding:22px 26px 10px;
+  }
+  h1{
+    font-size:19px; margin:0; letter-spacing:.02em; font-weight:650;
+  }
+  h1 span{color:var(--jade)}
+  .sub{color:var(--dim); font-size:12.5px}
+  main{
+    display:grid; grid-template-columns:minmax(320px,420px) minmax(360px,1fr);
+    gap:22px; padding:8px 26px 34px; align-items:start;
+  }
+  @media (max-width:900px){ main{grid-template-columns:1fr} }
+
+  .stage{
+    position:relative; border:1px solid var(--line); border-radius:16px;
+    background:
+      linear-gradient(180deg,#1b222b 0%,#141a21 62%,#10151a 100%);
+    padding:14px; overflow:hidden;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(60% 45% at 50% 62%, rgba(121,201,160,.10), transparent 70%);
+  }
+  .stage canvas{display:block; width:100%; height:auto; image-rendering:pixelated}
+  .stagebar{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:10px; margin-top:10px; color:var(--dim); font-size:12px;
+  }
+  .chip{
+    border:1px solid var(--line); background:#141a21; color:var(--dim);
+    padding:3px 9px; border-radius:999px; font-size:11.5px;
+  }
+  .chip b{color:var(--ink); font-weight:600}
+
+  .panel{
+    background:linear-gradient(180deg,var(--panel) 0%,#151a21 100%);
+    border:1px solid var(--line); border-radius:16px; padding:6px 16px 14px;
+  }
+  section{padding:12px 0; border-bottom:1px solid rgba(43,51,63,.7)}
+  section:last-child{border-bottom:0}
+  .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:6px 0}
+  .label{
+    font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--dim); min-width:74px; font-weight:600;
+  }
+  button.seg{
+    background:#141a21; color:var(--dim); border:1px solid var(--line);
+    border-radius:9px; padding:6px 11px; font-size:12.5px; cursor:pointer;
+    transition:.13s ease; font-family:inherit;
+  }
+  button.seg:hover{border-color:#3c4756; color:var(--ink)}
+  button.seg[aria-pressed="true"]{
+    background:linear-gradient(180deg,#22303c,#1a242e);
+    border-color:#3f6b57; color:#dff3e8;
+    box-shadow:inset 0 0 0 1px rgba(121,201,160,.22);
+  }
+  .sw{
+    width:22px; height:22px; border-radius:7px; cursor:pointer; padding:0;
+    border:1px solid rgba(255,255,255,.14); position:relative;
+    transition:.13s ease;
+  }
+  .sw:hover{transform:translateY(-1px)}
+  .sw[aria-pressed="true"]{
+    box-shadow:0 0 0 2px #0f1216, 0 0 0 3.5px var(--jade);
+  }
+  .sw.sep{margin-left:6px}
+  .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px}
+  .btn{
+    background:linear-gradient(180deg,#23303b,#1a2430); color:#dbe6ef;
+    border:1px solid #35434f; border-radius:10px; padding:8px 14px;
+    cursor:pointer; font-size:12.5px; font-family:inherit; transition:.13s;
+  }
+  .btn:hover{border-color:#4a5b6a}
+  .btn.primary{
+    background:linear-gradient(180deg,#2b4a3d,#1e352c);
+    border-color:#3f6b57; color:#dff3e8;
+  }
+  code#jsonout{
+    display:block; white-space:pre-wrap; word-break:break-word;
+    background:#0e1318; border:1px solid var(--line); border-radius:10px;
+    padding:9px 11px; color:#9fb3c4; font-size:11.5px; margin-top:8px;
+    max-height:110px; overflow:auto;
+  }
+  .count{color:var(--dim); font-size:11.5px}
+  .count b{color:var(--jade)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cultivator <span>Character Studio</span></h1>
+  <div class="sub">32×48 layered pixel sprites · 2 characters · 5 hairstyles · 3 robes · 8 equipment pieces</div>
+</header>
+
+<main>
+  <div>
+    <div class="stage">
+      <canvas id="view" width="384" height="576"></canvas>
+      <div class="stagebar">
+        <div><span class="chip" id="chipAnim">idle</span>
+             <span class="chip" id="chipFrame">frame 0</span></div>
+        <div class="count" id="comboCount"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="controls">
+    <section>
+      <div class="row"><span class="label">Character</span>
+        <button class="seg" data-k="character" data-v="male">Male</button>
+        <button class="seg" data-k="character" data-v="female">Female</button>
+      </div>
+      <div class="row"><span class="label">Pose</span>
+        <button class="seg" data-k="anim" data-v="idle">Idle</button>
+        <button class="seg" data-k="anim" data-v="walk">Walk</button>
+        <button class="seg" data-k="anim" data-v="meditate">Meditate</button>
+        <button class="seg" data-k="anim" data-v="cast">Cast</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="row"><span class="label">Hairstyle</span>
+        <span data-group="hair"></span>
+      </div>
+      <div class="row"><span class="label">Robe</span>
+        <span data-group="outfit"></span>
+      </div>
+      <div class="row"><span class="label">Expression</span>
+        <span data-group="face"></span>
+      </div>
+    </section>
+
+    <section>
+      <div class="row"><span class="label">Hair dye</span><span data-swatches="hair"></span></div>
+      <div class="row"><span class="label">Robe dye</span><span data-swatches="robe"></span></div>
+      <div class="row"><span class="label">Trim</span><span data-swatches="accent"></span></div>
+      <div class="row"><span class="label">Skin</span><span data-swatches="skin"></span></div>
+      <div class="row"><span class="label">Eyes</span><span data-swatches="eye"></span></div>
+      <div class="row"><span class="label">Boots</span><span data-swatches="boot"></span></div>
+      <div class="row"><span class="label">Metal</span><span data-swatches="metal"></span></div>
+    </section>
+
+    <section>
+      <div class="row"><span class="label">Back weapon</span>
+        <span data-group="equip_back"></span>
+      </div>
+      <div class="row"><span class="label">Accessory</span>
+        <span data-group="equip_front"></span>
+      </div>
+      <div class="row"><span class="label">Arts</span>
+        <button class="seg" data-k="aura" data-v="spirit">Spirit aura</button>
+        <button class="seg" data-k="flying" data-v="flying_sword">Flying sword</button>
+        <button class="seg" data-k="shadow" data-v="default">Shadow</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="actions">
+        <button class="btn primary" id="random">Randomise</button>
+        <button class="btn" id="reset">Reset</button>
+        <button class="btn" id="export">Export JSON</button>
+      </div>
+      <code id="jsonout">—</code>
+    </section>
+  </div>
+</main>
+
+<script>
+const BASE = "../assets/sprites/";
+const FRAME_W = 32, FRAME_H = 48;
+const PAL_KEYS = ["skin","hair","robe","accent","metal","boot","eye","props"];
+
+const LABELS = {
+  hair: {topknot:"Top-knot", flow:"Long flow", bun:"Twin loops",
+         mane:"Wild mane", ponytail:"Ponytail"},
+  outfit: {outer:"Outer disciple", inner:"Inner sect", elder:"Elder"},
+  face: {calm:"Calm", serene:"Serene", fierce:"Fierce"},
+  equip_back: {none:"None", sword_back:"Greatsword"},
+  equip_front: {none:"None", sword_waist:"Jian at hip", fan:"Folding fan",
+                gourd:"Wine gourd", pendant:"Jade pendant", hairpin:"Jade pin"},
+};
+
+let M = null;                  // manifest
+const imgCache = new Map();    // url -> HTMLImageElement
+const recolored = new Map();   // cacheKey -> canvas
+
+const state = {
+  character:"male", anim:"idle", hair:"topknot", outfit:"outer", face:"calm",
+  equip_back:"none", equip_front:"none", aura:"none", flying:"none",
+  shadow:"default",
+  skin:"wheat", hairColor:"raven", robe:"azure", accent:"gold",
+  metal:"steel", boot:"slate", eye:"amber", props:"amber",
+};
+
+// ---------------------------------------------------------------- palette
+function colorMap(choice){
+  const map = new Map();
+  for (const slot of PAL_KEYS){
+    const variants = M.palettes[slot];
+    if (!variants) continue;
+    const target = variants[choice[slot]] || variants[Object.keys(variants)[0]];
+    for (const v in variants){
+      const src = variants[v];
+      for (let i=0;i<src.length;i++){
+        map.set(src[i].toLowerCase(), target[Math.min(i, target.length-1)]);
+      }
+    }
+  }
+  return map;
+}
+function paletteHash(){
+  return [state.skin,state.hairColor,state.robe,state.accent,
+          state.metal,state.boot,state.eye,state.props].join("-");
+}
+function choiceObj(){
+  return {skin:state.skin, hair:state.hairColor, robe:state.robe,
+          accent:state.accent, metal:state.metal, boot:state.boot,
+          eye:state.eye, props:state.props};
+}
+
+function hexToRgb(h){
+  const n = parseInt(h.slice(1),16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+
+// ---------------------------------------------------------------- loading
+function loadImage(url){
+  if (imgCache.has(url)) return imgCache.get(url);
+  const p = new Promise((res,rej)=>{
+    const im = new Image();
+    im.onload = ()=>res(im);
+    im.onerror = ()=>rej(new Error("missing "+url));
+    im.src = url;
+  });
+  imgCache.set(url,p);
+  return p;
+}
+
+const layerCache = new Map();   // `${char}|${layer}|${variant}|${hash}` -> canvas
+async function getLayerStrip(char, layer, variant){
+  const key = `${char}|${layer}|${variant}|${paletteHash()}`;
+  if (layerCache.has(key)) return layerCache.get(key);
+  const l = M.characters[char].layers.find(x=>x.id===layer);
+  const v = l && l.variants.find(x=>x.id===variant);
+  if (!v) { layerCache.set(key,null); return null; }
+  const im = await loadImage(BASE+v.file);
+  const cv = document.createElement("canvas");
+  cv.width = im.width; cv.height = im.height;
+  const cx = cv.getContext("2d");
+  cx.drawImage(im,0,0);
+  const map = colorMap(choiceObj());
+  const data = cx.getImageData(0,0,cv.width,cv.height);
+  const px = data.data;
+  for (let i=0;i<px.length;i+=4){
+    if (px[i+3]===0) continue;
+    const k = "#"+((1<<24)+(px[i]<<16)+(px[i+1]<<8)+px[i+2]).toString(16).slice(1);
+    const t = map.get(k);
+    if (t){
+      const rgb = hexToRgb(t);
+      px[i]=rgb[0]; px[i+1]=rgb[1]; px[i+2]=rgb[2];
+    }
+  }
+  cx.putImageData(data,0,0);
+  layerCache.set(key,cv);
+  return cv;
+}
+
+// ---------------------------------------------------------------- render
+const view = document.getElementById("view");
+const vx = view.getContext("2d");
+let frameIdx = 0, acc = 0, last = performance.now();
+
+function currentVariant(layerId){
+  const ch = state.character;
+  const has = (layer,v) => {
+    const l = M.characters[ch].layers.find(x=>x.id===layer);
+    return l.variants.some(x=>x.id===v) ? v : null;
+  };
+  switch(layerId){
+    case "shadow":     return state.shadow==="default" ? has("shadow","default") : null;
+    case "aura":       return state.aura!=="none" ? has("aura","spirit") : null;
+    case "flying":     return state.flying!=="none" ? has("flying","flying_sword") : null;
+    case "equip_back": return state.equip_back!=="none" ? has("equip_back",state.equip_back) : null;
+    case "hair_back":  return has("hair_back",state.hair);
+    case "body":       return has("body","default");
+    case "face":       return has("face",state.face);
+    case "outfit":     return has("outfit",state.outfit);
+    case "hair":       return has("hair",state.hair);
+    case "hand_front": return has("hand_front","default");
+    case "equip_front":return state.equip_front!=="none" ? has("equip_front",state.equip_front) : null;
+  }
+  return null;
+}
+
+let drawToken = 0;
+async function draw(){
+  const token = ++drawToken;
+  const ch = state.character;
+  const layers = [...M.characters[ch].layers].sort((a,b)=>a.z-b.z);
+  const scale = 12;
+  view.width = FRAME_W*scale; view.height = FRAME_H*scale;
+  vx.imageSmoothingEnabled = false;
+  vx.clearRect(0,0,view.width,view.height);
+
+  // soft stage floor
+  const g = vx.createRadialGradient(view.width/2, view.height*0.82, 10,
+                                    view.width/2, view.height*0.82, view.width*0.55);
+  g.addColorStop(0,"rgba(121,201,160,.10)");
+  g.addColorStop(1,"rgba(121,201,160,0)");
+  vx.fillStyle = g; vx.fillRect(0,0,view.width,view.height);
+
+  for (const l of layers){
+    const v = currentVariant(l.id);
+    if (!v) continue;
+    const strip = await getLayerStrip(ch, l.id, v);
+    if (token !== drawToken) return;          // a newer draw won
+    if (!strip) continue;
+    vx.drawImage(strip, frameIdx*FRAME_W, 0, FRAME_W, FRAME_H,
+                 0, 0, FRAME_W*scale, FRAME_H*scale);
+  }
+  document.getElementById("chipFrame").textContent = "frame "+frameIdx;
+}
+
+function tick(t){
+  const anim = M.animations.find(a=>a.id===state.anim);
+  const frames = anim.frames;
+  const dt = (t-last)/1000; last = t;
+  acc += dt;
+  const hold = 1/anim.fps;
+  if (acc >= hold){
+    acc = 0;
+    const pos = frames.indexOf(frameIdx);
+    frameIdx = frames[(pos+1) % frames.length];
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- UI
+function pressed(el, on){ el.setAttribute("aria-pressed", on ? "true":"false"); }
+
+function buildUI(){
+  // segmented groups
+  document.querySelectorAll("[data-group]").forEach(host=>{
+    const g = host.dataset.group;
+    const ch = state.character;
+    const layerId = g==="hair" ? "hair" : (g==="outfit" ? "outfit"
+                   : (g==="face" ? "face" : g));
+    const layer = M.characters[ch].layers.find(x=>x.id===layerId);
+    let ids = layer.variants.map(v=>v.id);
+    if (ids.length===1 && ids[0]==="default") ids = [];
+    host.innerHTML = "";
+    for (const id of ids){
+      const b = document.createElement("button");
+      b.className="seg"; b.dataset.groupKey=g; b.dataset.value=id;
+      b.textContent = (LABELS[g] && LABELS[g][id]) || id;
+      b.onclick = ()=> setOption(g,id);
+      pressed(b, currentVariantFor(g)===id);
+      host.appendChild(b);
+    }
+  });
+
+  // swatches
+  document.querySelectorAll("[data-swatches]").forEach(host=>{
+    const slot = host.dataset.swatches;
+    const key = slot==="hair" ? "hairColor" : slot;
+    host.innerHTML = "";
+    for (const v in M.palettes[slot]){
+      const cols = M.palettes[slot][v];
+      const b = document.createElement("button");
+      b.className="sw"; b.title = v;
+      b.style.background = cols[0];
+      b.style.boxShadow = "inset 0 -7px 0 " + (cols[1]||cols[0]);
+      b.onclick = ()=>{ state[key]=v; refresh(); };
+      pressed(b, state[key]===v);
+      host.appendChild(b);
+    }
+  });
+
+  // top-level segmented controls
+  document.querySelectorAll("button.seg[data-k]").forEach(b=>{
+    const k = b.dataset.k, v = b.dataset.v;
+    pressed(b, isOn(k,v));
+    b.onclick = ()=>{
+      if (k==="anim"){ state.anim=v; frameIdx = M.animations.find(a=>a.id===v).frames[0]; }
+      else if (k==="character"){ state.character=v; applyDefaults(v); }
+      else if (k==="aura"){ state.aura = state.aura==="none" ? "spirit" : "none"; }
+      else if (k==="flying"){ state.flying = state.flying==="none" ? "flying_sword" : "none"; }
+      else if (k==="shadow"){ state.shadow = state.shadow==="default" ? "none" : "default"; }
+      refresh();
+    };
+  });
+}
+
+function isOn(k,v){
+  if (k==="character") return state.character===v;
+  if (k==="anim") return state.anim===v;
+  if (k==="aura") return state.aura!=="none";
+  if (k==="flying") return state.flying!=="none";
+  if (k==="shadow") return state.shadow==="default";
+  return false;
+}
+
+function currentVariantFor(group){
+  if (group==="hair") return state.hair;
+  if (group==="outfit") return state.outfit;
+  if (group==="face") return state.face;
+  return state[group];
+}
+
+function setOption(group, id){
+  if (group==="hair") state.hair = id;
+  else if (group==="outfit") state.outfit = id;
+  else if (group==="face") state.face = id;
+  else state[group] = id;
+  refresh();
+}
+
+function applyDefaults(ch){
+  const d = M.characters[ch].defaults;
+  const p = d.palette, l = d.layers;
+  state.hair = l.hair; state.outfit = l.outfit; state.face = l.face;
+  state.equip_back = l.equip_back; state.equip_front = l.equip_front;
+  state.aura = l.aura; state.flying = l.flying; state.shadow = l.shadow;
+  state.skin=p.skin; state.hairColor=p.hair; state.robe=p.robe;
+  state.accent=p.accent; state.metal=p.metal; state.boot=p.boot;
+  state.eye=p.eye; state.props=p.props;
+  frameIdx = 0;
+}
+
+function refresh(){
+  buildUI();
+  draw();
+  updateCount();
+  document.getElementById("chipAnim").textContent = state.anim;
+}
+
+function comboCount(){
+  const ch = state.character;
+  const n = id => (M.characters[ch].layers.find(x=>x.id===id)?.variants.length || 1);
+  const pal = PAL_KEYS.reduce((a,slot)=>a*Object.keys(M.palettes[slot]).length,1);
+  const eq = (n("equip_back")+1)*(n("equip_front"))*(n("aura")+1)*(n("flying")+1);
+  return n("hair")*n("outfit")*n("face")*eq*pal;
+}
+function updateCount(){
+  document.getElementById("comboCount").innerHTML =
+    "<b>"+comboCount().toLocaleString()+"</b> possible looks";
+}
+
+// ---------------------------------------------------------------- actions
+document.getElementById("random").onclick = ()=>{
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const keys = o => Object.keys(o);
+  state.character = pick(["male","female"]);
+  applyDefaults(state.character);
+  const ch = state.character;
+  const opts = id => M.characters[ch].layers.find(x=>x.id===id).variants.map(v=>v.id);
+  state.hair = pick(opts("hair"));
+  state.outfit = pick(opts("outfit"));
+  state.face = pick(opts("face"));
+  state.equip_back = pick(["none",...opts("equip_back")]);
+  state.equip_front = pick(opts("equip_front"));
+  state.aura = Math.random()<0.25 ? "spirit":"none";
+  state.flying = Math.random()<0.2 ? "flying_sword":"none";
+  for (const [slot,key] of [["skin","skin"],["hair","hairColor"],["robe","robe"],
+      ["accent","accent"],["metal","metal"],["boot","boot"],["eye","eye"]])
+    state[key] = pick(keys(M.palettes[slot]));
+  refresh();
+};
+document.getElementById("reset").onclick = ()=>{
+  state.character="male"; applyDefaults("male"); state.anim="idle";
+  refresh();
+};
+document.getElementById("export").onclick = ()=>{
+  const out = {...state};
+  document.getElementById("jsonout").textContent = JSON.stringify(out,null,2);
+};
+
+// ---------------------------------------------------------------- boot
+(async function boot(){
+  const res = await fetch("../data/manifest.json");
+  M = await res.json();
+  applyDefaults("male");
+  // preload every strip for the current palette
+  for (const ch of Object.keys(M.characters)){
+    for (const l of M.characters[ch].layers){
+      for (const v of l.variants){
+        await getLayerStrip(ch, l.id, v.id);
+      }
+    }
+  }
+  buildUI();
+  updateCount();
+  await draw();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

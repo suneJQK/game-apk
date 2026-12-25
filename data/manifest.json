@@ -1,0 +1,1193 @@
+{
+  "name": "xianxia-cultivator-sprites",
+  "version": 1,
+  "generator": "tools/build.py",
+  "frame": {
+    "w": 32,
+    "h": 48
+  },
+  "outline": "#141b1b",
+  "frame_count": 11,
+  "animations": [
+    {
+      "id": "idle",
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "walk",
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "meditate",
+      "fps": 1,
+      "loop": true,
+      "frames": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "cast",
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        8,
+        9,
+        10
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "anim": "idle",
+      "frame": 0,
+      "pose": {
+        "bob": 0
+      }
+    },
+    {
+      "index": 1,
+      "anim": "idle",
+      "frame": 1,
+      "pose": {
+        "bob": -1
+      }
+    },
+    {
+      "index": 2,
+      "anim": "walk",
+      "frame": 0,
+      "pose": {
+        "bob": 0,
+        "leg": 0
+      }
+    },
+    {
+      "index": 3,
+      "anim": "walk",
+      "frame": 1,
+      "pose": {
+        "bob": -1,
+        "leg": 1
+      }
+    },
+    {
+      "index": 4,
+      "anim": "walk",
+      "frame": 2,
+      "pose": {
+        "bob": 0,
+        "leg": 2
+      }
+    },
+    {
+      "index": 5,
+      "anim": "walk",
+      "frame": 3,
+      "pose": {
+        "bob": -1,
+        "leg": 3
+      }
+    },
+    {
+      "index": 6,
+      "anim": "meditate",
+      "frame": 0,
+      "pose": {
+        "bob": 0,
+        "sit": true
+      }
+    },
+    {
+      "index": 7,
+      "anim": "meditate",
+      "frame": 1,
+      "pose": {
+        "bob": -1,
+        "sit": true
+      }
+    },
+    {
+      "index": 8,
+      "anim": "cast",
+      "frame": 0,
+      "pose": {
+        "bob": 0,
+        "arms": "cast"
+      }
+    },
+    {
+      "index": 9,
+      "anim": "cast",
+      "frame": 1,
+      "pose": {
+        "bob": -1,
+        "arms": "cast",
+        "orb": 1
+      }
+    },
+    {
+      "index": 10,
+      "anim": "cast",
+      "frame": 2,
+      "pose": {
+        "bob": -1,
+        "arms": "cast",
+        "orb": 2
+      }
+    }
+  ],
+  "slots": {
+    "skin": [
+      "fair",
+      "wheat",
+      "tan",
+      "deep"
+    ],
+    "hair": [
+      "raven",
+      "silver",
+      "chestnut",
+      "inkblue",
+      "crimson"
+    ],
+    "robe": [
+      "azure",
+      "white",
+      "jade",
+      "crimson",
+      "purple",
+      "ash"
+    ],
+    "accent": [
+      "gold",
+      "jade",
+      "crimson",
+      "ink"
+    ],
+    "metal": [
+      "steel",
+      "bronze",
+      "blackiron"
+    ],
+    "boot": [
+      "leather",
+      "black",
+      "white",
+      "slate"
+    ],
+    "props": [
+      "amber",
+      "celadon",
+      "obsidian"
+    ],
+    "eye": [
+      "amber",
+      "jade",
+      "violet",
+      "obsidian"
+    ]
+  },
+  "palettes": {
+    "skin": {
+      "fair": [
+        "#f7d2ae",
+        "#dba57f",
+        "#ffe8d1",
+        "#e8948a"
+      ],
+      "wheat": [
+        "#eec096",
+        "#c98f66",
+        "#ffd9b4",
+        "#dd8378"
+      ],
+      "tan": [
+        "#d8a077",
+        "#ac7350",
+        "#f0c096",
+        "#c96f66"
+      ],
+      "deep": [
+        "#a9714e",
+        "#7d4d33",
+        "#c69067",
+        "#a3564f"
+      ]
+    },
+    "hair": {
+      "raven": [
+        "#31303f",
+        "#1c1b26",
+        "#5b5872"
+      ],
+      "silver": [
+        "#e9ecf4",
+        "#b2b8cb",
+        "#f7f9ff"
+      ],
+      "chestnut": [
+        "#7a4b2f",
+        "#52301c",
+        "#a86c42"
+      ],
+      "inkblue": [
+        "#33456e",
+        "#1f2a49",
+        "#4f6a9c"
+      ],
+      "crimson": [
+        "#8f2f38",
+        "#5f1b22",
+        "#bd4f53"
+      ]
+    },
+    "robe": {
+      "azure": [
+        "#4d6fa8",
+        "#334d78",
+        "#829dcb"
+      ],
+      "white": [
+        "#efe7dc",
+        "#c9bdaa",
+        "#fffaf1"
+      ],
+      "jade": [
+        "#4f9069",
+        "#356a48",
+        "#7fba92"
+      ],
+      "crimson": [
+        "#a83c46",
+        "#77232c",
+        "#cf6c71"
+      ],
+      "purple": [
+        "#6b4a8c",
+        "#4a3163",
+        "#9172b3"
+      ],
+      "ash": [
+        "#6d6a74",
+        "#4d4a55",
+        "#96919d"
+      ]
+    },
+    "accent": {
+      "gold": [
+        "#e2ab4a",
+        "#b07d2b",
+        "#f8d78c"
+      ],
+      "jade": [
+        "#79c9a0",
+        "#4e9573",
+        "#b3ecc9"
+      ],
+      "crimson": [
+        "#b8454e",
+        "#82252e",
+        "#dc7678"
+      ],
+      "ink": [
+        "#3a3d4a",
+        "#24262f",
+        "#5b5f70"
+      ]
+    },
+    "metal": {
+      "steel": [
+        "#cfd7e2",
+        "#96a1b2",
+        "#ffffff"
+      ],
+      "bronze": [
+        "#c39a5c",
+        "#94703c",
+        "#e8c68d"
+      ],
+      "blackiron": [
+        "#4a4f5c",
+        "#31343d",
+        "#71788a"
+      ]
+    },
+    "boot": {
+      "leather": [
+        "#8a5a3b",
+        "#5f3b25",
+        "#b07c53"
+      ],
+      "black": [
+        "#3d3f4a",
+        "#282a31",
+        "#5f6272"
+      ],
+      "white": [
+        "#e6dfd3",
+        "#bfb5a5",
+        "#fff9ef"
+      ],
+      "slate": [
+        "#59616f",
+        "#3b414c",
+        "#7d8797"
+      ]
+    },
+    "props": {
+      "amber": [
+        "#c98b45",
+        "#8f5c24",
+        "#e6b97a"
+      ],
+      "celadon": [
+        "#7fb8a6",
+        "#527f72",
+        "#b6e0d1"
+      ],
+      "obsidian": [
+        "#4a4652",
+        "#2d2a33",
+        "#6f6a7a"
+      ]
+    },
+    "eye": {
+      "amber": [
+        "#e8a33c"
+      ],
+      "jade": [
+        "#5fbb8a"
+      ],
+      "violet": [
+        "#9a6ec9"
+      ],
+      "obsidian": [
+        "#2f3340"
+      ]
+    }
+  },
+  "keymap": {
+    "s": [
+      "skin",
+      0
+    ],
+    "S": [
+      "skin",
+      1
+    ],
+    "l": [
+      "skin",
+      2
+    ],
+    "k": [
+      "skin",
+      3
+    ],
+    "h": [
+      "hair",
+      0
+    ],
+    "H": [
+      "hair",
+      1
+    ],
+    "j": [
+      "hair",
+      2
+    ],
+    "r": [
+      "robe",
+      0
+    ],
+    "R": [
+      "robe",
+      1
+    ],
+    "q": [
+      "robe",
+      2
+    ],
+    "a": [
+      "accent",
+      0
+    ],
+    "A": [
+      "accent",
+      1
+    ],
+    "y": [
+      "accent",
+      2
+    ],
+    "m": [
+      "metal",
+      0
+    ],
+    "M": [
+      "metal",
+      1
+    ],
+    "n": [
+      "metal",
+      2
+    ],
+    "b": [
+      "boot",
+      0
+    ],
+    "B": [
+      "boot",
+      1
+    ],
+    "v": [
+      "boot",
+      2
+    ],
+    "e": [
+      "eye",
+      0
+    ],
+    "u": [
+      "props",
+      0
+    ],
+    "U": [
+      "props",
+      1
+    ],
+    "V": [
+      "props",
+      2
+    ]
+  },
+  "static_colors": {
+    "o": "#141b1b",
+    "w": "#f7f2ea",
+    "p": "#241c1c",
+    "W": "#fffaf2",
+    "g": "#9fe8ff",
+    "z": [
+      10,
+      14,
+      18,
+      105
+    ],
+    "G": [
+      159,
+      232,
+      255,
+      130
+    ]
+  },
+  "builds": {
+    "male": {
+      "shoulder_w": 16,
+      "head_w": 14,
+      "height": 37
+    },
+    "female": {
+      "shoulder_w": 16,
+      "head_w": 14,
+      "height": 37
+    }
+  },
+  "anchors": {
+    "head": [
+      15.5,
+      12
+    ],
+    "chest": [
+      15.5,
+      24
+    ],
+    "waist": [
+      15.5,
+      28
+    ],
+    "hand_left": [
+      8,
+      31
+    ],
+    "hand_right": [
+      23,
+      31
+    ],
+    "feet": [
+      15.5,
+      42
+    ]
+  },
+  "characters": {
+    "male": {
+      "label": "Male cultivator",
+      "layers": [
+        {
+          "id": "shadow",
+          "z": 0,
+          "label": "Ground shadow",
+          "variants": [
+            {
+              "id": "default",
+              "file": "male/shadow_default.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "aura",
+          "z": 1,
+          "label": "Spirit aura",
+          "variants": [
+            {
+              "id": "spirit",
+              "file": "male/aura_spirit.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "flying",
+          "z": 2,
+          "label": "Flying sword",
+          "variants": [
+            {
+              "id": "flying_sword",
+              "file": "male/flying_flying_sword.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "equip_back",
+          "z": 3,
+          "label": "Weapon (back)",
+          "variants": [
+            {
+              "id": "sword_back",
+              "file": "male/equip_back_sword_back.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "hair_back",
+          "z": 4,
+          "label": "Hair (back)",
+          "variants": [
+            {
+              "id": "topknot",
+              "file": "male/hair_back_topknot.png"
+            },
+            {
+              "id": "flow",
+              "file": "male/hair_back_flow.png"
+            },
+            {
+              "id": "bun",
+              "file": "male/hair_back_bun.png"
+            },
+            {
+              "id": "mane",
+              "file": "male/hair_back_mane.png"
+            },
+            {
+              "id": "ponytail",
+              "file": "male/hair_back_ponytail.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "body",
+          "z": 5,
+          "label": "Body",
+          "variants": [
+            {
+              "id": "default",
+              "file": "male/body_default.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "face",
+          "z": 6,
+          "label": "Expression",
+          "variants": [
+            {
+              "id": "calm",
+              "file": "male/face_calm.png"
+            },
+            {
+              "id": "serene",
+              "file": "male/face_serene.png"
+            },
+            {
+              "id": "fierce",
+              "file": "male/face_fierce.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "outfit",
+          "z": 7,
+          "label": "Robe",
+          "variants": [
+            {
+              "id": "outer",
+              "file": "male/outfit_outer.png"
+            },
+            {
+              "id": "inner",
+              "file": "male/outfit_inner.png"
+            },
+            {
+              "id": "elder",
+              "file": "male/outfit_elder.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "hair",
+          "z": 8,
+          "label": "Hair (front)",
+          "variants": [
+            {
+              "id": "topknot",
+              "file": "male/hair_topknot.png"
+            },
+            {
+              "id": "flow",
+              "file": "male/hair_flow.png"
+            },
+            {
+              "id": "bun",
+              "file": "male/hair_bun.png"
+            },
+            {
+              "id": "mane",
+              "file": "male/hair_mane.png"
+            },
+            {
+              "id": "ponytail",
+              "file": "male/hair_ponytail.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "hand_front",
+          "z": 9,
+          "label": "Hands",
+          "variants": [
+            {
+              "id": "default",
+              "file": "male/hand_front_default.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "equip_front",
+          "z": 10,
+          "label": "Accessory",
+          "variants": [
+            {
+              "id": "sword_waist",
+              "file": "male/equip_front_sword_waist.png"
+            },
+            {
+              "id": "fan",
+              "file": "male/equip_front_fan.png"
+            },
+            {
+              "id": "gourd",
+              "file": "male/equip_front_gourd.png"
+            },
+            {
+              "id": "pendant",
+              "file": "male/equip_front_pendant.png"
+            },
+            {
+              "id": "hairpin",
+              "file": "male/equip_front_hairpin.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        }
+      ],
+      "defaults": {
+        "palette": {
+          "skin": "wheat",
+          "hair": "raven",
+          "robe": "azure",
+          "accent": "gold",
+          "metal": "steel",
+          "boot": "slate",
+          "eye": "amber",
+          "props": "amber"
+        },
+        "layers": {
+          "hair": "topknot",
+          "outfit": "outer",
+          "face": "calm",
+          "equip_back": "none",
+          "equip_front": "none",
+          "aura": "none",
+          "flying": "none",
+          "shadow": "default"
+        }
+      }
+    },
+    "female": {
+      "label": "Female cultivator",
+      "layers": [
+        {
+          "id": "shadow",
+          "z": 0,
+          "label": "Ground shadow",
+          "variants": [
+            {
+              "id": "default",
+              "file": "female/shadow_default.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "aura",
+          "z": 1,
+          "label": "Spirit aura",
+          "variants": [
+            {
+              "id": "spirit",
+              "file": "female/aura_spirit.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "flying",
+          "z": 2,
+          "label": "Flying sword",
+          "variants": [
+            {
+              "id": "flying_sword",
+              "file": "female/flying_flying_sword.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "equip_back",
+          "z": 3,
+          "label": "Weapon (back)",
+          "variants": [
+            {
+              "id": "sword_back",
+              "file": "female/equip_back_sword_back.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "hair_back",
+          "z": 4,
+          "label": "Hair (back)",
+          "variants": [
+            {
+              "id": "topknot",
+              "file": "female/hair_back_topknot.png"
+            },
+            {
+              "id": "flow",
+              "file": "female/hair_back_flow.png"
+            },
+            {
+              "id": "bun",
+              "file": "female/hair_back_bun.png"
+            },
+            {
+              "id": "mane",
+              "file": "female/hair_back_mane.png"
+            },
+            {
+              "id": "ponytail",
+              "file": "female/hair_back_ponytail.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "body",
+          "z": 5,
+          "label": "Body",
+          "variants": [
+            {
+              "id": "default",
+              "file": "female/body_default.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "face",
+          "z": 6,
+          "label": "Expression",
+          "variants": [
+            {
+              "id": "calm",
+              "file": "female/face_calm.png"
+            },
+            {
+              "id": "serene",
+              "file": "female/face_serene.png"
+            },
+            {
+              "id": "fierce",
+              "file": "female/face_fierce.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "outfit",
+          "z": 7,
+          "label": "Robe",
+          "variants": [
+            {
+              "id": "outer",
+              "file": "female/outfit_outer.png"
+            },
+            {
+              "id": "inner",
+              "file": "female/outfit_inner.png"
+            },
+            {
+              "id": "elder",
+              "file": "female/outfit_elder.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "hair",
+          "z": 8,
+          "label": "Hair (front)",
+          "variants": [
+            {
+              "id": "topknot",
+              "file": "female/hair_topknot.png"
+            },
+            {
+              "id": "flow",
+              "file": "female/hair_flow.png"
+            },
+            {
+              "id": "bun",
+              "file": "female/hair_bun.png"
+            },
+            {
+              "id": "mane",
+              "file": "female/hair_mane.png"
+            },
+            {
+              "id": "ponytail",
+              "file": "female/hair_ponytail.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "hand_front",
+          "z": 9,
+          "label": "Hands",
+          "variants": [
+            {
+              "id": "default",
+              "file": "female/hand_front_default.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        },
+        {
+          "id": "equip_front",
+          "z": 10,
+          "label": "Accessory",
+          "variants": [
+            {
+              "id": "sword_waist",
+              "file": "female/equip_front_sword_waist.png"
+            },
+            {
+              "id": "fan",
+              "file": "female/equip_front_fan.png"
+            },
+            {
+              "id": "gourd",
+              "file": "female/equip_front_gourd.png"
+            },
+            {
+              "id": "pendant",
+              "file": "female/equip_front_pendant.png"
+            },
+            {
+              "id": "hairpin",
+              "file": "female/equip_front_hairpin.png"
+            }
+          ],
+          "recolor": [
+            "skin",
+            "hair",
+            "robe",
+            "accent",
+            "metal",
+            "boot",
+            "props",
+            "eye"
+          ]
+        }
+      ],
+      "defaults": {
+        "palette": {
+          "skin": "fair",
+          "hair": "raven",
+          "robe": "white",
+          "accent": "jade",
+          "metal": "steel",
+          "boot": "leather",
+          "eye": "jade",
+          "props": "amber"
+        },
+        "layers": {
+          "hair": "flow",
+          "outfit": "inner",
+          "face": "calm",
+          "equip_back": "none",
+          "equip_front": "none",
+          "aura": "none",
+          "flying": "none",
+          "shadow": "default"
+        }
+      }
+    }
+  },
+  "z_order": [
+    "shadow",
+    "aura",
+    "flying",
+    "equip_back",
+    "hair_back",
+    "body",
+    "face",
+    "outfit",
+    "hair",
+    "hand_front",
+    "equip_front"
+  ]
+}
