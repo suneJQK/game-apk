@@ -23,7 +23,7 @@ function drawStrip(g, key, fw, f, x, y, o = {}) {
 const shadow = (g, x, y, s = 1) => { g.globalAlpha = .45; g.drawImage(IMG['fx/shadow'], Math.round(x - 6 * s), Math.round(y - 3.5 * s), 12 * s, 7 * s); g.globalAlpha = 1; };
 
 class Player {
-  constructor(x, y) { this.x = x; this.y = y; this.dir = 0; this.ang = Math.PI / 2; this.ch = 24; this.tall = 60; this.t = 0; this.inv = 0; this.atkT = 0; this.atkCd = 0; this.combo = 0; this.comboT = 0; this.dashT = 0; this.dashCd = 0; this.cd = {}; this.kx = this.ky = 0; this.ghost = []; this.poseT = 0; this.poseDur = 1; this.hurtT = 0; this.dieT = 0; this.moving = false; this.dead = false; this.burn = 0; }
+  constructor(x, y) { this.x = x; this.y = y; this.dir = 0; this.ang = Math.PI / 2; this.ch = 40; this.tall = 44; this.t = 0; this.inv = 0; this.atkT = 0; this.atkCd = 0; this.combo = 0; this.comboT = 0; this.dashT = 0; this.dashCd = 0; this.cd = {}; this.kx = this.ky = 0; this.ghost = []; this.poseT = 0; this.poseDur = 1; this.hurtT = 0; this.dieT = 0; this.moving = false; this.dead = false; this.burn = 0; }
   target(range, cone = null) { let best = null, bd = range; for (const m of G.foes()) { const d = dist(this, m) - (m.r || 8); if (d > bd) continue; if (cone !== null && Math.abs(angDiff(Math.atan2(m.y - this.y, m.x - this.x), cone)) > 1.25) continue; bd = d; best = m; } return best; }
   aim(range) {
     const [x, y] = Input.dir(); let a = this.ang;
