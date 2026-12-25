@@ -1,4 +1,4 @@
-"""Sinh chân dung (face, 38x38) và thẻ nhân vật (art, 320x420) từ bộ vẽ mini 20x30.
+"""Sinh chân dung (face, 38x38) và thẻ nhân vật (art, 320x420) từ bộ vẽ mini 20x24.
 
 Dùng đúng sprite trong game (phóng nearest) nên tranh thẻ, chân dung và nhân vật
 trong cảnh luôn cùng một tạo hình.
@@ -27,15 +27,17 @@ def big(st):
 
 
 def face(st, path):
-    src = big(st).crop((4, 0, 16, 13)).convert('RGBA')
+    im = big(st)
+    src = im.crop((3, 0, 17, 13)).convert('RGBA')
     card = Image.new('RGBA', (38, 38), (12, 22, 34, 255))
     card.alpha_composite(src.resize((38, 38), Image.NEAREST), (0, 0))
     card.save(path)
 
 
 def art(st, path, tint=(90, 120, 160)):
-    src = big(st).crop((0, 0, 20, 30)).convert('RGBA')
-    sc = 13
+    im = big(st)
+    src = im.crop((0, 0, im.width, im.height)).convert('RGBA')
+    sc = 15
     bigim = src.resize((src.width * sc, src.height * sc), Image.NEAREST)
     card = Image.new('RGBA', (320, 420), (9, 17, 26, 255))
     glow = Image.new('RGBA', (320, 420), (0, 0, 0, 0))

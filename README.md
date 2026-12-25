@@ -7,7 +7,7 @@
 
 ## Hiệu ứng hành động
 
-Sheet nhân vật: **80 × 360** = 4 hướng × **12 hàng** (khung 20 × 30), theo đúng thông số khuyến nghị của
+Sheet nhân vật: **80 × 288** = 4 hướng × **12 hàng** (khung 20 × 24, nhân vật cao 24px), theo đúng thông số khuyến nghị của
 sprite-animator (Celpix): idle 2 khung 5 fps ping-pong, walk 4 khung 9 fps loop, chém 4 khung 14 fps once
 (có khung lấy đà), lướt 1 khung, vận công 1 khung.
 

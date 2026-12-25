@@ -2,7 +2,7 @@
 'use strict';
 const TILE = 16;
 
-const BUILD = 'vẽ lại nhân vật · khung 20×30 · 12 hàng động tác · 2026-12-25';
+const BUILD = 'nhân vật 24px theo mẫu · khung 20×24 · 12 hàng động tác · 2026-12-25';
 
 const HEROES = [
   { id: 'SamuraiBlue', name: 'Lý Trường Phong', title: 'Kiếm Tu', desc: 'Kiếm tu băng lãnh, phi kiếm như điện, chiêu thức cân bằng.', hp: 110, mp: 60, atk: 11, crit: 0.08, spd: 84 },

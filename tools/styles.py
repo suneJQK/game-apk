@@ -8,27 +8,27 @@ def S(d):
     return out
 
 HEROES = {
-    # Tạo hình theo ảnh mẫu: nam tóc đen dựng, ở trần, khố trắng, mắt to
+    # Theo ảnh mẫu 24px: tóc bạc dài, áo choàng đen đai đỏ, mắt đỏ, da sáng
     'SamuraiBlue': S(dict(
-        skin='#f4d3b0', hair='#15171d', eye='#4f7bb5', lip='#b9705e',
-        cloth='#f2ebdc', inner='#f7f2e6', trim='#d8cfba', metal='#d8dde3',
-        pants='#f2ebdc', boots='#e8dfcc',
-        hair_style='spiky', garment='bare', big_eye=True, big_head=True, sclera='#eef1f5',
-        sleeve=False, cuff='#e2d9c4', bare_legs=True, barefoot=True,
+        skin='#f3d9c6', hair='#ccd3e2', eye='#d2465e', lip='#c4736c',
+        cloth='#352b41', inner='#1c1727', trim='#9b3350', metal='#d8b667',
+        pants='#2b2438', boots='#241d2f', cuff='#463858',
+        hair_style='flow', garment='robe', big_eye=True, big_head=True,
+        sclera='#eef1f5', sleeve=True,
     )),
     'SorcererBlack': S(dict(
-        skin='#f7dcc2', hair='#1b1d24', eye='#557fb0', lip='#c4706a',
-        cloth='#f6f1e4', inner='#fbf7ee', trim='#ded4be', metal='#cfd6dd',
-        pants='#f6f1e4', boots='#ece2cd', tie='#d9cfba', pin='#e8e2d2',
-        hair_style='bun', garment='halter', female=True, big_eye=True, big_head=True,
-        sclera='#eef1f5', sleeve=False, cuff='#e6dcc6', bare_legs=True, barefoot=True,
+        skin='#f7dfcd', hair='#dde2ef', eye='#cf4a72', lip='#cc7a76',
+        cloth='#322842', inner='#1d1727', trim='#8a2f4c', metal='#d8c072',
+        pants='#241d2e', boots='#1b1526', tie='#8a2f4c', pin='#d8c072',
+        hair_style='flow', garment='robe', female=True, big_eye=True, big_head=True,
+        sclera='#eef1f5', sleeve=True, skirt=True,
     )),
     'Monk2': S(dict(
-        skin='#d9a373', hair='#191a20', eye='#7a5c3c', lip='#a9704c',
-        cloth='#ece2cc', inner='#f4ecda', trim='#cdbfa0', metal='#e0c47a',
-        pants='#ece2cc', boots='#d9ccb0',
-        hair_style='spiky', garment='bare', big_eye=True, big_head=True, sclera='#eef1f5',
-        sleeve=False, cuff='#cdbfa0', bare_legs=True, barefoot=True,
+        skin='#d9a373', hair='#231f26', eye='#8a6034', lip='#a9704c',
+        cloth='#2b2420', inner='#1a1614', trim='#8a5a2a', metal='#e0c47a',
+        pants='#1a1614', boots='#171310',
+        hair_style='short', garment='robe', big_eye=True, big_head=True,
+        sclera='#eef1f5', sleeve=True,
     )),
 }
 
