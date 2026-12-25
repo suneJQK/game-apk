@@ -8,13 +8,14 @@ function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math
 const $ = s => document.querySelector(s);
 
 const IMG = {}, WHITE = {};
+const AV = '?v=12';   // đổi số này khi cập nhật tài nguyên để trình duyệt tải lại
 function loadImages(onProgress) {
   let done = 0;
   return Promise.all(MANIFEST.map(k => new Promise((ok, no) => {
     const im = new Image();
     im.onload = () => { IMG[k] = im; onProgress(++done / MANIFEST.length); ok(); };
     im.onerror = () => no(new Error('Không tải được ảnh ' + k));
-    im.src = 'assets/' + k + '.png';
+    im.src = 'assets/' + k + '.png' + AV;
   })));
 }
 // Bóng trắng của sprite, dùng khi trúng đòn
