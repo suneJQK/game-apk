@@ -101,39 +101,39 @@ def head(cv, st, d, bob=0):
         return
 
     if d in (2, 3):                              # ---------- nhìn nghiêng
-        near = 1 if d == 3 else -1
-        fx0, fx1 = (9, 14) if near > 0 else (5, 10)
-        hx0, hx1 = (4, 10) if near > 0 else (9, 15)
-        cv.box(fx0, browY, fx1, chin, skin)      # mặt
-        cv.hr(fx0 + (1 if near > 0 else 0), fx1 - (0 if near > 0 else 1), chin, skin)
-        cv.vr(fx1 if near > 0 else fx0, browY + 1, chin, mix(skin, sd, .5))
-        cv.px(fx0 + 1 if near > 0 else fx1 - 1, browY + 1, sl)
-        cv.px(fx1 if near > 0 else fx0, eyeY + 1, skin)      # sống mũi
-        cv.px(fx1 if near > 0 else fx0, eyeY + 2, sdd)
-        cv.px(fx1 if near > 0 else fx0, chin - 1, mix(lip, skin, .55))
-        ex = fx1 - 3 if near > 0 else fx0 + 1
-        cv.hr(ex, ex + 1, eyeY - 1, deep(hair))              # mi + mày
+        near = 1 if d == 3 else -1               # near = 1: quay sang phải
+        fx0, fx1 = (8, 13) if near > 0 else (6, 11)          # mặt 6px
+        nose = fx1 if near > 0 else fx0                      # sống mũi phía trước
+        bk = fx0 - 1 if near > 0 else fx1 + 1                # khối tóc sau đầu
+        cv.box(fx0, browY, fx1, chin - 1, skin)              # mặt
+        cv.hr(fx0, fx1 - (1 if near > 0 else -1), chin, skin)  # cằm
+        cv.vr(nose, eyeY + 1, chin - 2, mix(skin, sd, .35))  # sống mũi
+        cv.px(nose, eyeY + 2, sdd)
+        cv.px(nose, chin - 1, mix(lip, skin, .5))            # môi
+        cv.px(nose, browY, sl)                               # trán
+        ex = fx1 - 2 if near > 0 else fx0 + 1                # mắt gần mũi
+        cv.hr(ex, ex + 1, eyeY - 1, deep(hair))              # mi
         cv.hr(ex, ex + 1, eyeY, eye)                         # tròng
-        cv.px(ex + (1 if near > 0 else 0), eyeY, light(eye, .5))
-        cv.px(ex, eyeY + 1, mix(skin, sd, .28))
-        # tóc: khối sau + mái
-        cv.box(hx0, t + 1, hx1, browY + 1, hair)
-        cv.px(hx0 + 2, t + 1, hl)
-        cv.hr(hx0, hx1, browY + 1, hd)
-        cv.box(hx0, browY + 1, hx0 + 1, chin - 2, hair)
-        cv.px(fx0 if near > 0 else fx1 - 1, browY, hair)
-        cv.px(fx1 - 2 if near > 0 else fx0 + 1, browY, hair)
-        for x in (hx0 + 2, hx0 + 5):
-            cv.px(x, t, hair)
-        if style == 'spiky':
-            cv.px(hx0 + 2, t - 1, hair)
-            cv.px(hx0 + 5, t - 1, hair)
-        if style == 'bun':
-            cv.box(8, t - 1, 11, t, hair)
-            cv.hr(9, 10, t - 1, hl)
+        cv.px(ex + (1 if near > 0 else 0), eyeY, light(eye, .55))
+        cv.px(ex, eyeY + 1, mix(skin, sd, .26))              # bọng mắt
+        # tóc: đỉnh + khối sau đầu + tóc mai
+        cv.hr(fx0 - 1, fx1 + 1, t, hair)
+        cv.hr(fx0, fx1, t + 1, hair)
+        cv.px(fx0 + 2, t + 1, hl)
+        cv.px(fx0 + 3, t + 1, mix(hair, hl, .35))
+        cv.box(bk - 1, t + 1, bk + 1, chin - 3, hair)        # gáy
+        cv.vr(bk + (1 if near > 0 else -1), t + 2, chin - 3, hd)
+        cv.px(fx0 if near < 0 else fx1, browY, hair)         # lọn mái
+        cv.px(fx0 + 1 if near < 0 else fx1 - 1, browY, hair)
+        cv.px(fx1 if near < 0 else fx0, browY, skin)
+        for x in (fx0 + 1, fx0 + 4):
+            cv.px(x, t - 1, hair)                            # đỉnh hơi nhọn
+        if style in ('bun', 'tie'):
+            cv.hr(fx0 + 2, fx0 + 4, t - 1, hair)
+            cv.px(fx0 + 3, t - 1, hl)
         if style in ('long', 'wolf'):
-            cv.box(hx0, browY + 2, hx0 + 2, chin + 2, hair)
-        cv.box(9, chin + 1, 10, chin + 1, sd)
+            cv.box(bk - 1, browY + 2, bk + 1, chin + 2, hair)
+        cv.hr(fx0 + 2, fx1 - 2, chin + 1, sd)                # cổ
         gear(cv, st, d, bob)
         return
 
