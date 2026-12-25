@@ -3,9 +3,9 @@
 const TILE = 16;
 
 const HEROES = [
-  { id: 'SamuraiBlue', name: 'Lý Thanh Phong', title: 'Kiếm khách', desc: 'Kiếm pháp cân bằng, dễ làm quen.', hp: 110, mp: 60, atk: 11, crit: 0.08, spd: 84 },
-  { id: 'SorcererBlack', name: 'Hồng Liên', title: 'Nữ hiệp', desc: 'Linh lực dồi dào, hay ra đòn chí mạng.', hp: 90, mp: 85, atk: 10, crit: 0.16, spd: 88 },
-  { id: 'Monk2', name: 'Giác Viễn', title: 'Võ tăng', desc: 'Thân thể cường tráng, đòn đánh nặng.', hp: 145, mp: 45, atk: 12, crit: 0.05, spd: 79 },
+  { id: 'SamuraiBlue', name: 'Lý Trường Phong', title: 'Kiếm Tu', desc: 'Kiếm tu băng lãnh, phi kiếm như điện, chiêu thức cân bằng.', hp: 110, mp: 60, atk: 11, crit: 0.08, spd: 84 },
+  { id: 'SorcererBlack', name: 'Huyền Mị', title: 'Yêu Nữ', desc: 'Hồ ly tu thành, mị hoặc cổ quái, hay ra đòn chí mạng.', hp: 90, mp: 85, atk: 10, crit: 0.16, spd: 88 },
+  { id: 'Monk2', name: 'Thái Hư Tử', title: 'Lão Đạo', desc: 'Đạo nhân râu tóc bạc, pháp thuật thâm hậu, đòn đánh nặng.', hp: 145, mp: 45, atk: 12, crit: 0.05, spd: 79 },
 ];
 
 const REALMS = [[1, 'Phàm Nhân'], [2, 'Luyện Khí'], [5, 'Trúc Cơ'], [9, 'Kim Đan'], [13, 'Nguyên Anh'], [17, 'Hoá Thần'], [22, 'Luyện Hư'], [27, 'Hợp Thể'], [32, 'Đại Thừa'], [38, 'Độ Kiếp']];
@@ -107,8 +107,8 @@ const ACTIVE = ['wave', 'fire', 'step', 'thunder', 'ice', 'guard', 'dragon', 'sw
 const SKILL_MAX = 5, SLOTS = 4, ULT_LVL = 5;
 const ULTS = {
   SamuraiBlue: { name: 'Thanh Long Phá Thiên', desc: 'Rồng xanh quét ba lượt, chém mọi kẻ địch trong tầm mắt.' },
-  SorcererBlack: { name: 'Hồng Liên Nghiệp Hoả', desc: 'Hoả liên khổng lồ thiêu đốt liên tục quanh thân.' },
-  Monk2: { name: 'Thiên Phật Thần Chưởng', desc: 'Bàn tay vàng giáng từ trời, làm choáng và hồi sinh lực.' },
+  SorcererBlack: { name: 'Huyền Mị Nghiệp Hoả', desc: 'Hồ ly hoả liên khổng lồ thiêu đốt liên tục quanh thân.' },
+  Monk2: { name: 'Thái Hư Thần Chưởng', desc: 'Bàn tay vàng giáng từ trời, làm choáng và hồi sinh lực.' },
 };
 
 // ai: melee | hop | shoot | charge | fly | bomb (tự nổ) | burrow (độn thổ) | mage (gọi vùng phép)

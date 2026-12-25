@@ -117,7 +117,7 @@ button:focus-visible,.focus{outline:2px solid var(--moon);outline-offset:2px}
 #me .hp{--sh:0%}#me .hp:after{content:"";position:absolute;left:0;top:0;height:4px;width:var(--sh);background:#ffd36a}
 #cutin{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden;background:#04121699;animation:cfade 1.05s both}
 .band{position:absolute;left:-10%;right:-10%;top:50%;height:min(46vh,330px);transform:translateY(-50%) rotate(-5deg);background:linear-gradient(90deg,#071a20 0,var(--cb) 45%,var(--cb) 60%,#071a20 100%);border:solid var(--cc);border-width:5px 0;overflow:hidden;animation:cband .28s cubic-bezier(.2,.9,.3,1) both}
-.band.SamuraiBlue{--cb:#12627f;--cc:#7fe6ff}.band.SorcererBlack{--cb:#8a1f2a;--cc:#ff9a5a}.band.Monk2{--cb:#8a5a14;--cc:#ffe08a}
+.band.SamuraiBlue{--cb:#0e5a78;--cc:#8fe9ff}.band.SorcererBlack{--cb:#5a1a6a;--cc:#ff9ad8}.band.Monk2{--cb:#2f5478;--cc:#dff0ff}
 .band img{position:absolute;left:18%;top:50%;height:150%;transform:translateY(-46%) rotate(5deg);animation:cimg 1.05s cubic-bezier(.1,.8,.4,1) both}
 .band b{position:absolute;left:52%;right:12%;top:50%;transform:translateY(-50%);font-size:min(76px,8.6vw);line-height:.92;color:#fff;-webkit-text-stroke:8px #04161c;paint-order:stroke fill;animation:cname .5s .1s cubic-bezier(.1,.9,.3,1) both}
 @keyframes cfade{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}@keyframes cband{from{height:0}}@keyframes cimg{0%{left:-14%}30%{left:17%}100%{left:20%}}@keyframes cname{from{left:80%;opacity:0}}
