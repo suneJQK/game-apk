@@ -50,7 +50,7 @@ const w = dom.window;
 for (let i = 0; i < 40; i++) { if (!w.eval('MANIFEST.filter(k => !IMG[k]).length')) break; await new Promise(r => setTimeout(r, 250)); }
 const hero = process.argv[3] || 'SamuraiBlue';
 const look = process.argv[4] || '';
-w.eval(`G.resize(); G.start(G.newState('${hero}'),'start'); G.manual=true; ${look ? `G.S.inv.o_${look}=1; G.S.eq.outfit='o_${look}'; G.calc();` : ''} G.enter('village','start'); G.P.x += 4; G.P.y -= 6;`);
+w.eval(`G.resize(); G.start(G.newState('${hero}'),'start'); G.manual=true; ${look ? `G.S.inv.o_${look}=1; G.S.eq.outfit='o_${look}'; G.calc();` : ''} G.enter('${process.argv[5]||'village'}','start'); G.P.x += 4; G.P.y -= 6;`);
 for (let i = 0; i < 40; i++) w.eval('G.step(1/60)');
 w.eval('G.render()');
 fs.writeFileSync(process.argv[2], w.document.querySelector('#game')._nc.toBuffer('image/png'));

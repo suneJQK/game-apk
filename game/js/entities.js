@@ -95,6 +95,24 @@ class Player {
     const w0 = ITEMS[G.S.eq.weapon], en = G.S.enh[G.S.eq.weapon] || 0, [c, r] = this.frame(), dw = () => { if (this.atkT <= 0) return; const w = IMG['item/hand_' + w0.hand], p = 1 - this.atkT / this.atkDur, sw = (this.combo === 1 ? 1 : -1) * lerp(1.1, -1.1, clamp(p * 1.6, 0, 1)), a = this.atkA + sw, X = this.x + Math.cos(a) * 14, Y = cy + Math.sin(a) * 11; if (en >= 4) Vfx.glow(g, X + Math.cos(a) * 8, Y + Math.sin(a) * 8, 10 + en, ELEM[w0.el || 'none'][0], .35 + en * .05); g.save(); g.translate(Math.round(X), Math.round(Y)); g.rotate(a - Math.PI / 2); g.drawImage(w, -w.width * .75, -3, w.width * 1.5, w.height * 1.5); g.restore(); };
     this.drawBack(g, false); g.globalAlpha = ga; if (this.dir === 1) dw(); g.drawImage(IMG[im], c * FW, r * H, FW, H, BX, BY, FW, H); if (this.slow > 0) { g.globalAlpha = .35; g.globalCompositeOperation = 'lighter'; g.drawImage(Vfx.dot('#4ab0ff'), this.x - 16, cy - 12, 32, 32); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = 1; if (this.dir !== 1) dw(); this.drawBack(g, true);
     const s = this.shield; if (s) { const k = s.hp / s.max, a = s.t < 1 && Math.floor(s.t * 10) % 2 ? .25 : .75, R = 21; g.save(); g.translate(this.x, cy); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .4; g.drawImage(Vfx.dot('#ffb52e'), -R * 1.5, -R * 1.5, R * 3, R * 3); g.globalAlpha = a; g.strokeStyle = '#ffd36a'; g.lineWidth = 1 + k * 1.6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.strokeStyle = '#fff6d0'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = this.t * 2 + i / 6 * TAU; g.beginPath(); g.arc(0, 0, R, q, q + .35); g.stroke(); } g.restore(); }
+    this.plate(g, BY);
+  }
+  // Bảng tên và chip cảnh giới/phẩm trên đầu nhân vật
+  plate(g, BY) {
+    const S = G.S; if (G.mode !== 'play') return;
+    const nm = HEROES.find(h => h.id === S.hero).name;
+    const chip = realmOf(S.lvl) + (S.pin ? ' ' + PIN[S.pin - 1] : '');
+    const cx = Math.round(this.x), ty = Math.round(BY - 6);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = '700 7px system-ui,sans-serif'; g.lineWidth = 2.4; g.strokeStyle = '#04101d';
+    g.strokeText(nm, cx, ty); g.fillStyle = '#f4f7f4'; g.fillText(nm, cx, ty);
+    g.font = '700 6px system-ui,sans-serif';
+    const w = Math.round(g.measureText(chip).width) + 6, h = 8, x0 = Math.round(cx - w / 2), y0 = ty + 1;
+    g.fillStyle = '#2b1704'; g.fillRect(x0, y0, w, h);
+    g.fillStyle = '#f0c25a'; g.fillRect(x0, y0, w, h - 1);
+    g.fillStyle = '#ffe9a8'; g.fillRect(x0 + 1, y0 + 1, w - 2, 1);
+    g.fillStyle = '#2b1704'; g.fillText(chip, cx, y0 + 6);
+    g.textAlign = 'left';
   }
 }
 
@@ -166,6 +184,13 @@ class Mob {
     if (this.frozen || this.slow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = this.frozen ? .6 : .3; g.drawImage(Vfx.dot('#4ab8ff'), this.x - w * .55, y - h * .75, w * 1.1, h * 1.1); g.globalCompositeOperation = 'source-over'; if (this.frozen) { g.globalAlpha = .8; drawStrip(g, 'fx/iceb', 32, 5, this.x, y - 5, { s: .7 * this.s }); } } g.globalAlpha = 1;
     if (this.d.shell && this.open <= 0 && this.st !== 'strike' && this.st !== 'idle') { g.globalAlpha = .5 + Math.sin(this.t * 6) * .2; g.strokeStyle = '#d8ecff'; g.lineWidth = 1; g.beginPath(); g.arc(this.x, y - h * .45, w * .62, 0, TAU); g.stroke(); g.globalAlpha = 1; }
     if (this.stun > 0 && !this.frozen) drawStrip(g, 'fx/p_spark', 10, Math.floor(this.t * 9) % 7, this.x + Math.cos(this.t * 7) * 6, y - h + Math.sin(this.t * 7) * 2);
+    if (!this.small && G.P && Math.hypot(this.x - G.P.x, this.y - G.P.y) < 240) {
+      const lbl = (this.elite ? 'Tinh anh bậc ' : 'Yêu thú cấp ') + tierOf(this.lvl);
+      g.textAlign = 'center'; g.font = '600 7.5px system-ui,sans-serif'; g.lineWidth = 2.2; g.strokeStyle = '#04101d'; g.globalAlpha = .92;
+      g.strokeText(lbl, Math.round(this.x), Math.round(y - h - 4));
+      g.fillStyle = this.elite ? '#ffd36a' : '#8fd8ff'; g.fillText(lbl, Math.round(this.x), Math.round(y - h - 4));
+      g.textAlign = 'left'; g.globalAlpha = 1;
+    }
     if (this.hp < this.hpMax) { const w = this.elite ? 22 : 14, X = Math.round(this.x - w / 2), Y = Math.round(y - h - 1); this.hpv = Math.max(this.hp, (this.hpv ?? this.hpMax) - this.hpMax * .012); g.fillStyle = '#0b1a1f'; g.fillRect(X - 1, Y - 1, w + 2, 4); g.fillStyle = '#fff2c0'; g.fillRect(X, Y, Math.ceil(w * this.hpv / this.hpMax), 2); g.fillStyle = this.elite ? AFFIX[this.affix][1] : '#e8564a'; g.fillRect(X, Y, Math.ceil(w * this.hp / this.hpMax), 2); }
   }
 }

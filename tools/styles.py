@@ -8,25 +8,26 @@ def S(d):
     return out
 
 HEROES = {
+    # Tạo hình theo Bát Hoang Lục: tu sĩ áo ngọc, tóc bạc buông, viền trắng
     'SamuraiBlue': S(dict(
-        skin='#e8c096', hair='#1b2330', eye='#243044', lip='#c08a72',
-        cloth='#343c50', inner='#b03a3a', trim='#d0a850', metal='#b8c0cc',
-        pants='#4a5262', boots='#191c26', tie='#b03a3a', hat='#2b3040',
-        hair_style='tie', garment='robe', headgear=None, sleeve=True,
+        skin='#f0cfae', hair='#e6eef4', eye='#3f7f76', lip='#c08a72',
+        cloth='#2c6a60', inner='#eef6f2', trim='#dff0ea', metal='#dbe8e4',
+        pants='#26564e', boots='#16211f', tie='#7fd3ac', hat='#2c6a60', cuff='#1f4a44',
+        hair_style='long', garment='robe', headgear=None, sleeve=True,
     )),
     'SorcererBlack': S(dict(
-        skin='#f0cbaa', hair='#2a2040', eye='#9a68e0', lip='#c05a70',
-        cloth='#2a2340', inner='#8a2c52', trim='#c8c0dc', metal='#e0d8f0',
-        pants='#332a48', boots='#100c1a', tie='#b8b0c8', hat='#221c30',
+        skin='#f5d6bb', hair='#241c33', eye='#b48cf0', lip='#c05a70',
+        cloth='#2b2440', inner='#8a2c52', trim='#cfc4e4', metal='#e6dcf6',
+        pants='#2f2745', boots='#120d1c', tie='#cfc4e4', hat='#241c33', cuff='#4a3a66',
         hair_style='long', garment='gown', headgear=None, female=True,
-        ribbon='#7a2a4a', sleeve=True,
+        ribbon='#9c3a5c', sleeve=True,
     )),
     'Monk2': S(dict(
-        skin='#cf9663', hair='#221a14', eye='#241a12', lip='#a9704c',
-        cloth='#3f2d22', inner='#6a4a34', trim='#d85030', metal='#c8a878',
-        pants='#3a2a1e', boots='#1a1109', tie='#c8462c', hat='#2a1e16',
-        hair_style='tie', garment='bare', headgear=None, sleeve=False,
-        wraps='#d8ccb8', bare_legs=False,
+        skin='#d9a273', hair='#2a2018', eye='#2f2418', lip='#a9704c',
+        cloth='#8a6a3a', inner='#efe4cc', trim='#c9a24a', metal='#e0c47a',
+        pants='#4a3a24', boots='#231a10', tie='#c9a24a', hat='#8a6a3a', cuff='#6a4f2c',
+        hair_style='tie', garment='robe', headgear=None, sleeve=True,
+        wraps='#efe4cc',
     )),
 }
 
