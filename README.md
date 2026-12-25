@@ -119,20 +119,41 @@ Because materials are keys, a single layer serves all dyes — the whole set is
 
 Everything is procedural, in `tools/art.py`:
 
-* **New hairstyle** – add a fringe table to `_FRINGE` (bottom row per column,
-  mirrored) and optionally to `art.HAIR_STYLES`, then give it style-specific
-  extras in `draw_hair` and a back mass in `draw_hair_back`.
+* **New hairstyle** – add an id to `art.HAIR_STYLES` and a left-half span
+  table to `_HAIR_FRONT` (below row 11 it is just the face-framing lock; give
+  its length in `_LOCK_END`), then style-specific extras in `draw_hair` and a
+  back mass in `draw_hair_back`.
 * **New robe** – add an id to `art.OUTFITS` and branch in `draw_outfit`
-  (`_sleeve` widths, collar trim, hem treatment). The silhouette itself lives
-  in `BUILDS[char]["robe"]`, one span per row.
+  (collar trim, hem treatment, mantle). The silhouette lives in
+  `BUILDS[char]["robe"]`, one span per row; the sleeve/torso split comes from
+  `BUILDS[char]["torso"]` and is drawn as an internal outline.
 * **New equipment** – add to `EQUIP_FRONT` / `EQUIP_BACK` / `EQUIP_EXTRA` and
   paint it in `draw_equip`. Use `b["hand"]` for hand-held props.
 * **New colour** – add a variant to `SLOTS` in `tools/spritelib.py`; it shows
   up in the manifest and in the studio's swatches automatically.
 
-The builds (`MALE` / `FEMALE` dicts) hold the anatomy — head rows, shoulder
-spans, sash row, hands, boots — so proportion tweaks stay in one place. Run
+The builds (`MALE` / `FEMALE` dicts) hold the anatomy — head rows, neck, torso
+columns, sash row, hands, boots — so proportion tweaks stay in one place. Run
 `tools/build.py` then `tools/validate.py` after any change.
+
+### Row budget
+
+Vertical layout of a frame, so new details land on the right row:
+
+| rows | what |
+|---|---|
+| 1–4 | knot / buns / ponytail tie |
+| 4–8 | hair cap |
+| 6–18 | head (13 rows, 12 wide at the cheeks) |
+| 9 | underside of the fringe |
+| 10 | brows (kept clear of the fringe: brow columns 13–14 / 17–18) |
+| 11–14 | eyes (4 × 3: lash, sclera + iris + highlight, lower lid) |
+| 15 / 16 | nose / mouth |
+| 19–20 | neck (4 wide, in the chin's shadow) |
+| 21–30 | torso and sleeves, sash at 26–27 |
+| 31–36 | skirt |
+| 37–43 | ankles and boots |
+| 44–45 | ground shadow (40–41 when seated) |
 
 ### Animating
 
