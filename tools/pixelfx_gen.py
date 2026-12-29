@@ -36,6 +36,7 @@ PAL = {
     'ember':   [(255, 240, 200), (255, 190, 90), (255, 120, 40), (230, 60, 20), (140, 30, 10)],
     'mist':    [(245, 230, 255), (210, 160, 255), (170, 100, 240), (120, 60, 190), (70, 30, 110)],
     'heal':    [(255, 255, 240), (215, 255, 190), (150, 240, 150), (75, 205, 115), (32, 135, 72)],
+    'gold':    [(255, 248, 214), (255, 230, 150), (255, 200, 92), (238, 158, 52), (164, 102, 30)],
 }
 
 
@@ -334,6 +335,179 @@ def vortex(name, palette, frames=10, seed=113):
     return finish(out, palette)
 
 
+def _rotp(pt, c, a):
+    x, y = pt[0] - c[0], pt[1] - c[1]
+    return (c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a))
+
+
+def lotus(name, palette, frames=10, seed=151):
+    """Hồ liên nở: cánh sen tỏa vòng (góc nhìn hơi từ trên), mở dần, tâm rực lửa."""
+    rng = random.Random(seed)
+    outer = [(i / 8 * 6.283 + rng.uniform(-.06, .06), rng.uniform(.88, 1.12)) for i in range(8)]
+    inner = [(i / 5 * 6.283 + .45 + rng.uniform(-.08, .08), rng.uniform(.85, 1.1)) for i in range(5)]
+    sparks = [(rng.uniform(16, 30), rng.uniform(0, 6.283), rng.uniform(.15, .85)) for _ in range(14)]
+    out = []
+    for f in range(frames):
+        t = f / (frames - 1)
+        grow = 1 - (1 - t) ** 2.2
+        fade = 1 - max(0, t - .78) / .22 * .75
+        im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        cx, cy = S / 2, S * .58
+        rot = t * .9
+        for ring, (dl, rmax) in enumerate([(0., 40), (.12, 56)]):
+            u = (t - dl) / max(.01, 1 - dl)
+            if 0 <= u <= 1:
+                R = (6 + (rmax - 6) * (1 - (1 - u) ** 2)) * SS / 2
+                for i in range(70):
+                    if (i * 5 + ring * 2) % 9 < u * 5:
+                        continue
+                    a = i / 70 * 6.283
+                    x, y = cx + math.cos(a) * R, cy + math.sin(a) * R * .42
+                    dr.rectangle([x - 2, y - 2, x + 2, y + 2], fill=(*tier(palette, min(.75, ring * .25 + u * .4)), int(200 * (1 - u) * fade)))
+        def petal(a0, L, Wd, tieru):
+            def pt(rad, off):
+                return (cx + math.cos(a0) * rad - math.sin(a0) * off,
+                        cy + (math.sin(a0) * rad + math.cos(a0) * off) * .62)
+            pts = [pt(0, -Wd * .25), pt(L * .4, -Wd), pt(L, 0), pt(L * .4, Wd), pt(0, Wd * .25)]
+            dr.polygon(pts, fill=(*tier(palette, min(.92, tieru + .32)), int(225 * fade)))
+            ip = [pt(L * .1, -Wd * .16), pt(L * .42, -Wd * .64), pt(L * .88, 0), pt(L * .42, Wd * .64), pt(L * .1, Wd * .16)]
+            dr.polygon(ip, fill=(*tier(palette, tieru), int(245 * fade)))
+            dr.line([pt(3 * SS / 2, 0), pt(L * .8, 0)], fill=(*palette[0], int(190 * fade)), width=int(2 * SS / 2))
+        for a0, sc0 in outer:
+            petal(rot + a0, (9 + 30 * grow) * sc0 * SS / 2, (4.5 + 6 * grow) * SS / 2, .45)
+        for a0, sc0 in inner:
+            petal(rot * 1.4 + a0, (7 + 19 * grow) * sc0 * SS / 2, (3.5 + 4.5 * grow) * SS / 2, .18)
+        # tâm hoa + lưỡi lửa
+        cr = (5 + 4 * math.sin(min(1, t * 1.4) * math.pi / 2)) * SS / 2
+        dr.ellipse([cx - cr, cy - cr * .7, cx + cr, cy + cr * .7], fill=(*palette[0], int(255 * fade)))
+        if t > .3:
+            fl = (6 + 16 * t) * SS / 2
+            for da in (-.4, 0, .4):
+                tip = (cx + math.sin(da) * fl * .8, cy - math.cos(da) * fl)
+                dr.polygon([(cx - 4 * SS / 2, cy), (cx + 4 * SS / 2, cy), tip], fill=(*tier(palette, .08), int(220 * fade)))
+        for r0, a0, dl in sparks:
+            if t < dl or t > dl + .5:
+                continue
+            u = (t - dl) / .5
+            rr = (r0 + u * 20) * SS / 2; a = a0 + rot + u * .6
+            x, y = cx + math.cos(a) * rr, cy + math.sin(a) * rr * .62 - u * 8 * SS / 2
+            sz = (3.2 - 1.8 * u) * SS / 2
+            col = (*tier(palette, .12), int(235 * (1 - u) * fade))
+            dr.rectangle([x - sz, y - 1.2, x + sz, y + 1.2], fill=col)
+            dr.rectangle([x - 1.2, y - sz, x + 1.2, y + sz], fill=col)
+        out.append(im)
+    return finish(out, palette)
+
+
+def palm(name, palette, frames=9, seed=163):
+    """Bàn tay kim cang giáng xuống: lao nhanh, chạm đất chấn động rồi ổn định."""
+    rng = random.Random(seed)
+    fingers = [(-.72, 24), (-.36, 32), (0., 36), (.36, 31), (.72, 23)]
+    out = []
+    for f in range(frames):
+        t = f / (frames - 1)
+        if t < .5:
+            sc = .3 + .85 * ((t / .5) ** 1.4)
+        elif t < .65:
+            sc = 1.15 + .05 * math.sin((t - .5) / .15 * math.pi)
+        else:
+            sc = 1.13 - .04 * ((t - .65) / .35)
+        fade = 1 - max(0, t - .82) / .18 * .55
+        rot = (1 - t) * -.1
+        im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        cx, cy = S / 2, S * .44
+        def L2(px, py):
+            q = (cx + px * sc, cy + py * sc)
+            return _rotp(q, (cx, cy), rot)
+        gy = cy + 44 * sc
+        if t < .5:
+            for dx in (-26, 0, 26):
+                dr.line([(cx + dx * sc, cy - 58 * sc), (cx + dx * sc, cy - 26 * sc)], fill=(*tier(palette, .25), int(120 * max(0, 1 - t * 1.7))), width=int(3 * SS / 2))
+        if t >= .5:
+            u = (t - .5) / .5
+            R = (10 + 46 * u) * sc
+            dr.ellipse([cx - R, gy - R * .3, cx + R, gy + R * .3], outline=(*tier(palette, .35 + u * .3), int(230 * (1 - u * .6) * fade)), width=int(3.5 * SS / 2))
+            R2 = (6 + 30 * u) * sc
+            dr.ellipse([cx - R2, gy - R2 * .3, cx + R2, gy + R2 * .3], outline=(*tier(palette, .18), int(200 * (1 - u * .5) * fade)), width=int(2.5 * SS / 2))
+            for k in range(5):
+                a = -2.4 + k * 1.2 + rng.uniform(-.05, .05)
+                ln = (12 + 30 * u) * sc * (1 - (k % 2) * .25)
+                dr.line([(cx, gy), (cx + math.cos(a) * ln, gy + math.sin(a) * ln * .32)], fill=(*tier(palette, .78), int(215 * (1 - u * .45) * fade)), width=int(2.5 * SS / 2))
+        # cổ tay nối lên trên khung hình
+        dr.polygon([L2(-17, -72), L2(17, -72), L2(21, -20), L2(-21, -20)], fill=(*tier(palette, .52), int(255 * fade)))
+        dr.line([L2(-6, -66), L2(-9, -24)], fill=(*tier(palette, .3), int(200 * fade)), width=int(3 * sc))
+        # ngón tay chìa xuống, đầu ngón tròn to
+        for ang, ln in fingers:
+            bx, by = math.sin(ang) * 20, 8 + math.cos(ang) * 6
+            tipx, tipy = bx + math.sin(ang) * 1.35 * ln * .5, by + math.cos(ang) * ln
+            dr.line([L2(bx, by), L2(tipx, tipy)], fill=(*tier(palette, .9), int(255 * fade)), width=int(15 * sc))
+            dr.line([L2(bx, by), L2(tipx, tipy)], fill=(*tier(palette, .28), int(255 * fade)), width=int(11 * sc))
+            kx, ky = bx + (tipx - bx) * .68, by + (tipy - by) * .68
+            dr.line([L2(kx - 4, ky - 3), L2(kx + 4, ky - 3)], fill=(*tier(palette, .55), int(220 * fade)), width=int(3 * sc))
+            ex, ey = L2(tipx, tipy)
+            dr.ellipse([ex - 5.5 * sc, ey - 5.5 * sc, ex + 5.5 * sc, ey + 5.5 * sc], fill=(*tier(palette, .15), int(255 * fade)))
+        # ngón cái
+        dr.line([L2(20, -4), L2(37, 15)], fill=(*tier(palette, .9), int(255 * fade)), width=int(14 * sc))
+        dr.line([L2(20, -4), L2(37, 15)], fill=(*tier(palette, .3), int(255 * fade)), width=int(10 * sc))
+        ex, ey = L2(37, 15)
+        dr.ellipse([ex - 5 * sc, ey - 5 * sc, ex + 5 * sc, ey + 5 * sc], fill=(*tier(palette, .15), int(255 * fade)))
+        # lòng bàn tay khối chữ nhật bo góc
+        dr.polygon([L2(-27, -24), L2(27, -24), L2(31, 2), L2(25, 16), L2(-25, 16), L2(-31, 2)], fill=(*tier(palette, .32), int(255 * fade)))
+        dr.polygon([L2(-19, -17), L2(19, -17), L2(21, 1), L2(-21, 1)], fill=(*tier(palette, .12), int(255 * fade)))
+        for dx, dy in ((-14, -13), (-8, -15), (-16, -8)):
+            dr.line([L2(dx, dy), L2(dx + 5, dy - 1)], fill=(*palette[0], int(200 * fade)), width=int(2.5 * sc))
+        dr.line([L2(-16, 6), L2(0, 10), L2(15, 5)], fill=(*tier(palette, .58), int(220 * fade)), width=int(2.5 * sc))
+        dr.line([L2(-11, -3), L2(3, 0), L2(13, -3)], fill=(*tier(palette, .58), int(200 * fade)), width=int(2.5 * sc))
+        out.append(im)
+    return finish(out, palette)
+
+
+def streak(name, palette, frames=8, seed=167):
+    """Vệt kiếm/sao rơi thẳng từ trên xuống, chạm đất tóe lửa ở cuối."""
+    rng = random.Random(seed)
+    sparks = [(rng.uniform(-16, 16), rng.uniform(0, .45)) for _ in range(10)]
+    out = []
+    for f in range(frames):
+        t = f / (frames - 1)
+        im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        cx = S / 2
+        if t < .72:
+            u = t / .72
+            hy = (-24 + 132 * (u ** 1.55)) * SS / 2
+            tail = hy - (66 - 14 * u) * SS / 2
+            fade = 1 - t * .25
+        else:
+            u = (t - .72) / .28
+            hy = 108 * SS / 2
+            tail = hy - 40 * SS / 2 * (1 - u)
+            fade = 1 - u * .75
+        wy = hy - 10 * SS / 2
+        for wdt, tieru, alf in [(19, .62, .5), (12, .32, .72), (6, .06, 1.)]:
+            w = wdt * SS / 2
+            dr.polygon([(cx - w / 2, wy), (cx, tail), (cx + w / 2, wy), (cx, hy + 3 * SS / 2)], fill=(*tier(palette, tieru), int(255 * alf * fade)))
+        r = (6.5 - 2 * t) * SS / 2
+        dr.ellipse([cx - r, hy - r, cx + r, hy + r], fill=(*palette[0], int(255 * fade)))
+        for ox, dl in sparks:
+            if t < dl or t > dl + .5:
+                continue
+            u = (t - dl) / .5
+            yy = hy - u * 34 * SS / 2; xx = cx + ox * SS / 2 * (1 + u)
+            rr = (2.6 - 1.7 * u) * SS / 2
+            dr.ellipse([xx - rr, yy - rr, xx + rr, yy + rr], fill=(*tier(palette, .3 + u * .4), int(230 * (1 - u) * fade)))
+        if t >= .6:
+            u = (t - .6) / .4
+            gy = 104 * SS / 2
+            for sgn in (-1, 1):
+                dr.line([(cx, gy), (cx + sgn * (10 + 26 * u) * SS / 2, (104 - 15 * u) * SS / 2)], fill=(*tier(palette, .5), int(220 * (1 - u * .4) * fade)), width=int(3 * SS / 2))
+            rw = (8 + 22 * u) * SS / 2
+            dr.ellipse([cx - rw, gy - 3 * SS / 2, cx + rw, gy + 5 * SS / 2], fill=(*tier(palette, .68), int(170 * (1 - u * .5) * fade)))
+        out.append(im)
+    return finish(out, palette)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     jobs = [
@@ -352,6 +526,13 @@ def main():
         ('px_nova.png', nova('nova', PAL['ember'], seed=107)),
         ('px_novaice.png', nova('nova', PAL['frost'], seed=109)),
         ('px_vortex.png', vortex('vortex', PAL['sword'], seed=113)),
+        ('px_lotus.png', lotus('lotus', PAL['fox'], frames=10, seed=151)),
+        ('px_huolian.png', lotus('lotus', PAL['ember'], frames=10, seed=157)),
+        ('px_palm.png', palm('palm', PAL['gold'], frames=9, seed=163)),
+        ('px_streak.png', streak('streak', PAL['sword'], frames=8, seed=167)),
+        ('px_starstreak.png', streak('streak', PAL['star'], frames=8, seed=173)),
+        ('px_foxfire.png', burst('foxfire', PAL['fox'], seed=179, gravity=-14, nparts=90)),
+        ('px_goldburst.png', burst('goldburst', PAL['gold'], seed=181, gravity=26, nparts=85)),
     ]
     for fname, strip in jobs:
         strip.save(os.path.join(OUT, fname))
