@@ -250,6 +250,90 @@ def thunder(name, palette, frames=8, seed=31):
     return finish(out, palette)
 
 
+def nova(name, palette, frames=9, seed=107):
+    """Đa vòng chấn động lan ra + gai lửa + lõi sáng chớp nhanh."""
+    rng = random.Random(seed)
+    shards = [dict(a=i / 14 * 6.283 + rng.uniform(-.1, .1), ln=rng.uniform(16, 28), t0=rng.uniform(0, .12)) for i in range(14)]
+    parts = [dict(a=rng.uniform(0, 6.283), v=rng.uniform(22, 58), t0=rng.uniform(0, .2),
+                  dur=rng.uniform(.5, 1.0), sz=rng.uniform(2.0, 4.2)) for _ in range(70)]
+    out = []
+    for f in range(frames):
+        t = f / (frames - 1)
+        im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        cx = cy = S / 2
+        if t < .45:
+            r = (17 - 15 * (t / .45)) * SS / 2
+            dr.ellipse([cx - r, cy - r * .9, cx + r, cy + r * .9], fill=(*palette[0], int(255 * (1 - t / .45))))
+            r2 = r * .55
+            dr.ellipse([cx - r2, cy - r2 * .9, cx + r2, cy + r2 * .9], fill=(*palette[0], 255))
+        for ri, (dl, rmax) in enumerate([(0.0, 30), (.13, 46), (.26, 60)]):
+            u = (t - dl) / max(.01, 1 - dl)
+            if u < 0 or u > 1:
+                continue
+            R = (4 + (rmax - 4) * (1 - (1 - u) ** 2)) * SS / 2
+            al = int(235 * (1 - u) + 15)
+            col = tier(palette, min(.8, ri * .22 + u * .45))
+            for i in range(90):
+                if (i * 7 + ri * 3) % 11 < u * 6:
+                    continue
+                a = i / 90 * 6.283
+                x, y = cx + math.cos(a) * R, cy + math.sin(a) * R * .92
+                dr.rectangle([x - 2, y - 2, x + 2, y + 2], fill=(*col, al))
+        for sh in shards:
+            u = (t - sh['t0']) / .42
+            if u < 0 or u > 1:
+                continue
+            d0, d1 = 10 * SS / 2, (12 + sh['ln'] * (1 - u * .55)) * SS / 2
+            x1, y1 = cx + math.cos(sh['a']) * d0, cy + math.sin(sh['a']) * d0 * .92
+            x2, y2 = cx + math.cos(sh['a']) * d1, cy + math.sin(sh['a']) * d1 * .92
+            dr.line([x1, y1, x2, y2], fill=(*tier(palette, u * .7), int(255 * (1 - u))), width=int(3 * SS / 2))
+        for pt in parts:
+            u = (t - pt['t0']) / pt['dur']
+            if u < 0 or u > 1:
+                continue
+            dist = pt['v'] * (1 - (1 - u) ** 2) * SS / 2
+            x = cx + math.cos(pt['a']) * dist
+            y = cy + math.sin(pt['a']) * dist * .92 + 14 * u * u * SS / 2
+            r = pt['sz'] * (1 - u * .7) * SS / 2
+            al = int(255 * (1 - u * .5) * min(1, u * 12 + .3))
+            dr.ellipse([x - r, y - r, x + r, y + r], fill=(*tier(palette, u * .85), al))
+        out.append(im)
+    return finish(out, palette)
+
+
+def vortex(name, palette, frames=10, seed=113):
+    """Lốc xoáy kiếm khí: vòng cung xoay cuốn lên cao."""
+    rng = random.Random(seed)
+    motes = [dict(a=rng.uniform(0, 6.283), h=rng.uniform(-1, 1), r=rng.uniform(6, 20)) for _ in range(30)]
+    out = []
+    for f in range(frames):
+        t = f / (frames - 1)
+        im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        cx, cy = S / 2, S * .56
+        fade = 1 - max(0, t - .72) / .28 * .8
+        rot = t * 6.283 * 1.6
+        for ring in range(3):
+            R0 = (12 + ring * 10) * SS / 2
+            phase = rot * (1 + ring * .35) + ring * 1.1
+            pts = []
+            for i in range(30):
+                u = i / 29
+                a = phase + u * 4.6
+                rr = R0 * (0.82 + 0.34 * u)
+                pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * .78 - u * ring * 3.5 * SS / 2))
+            for wdt, tieru, alf in [(7, .55, .3), (4.5, .3, .65), (2.4, .05, .95)]:
+                dr.line(pts, fill=(*tier(palette, min(.85, ring * .22 + tieru)), int(255 * alf * fade)), width=int(wdt * SS / 2), joint='curve')
+        for j, mo in enumerate(motes):
+            yy = cy + mo['h'] * 20 * SS / 2 + ((j * 13 + f * 7) % 17 - 8) * SS / 2
+            a = rot * 2 + mo['a'] + yy * .045
+            x = cx + math.cos(a) * mo['r'] * SS / 2
+            dr.ellipse([x - 3, yy - 3, x + 3, yy + 3], fill=(*tier(palette, .25), int(230 * fade)))
+        out.append(im)
+    return finish(out, palette)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     jobs = [
@@ -265,6 +349,9 @@ def main():
         ('px_ember.png', burst('ember', PAL['ember'], seed=83, gravity=-18)),
         ('px_mist.png', burst('mist', PAL['mist'], seed=97, gravity=-35, nparts=105)),
         ('px_heal.png', burst('heal', PAL['heal'], seed=103, gravity=-42, nparts=80)),
+        ('px_nova.png', nova('nova', PAL['ember'], seed=107)),
+        ('px_novaice.png', nova('nova', PAL['frost'], seed=109)),
+        ('px_vortex.png', vortex('vortex', PAL['sword'], seed=113)),
     ]
     for fname, strip in jobs:
         strip.save(os.path.join(OUT, fname))

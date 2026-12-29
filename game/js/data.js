@@ -212,7 +212,7 @@ const HERO_KIT = {
   SorcererBlack: ['fire', 'hohon', 'guard', 'ice', 'thunder', 'miam', 'yeu', 'mi', 'huyen', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
   Monk2: ['quyen', 'theanh', 'chandia', 'kimthan', 'cuongquyen', 'batdiet', 'body', 'kim', 'cuong', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
 };
-const SKILL_MAX = 7, SLOTS = 4, ULT_LVL = 5;
+const SKILL_MAX = 7, SLOTS = 8, ULT_LVL = 5;
 // Điểm tiềm năng: +3 mỗi cấp, +5 khi đột phá cảnh giới (kèm +1 điểm ngộ đạo). Mỗi chỉ số tối đa 40 điểm.
 const POT_PER_LEVEL = 3, POT_REALM_BONUS = 5, POT_MAX = 40;
 const realmIdx = l => REALMS.filter(r => l >= r[0]).length - 1;

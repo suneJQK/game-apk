@@ -57,7 +57,7 @@ const Sound = {
 // ----- Điều khiển: bàn phím, chuột, cảm ứng, tay cầm -----
 const Input = {
   keys: {}, jx: 0, jy: 0, hold: {}, queue: [], touch: matchMedia('(pointer: coarse)').matches,
-  map: { KeyJ: 'atk', KeyK: 'dash', ShiftLeft: 'dash', Digit1: 's0', Digit2: 's1', Digit3: 's2', Digit4: 's3', KeyU: 's0', KeyI: 's1', KeyO: 's2', KeyP: 's3', KeyF: 'ult', Digit5: 'ult', KeyE: 'use', KeyQ: 'hp', KeyR: 'mp', KeyG: 'auto' },
+  map: { KeyJ: 'atk', KeyK: 'dash', ShiftLeft: 'dash', Digit1: 's0', Digit2: 's1', Digit3: 's2', Digit4: 's3', Digit5: 's4', Digit6: 's5', Digit7: 's6', Digit8: 's7', KeyU: 's0', KeyI: 's1', KeyO: 's2', KeyP: 's3', KeyZ: 's4', KeyX: 's5', KeyC: 's6', KeyV: 's7', KeyF: 'ult', KeyE: 'use', KeyQ: 'hp', KeyR: 'mp', KeyG: 'auto' },
   init() {
     addEventListener('keydown', e => {
       Sound.init(); if (e.target.tagName === 'INPUT') return;
