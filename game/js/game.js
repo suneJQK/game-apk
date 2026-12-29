@@ -144,9 +144,9 @@ const G = {
     if (m.dead) return; const st = this.st, S = this.S, P = this.P, cr = !o.dot && Math.random() < st.crit; let v = st.atk * mul * rand(.9, 1.1) * (cr ? (st.critdmg || 1.8) : 1), guard = false;
     if (!m.boss) { if (m.d.shell && m.open <= 0 && m.st !== 'strike' && m.st !== 'idle' && !m.frozen && !o.ult && !o.dot) { v *= .3; guard = true; } if (m.affix === 'stone') v *= .6; }
     v = Math.max(1, Math.round(v)); m.hp -= v; m.flash = .1; m.angry = true; if (m.st === 'idle') m.st = 'chase'; const el = o.el || 'none', c = ELEM[el] || ELEM.none, hy = m.y - (m.boss ? 14 : 7);
-    this.text(m.x + rand(-6, 6), m.y - (m.boss ? 34 : 16), v, guard ? '#a9bccb' : o.dot ? '#ffb26b' : cr ? '#ffd84d' : '#fff', o.ult ? 1.3 : cr ? 1.45 : 1);
+    this.text(m.x + rand(-6, 6), m.y - (m.boss ? 34 : 16), v, guard ? '#a9bccb' : o.dot ? '#ffb26b' : cr ? '#ffd84d' : c[0], o.ult ? 1.3 : cr ? 1.45 : 1);
     if (!o.dot) {
-      Sound.sfx(guard ? 'impact' : cr ? 'hit2' : 'hit', .6, rand(.9, 1.1)); Vfx.burst(m.x, hy, guard ? '#cfe4ff' : c[0], cr ? 9 : 5, cr ? 22 : 13, o.kb ? o.ang : undefined); if (cr) { Vfx.slashLine(m.x, hy, rand(0, Math.PI), 20, '#ffd84d'); this.shake(2.5); } if (Math.random() < .5) this.part('spark', m.x, m.y - 8, 1);
+      Sound.sfx(guard ? 'impact' : cr ? 'hit2' : 'hit', .6, rand(.9, 1.1)); Vfx.burst(m.x, hy, guard ? '#cfe4ff' : c[0], cr ? 9 : 5, cr ? 22 : 13, o.kb ? o.ang : undefined); if (cr) { Vfx.slashLine(m.x, hy, rand(0, Math.PI), 20, '#ffd84d'); this.shake(2.5); this.stop = Math.max(this.stop, .045); } if (Math.random() < .5) this.part('spark', m.x, m.y - 8, 1);
       this.combo++; this.comboT = 2.6; if (!o.ult) { const f0 = S.fury || 0; S.fury = Math.min(100, f0 + (m.boss ? 1.5 : 1.1) * (o.melee ? 1 : .6)); if (f0 < 100 && S.fury >= 100 && S.lvl >= ULT_LVL) { Sound.sfx('power', .7); UI.toast('Nộ khí đã đầy, tung tuyệt kỹ!', 'ui/s_ult'); } } if (st.leech) S.hp = Math.min(st.hp, S.hp + v * st.leech);
       // dị tính của binh khí
       if (o.melee) { if (el === 'fire' && Math.random() < .22 + (st.burnc || 0)) o.burn = true; if (el === 'ice') { m.slow = 1.6; if (!m.boss && Math.random() < (st.freezec || 0)) { m.stun = 1.1; m.frozen = true; } } if (el === 'dark') S.hp = Math.min(st.hp, S.hp + v * .012); if (el === 'thunder' && Math.random() < .22 + (st.chain || 0)) { const q = this.foes().filter(n => n !== m && !n.dead && dist(n, m) < 70).slice(0, 2); for (const n of q) { Vfx.lightning(m.x, hy, n.x, n.y - 7, '#ffd36a', .2, 2.4); this.later(.01, () => this.hit(n, .4, { el })); } } }
@@ -296,7 +296,7 @@ const G = {
     if (i === S.beastActive && this.beast) { this.beast.lvl = bd.lvl; this.beast.exp = bd.exp; }
     if (grew) { UI.toast('Linh thú lên cấp ' + bd.lvl, 'item/beast_orb'); if (bd.lvl === BEAST_SKILL_LVL) UI.toast('Linh thú học được kỹ năng: ' + beastSkillOf(bd.kind).name + '!', 'item/beast_orb'); if (i === S.beastActive && this.beast) Vfx.ring(this.beast.x, this.beast.y, 26, '#9fe0ff', { w: 4, dur: .5 }); }
   },
-  beastCastHeal(b, sk) { const S = this.S; b.scd = sk.cd; const amt = Math.max(3, Math.round(this.st.hp * (.05 + b.lvl * .0022))); S.hp = Math.min(this.st.hp, S.hp + amt); this.text(this.P.x, this.P.y - 22, '+' + amt, '#8ff0a0', 1.1); this.fx('spark', this.P.x, this.P.y - 10, { s: 1.2, follow: this.P }); Sound.sfx('heal', .6); },
+  beastCastHeal(b, sk) { const S = this.S; b.scd = sk.cd; const amt = Math.max(3, Math.round(this.st.hp * (.05 + b.lvl * .0022))); S.hp = Math.min(this.st.hp, S.hp + amt); this.text(this.P.x, this.P.y - 22, '+' + amt, '#8ff0a0', 1.1); this.fx('px_heal', this.P.x, this.P.y - 8, { s: 1.25, follow: this.P }); this.fx('spark', this.P.x, this.P.y - 10, { s: 1.2, follow: this.P }); Sound.sfx('heal', .6); },
   beastCast(b, foe, sk) {
     const S = this.S, base = (5 + b.lvl * 1.8) * (b.elite ? 1.25 : 1) * (b.affix ? 1.2 : 1), mulv = base * sk.mul / Math.max(1, this.st.atk), a0 = Math.atan2(foe.y - 6 - (b.y - 6), foe.x - b.x), el = sk.el;
     b.scd = sk.cd; b.dir = dirOf(foe.x - b.x, foe.y - b.y);

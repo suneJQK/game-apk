@@ -76,7 +76,7 @@ const CAST = {
     P.poseT = .35; Sound.sfx('magic'); Sound.sfx('heal', .6); const x = P.x, y = P.y;
     const heal = Math.round(G.st.hp * (.07 + .02 * l)); G.S.hp = Math.min(G.st.hp, G.S.hp + heal); G.text(x, y - 24, '+' + heal, '#8fe0ff', 1.1);
     const sh = Math.round(G.st.hp * (.14 + .05 * mul)); P.shield = { hp: sh, max: sh, t: 7 + l, mul, r: 70 + l * 5 };
-    Vfx.ring(x, y, 60 + l * 4, '#7fd8ff', { w: 6 }); Vfx.rune(x, y, 30 + l * 2, '#a8e8ff', .8, P); G.fx('px_frost', x, y - 6, { s: 1.1 }); G.fx('shieldy', x, y - 8, { s: 1.3, follow: P });
+    Vfx.ring(x, y, 60 + l * 4, '#7fd8ff', { w: 6 }); Vfx.rune(x, y, 30 + l * 2, '#a8e8ff', .8, P); G.fx('px_frost', x, y - 6, { s: 1.1 }); G.fx('px_heal', x, y - 8, { s: 1.25 }); G.fx('shieldy', x, y - 8, { s: 1.3, follow: P });
     for (const m of around(x, y, 95 + l * 5)) if (!m.dead) G.hit(m, mul * .5, { slowHit: 1.6 + l * .3, el: 'water' });
   },
   mocdan(P, mul, l) {
@@ -102,7 +102,7 @@ const CAST = {
     const N = 4 + l; for (let i = 0; i < N; i++) G.later(i * .09, () => { const m = T && !T.dead ? T : G.foes().find(q => Math.hypot(q.x - tx, (q.y - ty) * 1.15) < 60); const hx = m ? m.x : tx + rand(-16, 16), hy = m ? m.y : ty + rand(-10, 10); Sound.sfx('hit2', .5, rand(.9, 1.3)); Vfx.burst(hx, hy - 6, '#ffb36a', 6, 55); Vfx.slashLine(hx, hy - 7, rand(0, Math.PI), 20, '#ffd36a'); G.fx('px_punch', hx, hy - 4, { s: .55 }); G.shake(2); if (m && !m.dead) G.hit(m, mul, { kb: 100, ang: away(m, P.x, P.y), el: 'gold' }); });
   },
   batdiet(P, mul, l) {
-    CAST.kimthan(P, mul, l); const h = Math.round(G.st.hp * (.16 + .04 * l)); G.S.hp = Math.min(G.st.hp, G.S.hp + h); G.text(P.x, P.y - 22, '+' + h, '#ffb36a'); Vfx.ring(P.x, P.y, 52, '#ffd36a', { w: 7 }); G.fx('px_punch', P.x, P.y - 6, { s: .9 });
+    CAST.kimthan(P, mul, l); const h = Math.round(G.st.hp * (.16 + .04 * l)); G.S.hp = Math.min(G.st.hp, G.S.hp + h); G.text(P.x, P.y - 22, '+' + h, '#ffb36a'); G.fx('px_heal', P.x, P.y - 8, { s: 1.3 }); Vfx.ring(P.x, P.y, 52, '#ffd36a', { w: 7 }); G.fx('px_punch', P.x, P.y - 6, { s: .9 });
   },
 };
 CAST.theanh = (P, mul, l) => { CAST.step(P, mul, l); Vfx.burst(P.x, P.y - 4, '#c9a06a', 8, 45); G.part('rock', P.x, P.y + 2, 4); };

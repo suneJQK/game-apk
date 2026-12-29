@@ -40,7 +40,7 @@ button:focus-visible,.focus{outline:2px solid var(--moon);outline-offset:2px}
 #acts button{position:relative;width:54px;height:54px;background:#0b2a33d9;border:3px solid #2f6f70;outline:2px solid var(--ink);display:grid;place-items:center;overflow:hidden;font-weight:700;touch-action:none}
 #acts button.on{background:var(--teal);border-color:var(--moon)}#acts img{height:32px}#acts .a-atk img{height:auto}
 #acts kbd{position:absolute;left:3px;top:0;font:700 14px Handjet;color:var(--mist)}#acts s{position:absolute;right:4px;bottom:0;text-decoration:none;font-size:17px;text-shadow:0 0 3px #000,0 0 3px #000}
-#acts u{position:absolute;left:0;right:0;bottom:0;height:0;background:#071a20c9;text-decoration:none;display:grid;place-items:center;font-size:20px}
+#acts u{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,rgba(190,233,255,.34) 0,rgba(7,26,32,.82) 16%);box-shadow:inset 0 2px 0 rgba(255,233,160,.85);text-decoration:none;display:grid;place-items:center;font-size:20px;text-shadow:0 1px 2px #000}
 #acts .lock{opacity:.35}#acts .low img{filter:grayscale(1)}
 #acts .a-use{position:absolute!important;left:50%;bottom:72px;transform:translateX(-50%);width:auto;height:40px;padding:0 14px;color:var(--ink);background:var(--moon);border-color:#fff3c0;white-space:nowrap;font-size:20px}
 .touch #stickzone{display:block}

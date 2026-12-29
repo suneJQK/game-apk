@@ -35,6 +35,7 @@ PAL = {
     'wave':    [(240, 252, 255), (170, 235, 255), (90, 200, 255), (40, 140, 220), (20, 82, 152)],
     'ember':   [(255, 240, 200), (255, 190, 90), (255, 120, 40), (230, 60, 20), (140, 30, 10)],
     'mist':    [(245, 230, 255), (210, 160, 255), (170, 100, 240), (120, 60, 190), (70, 30, 110)],
+    'heal':    [(255, 255, 240), (215, 255, 190), (150, 240, 150), (75, 205, 115), (32, 135, 72)],
 }
 
 
@@ -263,6 +264,7 @@ def main():
         ('px_wave.png', slash('wave', PAL['wave'], seed=71)),
         ('px_ember.png', burst('ember', PAL['ember'], seed=83, gravity=-18)),
         ('px_mist.png', burst('mist', PAL['mist'], seed=97, gravity=-35, nparts=105)),
+        ('px_heal.png', burst('heal', PAL['heal'], seed=103, gravity=-42, nparts=80)),
     ]
     for fname, strip in jobs:
         strip.save(os.path.join(OUT, fname))
