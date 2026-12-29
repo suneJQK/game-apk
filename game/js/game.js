@@ -3,6 +3,11 @@
 const SAVE_KEY = 'bat-hoang-luc-1', SET_KEY = 'bat-hoang-luc-set';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (_) { } } };
 
+const STOCK = {   // chăn nuôi: need = số ngày cho ăn để trưởng thành và có sản phẩm
+  chicken: { name: 'Gà', prod: 'egg', n: [2, 3], need: 2 },
+  cow: { name: 'Bò sữa', prod: 'milk', n: [1, 2], need: 3 },
+  sheep: { name: 'Cừu', prod: 'wool', n: [1, 2], need: 3 },
+};
 const G = {
   mode: 'title', S: null, st: null, W: null, P: null, mobs: [], boss: null, shots: [], fxs: [], parts: [], drops: [], zones: [], texts: [], npcs: [], pets: [], timers: [], dead: [], emotes: [], weather: [],
   time: 0, stop: 0, shk: 0, flash: 0, mouseAim: 0, mouseAng: 0, near: null, fade: 0, busy: false, portals: [], beams: [], combo: 0, comboT: 0,
@@ -16,7 +21,40 @@ const G = {
   inFight() { return !!(this.boss && this.boss.awake) || this.mobs.some(m => m.st !== 'idle' && m.st !== 'back'); },
 
   // ----- Trạng thái nhân vật -----
-  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0 }; },
+  maxState(hero) {   // tài khoản max cấp đầy đủ tài nguyên (nút ở màn hình tiêu đề)
+    const S = this.newState(hero);
+    S.lvl = MAX_LEVEL; S.exp = 0; S.sp = 99;
+    const kit = HERO_KIT[hero] || [];
+    for (const k of kit) S.skills[k] = SKILL_MAX;
+    S.slots = kit.filter(k => !SKILLS[k].passive).slice(0, SLOTS);
+    while (S.slots.length < SLOTS) S.slots.push(null);
+    S.pot = { luc: POT_MAX, the: POT_MAX, than: POT_MAX, linh: POT_MAX, van: POT_MAX }; S.potPts = 0;
+    S.coin = 1000000; S.fury = 100;
+    for (const id in ITEMS) { const it = ITEMS[id]; if (it.type === 'key') continue; S.inv[id] = ['weapon', 'armor', 'gem', 'outfit', 'back'].includes(it.type) ? 1 : 99; }
+    S.inv.ore = 999; S.inv.herb = 999; S.inv.core = 999; S.inv.silk = 999;
+    const bestOf = (type, f) => { let b = null, bv = -1; for (const id in ITEMS) { const it = ITEMS[id]; if (it.type !== type) continue; const v = f(it); if (v > bv) { bv = v; b = id; } } return b; };
+    S.eq.weapon = bestOf('weapon', it => it.atk || 0);
+    S.eq.armor = bestOf('armor', it => (it.def || 0) * 2 + (it.hp || 0) * .1);
+    S.eq.gem = bestOf('gem', it => (it.atk || 0) * 2 + (it.def || 0) + (it.hp || 0) * .1);
+    S.eq.outfit = Object.keys(ITEMS).find(id => ITEMS[id].type === 'outfit' && ITEMS[id].look === 'royal') || Object.keys(ITEMS).find(id => ITEMS[id].type === 'outfit');
+    S.eq.back = Object.keys(ITEMS).find(id => ITEMS[id].type === 'back') || null;
+    S.enh[S.eq.weapon] = ENHANCE_MAX; if (S.eq.armor) S.enh[S.eq.armor] = ENHANCE_MAX;
+    S.shrines = {}; S.been = {};
+    for (const r of REGIONS) { S.shrines[r] = 1; S.been[r] = 1; }
+    S.main = Math.max(...Object.values(STEP)); S.mainN = 0;
+    for (const m in MAPS) { const d = MAPS[m]; if (d.boss) S.bosses[d.boss[0]] = 1; S.clear[m] = 99; }
+    S.tower = 50;
+    S.flags.intro = 1; S.flags.end = 1;
+    S.day = 30; S.clock = 480; S.wx = 'sunny';
+    S.beasts = [{ kind: 'Bamboo', lvl: 18 }, { kind: 'Racoon', lvl: 14 }, { kind: 'GoldRacoon', lvl: 22, elite: 1 }];
+    S.beastActive = 0;
+    const sp = getWorld('village').farmSpots;
+    sp.slice(0, 3).forEach((p, i) => S.farm[p.key] = { s: 'planted', c: ['wheat', 'carrot', 'pumpkin'][i], g: 99, wet: 1 });
+    sp.slice(3, 6).forEach(p => S.farm[p.key] = { s: 'tilled' });
+    S.hp = 99999; S.mp = 99999;
+    return S;
+  },
+  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2, beast_orb: 2 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0, beasts: [], beastActive: -1, stock: {} }; },
   // Lưu của bản 1: đổi mốc cốt truyện sang thứ tự mới, thêm các trường còn thiếu
   migrate(S) {
     if (!S || !MAPS[S.map]) return null; if (S.v === 1) { const old = ['start', 'scout', 'bamboo', 'ret1', 'spirit', 'ret2', 'samurai', 'ret3', 'tengu', 'cyclop', 'end', 'free']; S.main = STEP[old[S.main]] ?? 0; if (S.map === 'sky') { S.map = 'ruins'; } S.v = 2; }
@@ -80,6 +118,8 @@ const G = {
     this.npcs = (d.npcs || []).map(n => ({ ...n, x: n.x * TILE + 8, y: n.y * TILE + 12, hx: n.x * TILE + 8, hy: n.y * TILE + 12, dir: 0, t: Math.random() * 9 })); this.pets = (d.animals || []).map(a => ({ kind: a[0], x: a[1] * TILE, y: a[2] * TILE, hx: a[1] * TILE, hy: a[2] * TILE, t: 0, a: 0, mv: 0 }));
     if (d.cat && S.side.cat && S.side.cat.s === 1) this.pets.push({ kind: 'cat', x: d.cat[0] * TILE, y: d.cat[1] * TILE, hx: d.cat[0] * TILE, hy: d.cat[1] * TILE, t: 0, a: 0, mv: 0, lost: true });
     if (map === 'village' && S.side.cat && S.side.cat.s === 3) this.pets.push({ kind: 'cat', x: 15 * TILE, y: 22 * TILE, hx: 15 * TILE, hy: 22 * TILE, t: 0, a: 0, mv: 0 });
+    this.stock = (d.stock || []).map((e, i) => { const kind = e[2], key = map + ':stock' + i; S.stock = S.stock || {}; const st = S.stock[key] || (S.stock[key] = { kind, fd: 0, ft: 0, prod: 0, grow: 0 }); return { kind, idx: i, key, st, x: e[0] * TILE + 8, y: e[1] * TILE + 8, hx: e[0] * TILE + 8, hy: e[1] * TILE + 8, pen: e[3] ? [e[3][0] * TILE + 8, e[3][1] * TILE + 8, e[3][2] * TILE + 8, e[3][3] * TILE + 8] : null, t: Math.random() * 9, a: 0, mv: false, mt: 0 }; });
+    this.spawnBeast();
     if (d.boss && !d.tower && (!S.bosses[d.boss[0]] || this.free())) this.boss = new Boss(d.boss[0]);
     this.setPortals(); this.farmPlots = W.farmSpots || []; this.farmAt = {}; for (const p of this.farmPlots) this.farmAt[p.key] = p;
     if (d.tower) Tower.enter();
@@ -180,6 +220,7 @@ const G = {
   newDay() {
     const S = this.S; S.day = (S.day || 1) + 1; let grew = 0;
     for (const k in S.farm) { const p = S.farm[k]; if (p.s !== 'planted') continue; if (p.wet) { p.g++; grew++; } p.wet = S.wx === 'rain' ? 1 : 0; }
+    for (const k in S.stock) { const p = S.stock[k]; if (p.ft) { p.grow = (p.grow || 0) + 1; p.fd = (p.fd || 0) + 1; if (p.fd >= (STOCK[p.kind] || {}).need) p.prod = 1; } p.ft = 0; }
     S.hp = this.st.hp; S.mp = this.st.mp;
     this.rollWx(); this.save();
     UI.banner('Ngày ' + S.day, grew ? 'Cây trồng lớn thêm một chút — nhớ tưới nước hôm nay' : WX_LABEL[S.wx] + ' — một ngày mới bắt đầu');
@@ -189,10 +230,75 @@ const G = {
     const S = this.S; S.clock = 1439; this.newDay(); S.clock = 360;
     Sound.sfx('heal', .6); this.save();
   },
+  // ----- Linh thú thu phục và gia súc -----
+  spawnBeast() { const S = this.S, P = this.P; const bd = S && S.beasts && S.beasts[S.beastActive]; this.beast = bd && P ? { ...bd, x: P.x + 16, y: P.y + 10, t: Math.random() * 9, mv: false, dir: 0, cd: 0 } : null; },
+  beastStep(dt) {
+    const b = this.beast, P = this.P, W = this.W; if (!b || !P || P.dead) return;
+    b.t += dt;
+    let foe = null, fd2 = 160;
+    for (const m of this.mobs) { if (m.dead || m.hid) continue; const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < fd2) { fd2 = d; foe = m; } }
+    let tx = P.x - 15, ty = P.y + 9;
+    if (foe) { tx = foe.x; ty = foe.y; }
+    const d = Math.hypot(tx - b.x, ty - b.y);
+    b.mv = d > (foe ? 13 : 5);
+    if (b.mv && d > 0) { const sp = foe ? 155 : 115; W.move(b, (tx - b.x) / d * sp * dt, (ty - b.y) / d * sp * dt, 5, 3); b.dir = dirOf(tx - b.x, ty - b.y); }
+    if (d > 270) { b.x = P.x + 16; b.y = P.y + 10; }
+    b.cd -= dt;
+    const sc = b.elite ? 1.5 : 1;
+    if (foe && fd2 < 15 * sc + 7 && b.cd <= 0) { b.cd = .9; const dmg = (5 + b.lvl * 1.8) * (b.elite ? 1.25 : 1); this.hit(foe, dmg / Math.max(1, this.st.atk), { el: (MOBS[b.kind] || {}).el }); this.fx('spark', foe.x, foe.y - 8, { s: .8 }); }
+  },
+  tameMob(m) {
+    const S = this.S, P = this.P;
+    P.dir = dirOf(m.x - P.x, m.y - P.y); P.ang = Math.atan2(m.y - P.y, m.x - P.x); P.poseT = .5;
+    if ((S.inv.beast_orb || 0) < 1) { UI.toast('Cần Thuần Thú Ngọc — mua ở tiệm thuốc của Tử Bà'); Sound.sfx('cancel', .5); return; }
+    this.take('beast_orb', 1);
+    const chance = Math.min(.9, .3 + (1 - m.hp / m.hpMax) * .55) * (m.elite ? .6 : 1);
+    this.fx('aura', m.x, m.y - 8, { s: 1.2 }); Sound.sfx('spirit', .6);
+    if (Math.random() < chance) {
+      const i = this.mobs.indexOf(m); if (i >= 0) this.mobs.splice(i, 1);
+      S.beasts = S.beasts || []; S.beasts.push({ kind: m.type, lvl: m.lvl, elite: m.elite ? 1 : 0 });
+      const ni = S.beasts.length - 1;
+      if (S.beastActive == null || S.beastActive < 0) S.beastActive = ni;
+      Vfx.ring(m.x, m.y, 30, '#ffd84d', { w: 4, dur: .5 }); Sound.sfx('success', .8);
+      UI.toast('Đã thu phục ' + MOBS[m.type].name + '! Mở tab Linh thú để điều khiển', 'item/beast_orb');
+      this.gainExp(25);
+      if (S.beastActive === ni) this.spawnBeast();
+    } else { UI.toast('Thu phục thất bại — quái nổi giận!'); Sound.sfx('cancel', .6); m.angry = true; m.st = 'chase'; this.shake(2); }
+    this.save();
+  },
+  stockLabel(a) { const D = STOCK[a.kind]; return a.st.prod ? 'Thu ' + ITEMS[D.prod].name : a.st.ft ? D.name + ' đã no' : 'Cho ' + D.name + ' ăn'; },
+  stockAct(a) {
+    const S = this.S, P = this.P, st = a.st, D = STOCK[a.kind];
+    P.dir = dirOf(a.x - P.x, a.y - P.y); P.ang = Math.atan2(a.y - P.y, a.x - P.x); P.poseT = .4;
+    if (st.prod) { const n = Math.round(rand(D.n[0], D.n[1])); st.prod = 0; st.fd = 0; this.give(D.prod, n); Sound.sfx('success', .7); this.fx('spark', a.x, a.y - 12, { s: 1 }); this.save(); return; }
+    if (st.ft) { UI.toast(D.name + ' đã ăn hôm nay rồi, mai quay lại nhé'); Sound.sfx('ok2', .5); return; }
+    let food = null; for (const c in CROPS) if (S.inv['c_' + c] > 0) { food = 'c_' + c; break; }
+    if (!food) { UI.toast('Chưa có nông sản cho ăn — trồng cây rồi thu hoạch nhé'); Sound.sfx('cancel', .5); return; }
+    this.take(food, 1); st.ft = 1; Sound.sfx('heal', .5); this.fx('dust', a.x, a.y - 6, { s: .8 });
+    UI.toast('Đã cho ' + D.name + ' ăn ' + ITEMS[food].name); this.save();
+  },
+  stockStep(dt) {
+    const W = this.W; if (!W) return;
+    for (const a of this.stock || []) {
+      a.t += dt; a.mt = (a.mt || 0) - dt;
+      if (a.mt <= 0) {
+        a.mt = rand(.8, 2.4); a.mv = Math.random() < .6;
+        if (a.pen) { a.tx2 = rand(a.pen[0], a.pen[2]); a.ty2 = rand(a.pen[1], a.pen[3]); }
+        else { const an = rand(0, TAU); a.tx2 = a.hx + Math.cos(an) * rand(8, 34); a.ty2 = a.hy + Math.sin(an) * rand(8, 34); }
+      }
+      if (a.mv && a.tx2 != null) {
+        const dx = a.tx2 - a.x, dy = a.ty2 - a.y, d = Math.hypot(dx, dy);
+        if (d < 4) a.mv = false;
+        else { a.a = Math.atan2(dy, dx); W.move(a, dx / d * 15 * dt, dy / d * 15 * dt, 4, 2); }
+      }
+    }
+  },
   findNear() {
     const P = this.P; let b = null, bd = 25; const T = (o, kind, label, d2 = 25) => { const d = Math.hypot(o.x - P.x, (o.y - P.y) * 1.1); if (d < Math.min(bd, d2)) { bd = d; b = { o, kind, label }; } };
     for (const n of this.npcs) T(n, 'npc', 'Trò chuyện'); for (const c of this.W.chests) if (!this.S.chests[c.id]) T(c, 'chest', 'Mở rương', 24); for (const n of this.W.nodes) if (!n.gone) T(n, 'node', n.kind === 'herb' ? 'Hái thuốc' : 'Khai quặng', 20); for (const p of this.pets) if (p.lost) T(p, 'cat', 'Bế mèo', 24);
-    const s = this.W.def.shrine; if (s) T({ x: s[0] * TILE + 16, y: s[1] * TILE + 34 }, 'shrine', 'Linh đàn', 28); if (!this.fighting) for (const p of this.portals) T(p, 'portal', 'Vào ' + p.name, 24); const fp = this.plotFront(); if (fp) { const dd = Math.hypot(fp.o.x - P.x, (fp.o.y - P.y) * 1.1); if (!b || dd < bd) b = fp; } return b;
+    const s = this.W.def.shrine; if (s) T({ x: s[0] * TILE + 16, y: s[1] * TILE + 34 }, 'shrine', 'Linh đàn', 28); if (!this.fighting) for (const p of this.portals) T(p, 'portal', 'Vào ' + p.name, 24); for (const m of this.mobs) { if (m.dead || m.hid || m.hp > m.hpMax * .35) continue; const d = Math.hypot(m.x - P.x, (m.y - P.y) * 1.1); if (d < Math.min(bd, 26)) { bd = d; b = { o: m, kind: 'tame', label: this.S.inv.beast_orb > 0 ? 'Thu phục' : 'Thu phục (thiếu Thuần Thú Ngọc)' }; } }
+    for (const a of this.stock || []) { const d = Math.hypot(a.x - P.x, (a.y - P.y) * 1.1); if (d < Math.min(bd, 24)) { bd = d; b = { o: a, kind: 'stock', label: this.stockLabel(a) }; } }
+    const fp = this.plotFront(); if (fp) { const dd = Math.hypot(fp.o.x - P.x, (fp.o.y - P.y) * 1.1); if (!b || dd < bd) b = fp; } return b;
   },
   interact() {
     const n = this.near; if (!n || !this.playing()) return; const P = this.P, a = Math.atan2(n.o.y - P.y, n.o.x - P.x); P.dir = dirOf(Math.cos(a), Math.sin(a)); P.ang = a;
@@ -201,6 +307,8 @@ const G = {
     if (n.kind === 'node') { P.attack(); if (!n.o.gone) this.hitNode(n.o); }
     if (n.kind === 'cat') { this.pets.splice(this.pets.indexOf(n.o), 1); this.S.side.cat.s = 2; this.S.side.cat.n = 1; Sound.sfx('success'); UI.toast('Đã tìm thấy Mèo Mướp, đưa về cho Tiểu Đậu'); UI.quest(); this.save(); }
     if (n.kind === 'shrine') { if (!this.S.shrines[this.S.map]) { UI.banner('Linh đàn đã kích hoạt', 'Có thể dịch chuyển tới đây'); } this.S.shrines[this.S.map] = 1; Vfx.ring(P.x, P.y, 46, '#7fd8ff'); this.S.hp = this.st.hp; this.S.mp = this.st.mp; Sound.sfx('heal'); this.fx('pillar', P.x, P.y - 18, { s: 1.3 }); this.save(); UI.shrine(); if (this.S.clock >= 1200 || this.S.clock < 300) { UI.toast('Đêm đã khuya, bạn ngủ một giấc đến sáng'); this.sleep(); } }
+    if (n.kind === 'tame') { this.tameMob(n.o); return; }
+    if (n.kind === 'stock') { this.stockAct(n.o); return; }
     if (n.kind === 'farm') { this.farmAct(n.plot); return; }
     if (n.kind === 'portal') { Sound.sfx('spirit'); this.go(n.o.to, n.o.at); }
   },
@@ -225,6 +333,7 @@ const G = {
     for (const q of [...this.dead]) { q.t -= dt; if (q.t <= 0) { const r = q.m.room; if (Math.hypot(r[0] * TILE - P.x, r[1] * TILE - P.y) > 230) { this.dead.splice(this.dead.indexOf(q), 1); this.mobs.push(new Mob(q.m.type, q.m.lvl, r, false)); } } }
     for (const n of this.npcs) { n.t += dt; if (n.roam) { n.mt = (n.mt || 0) - dt; if (n.mt <= 0) { n.mt = rand(.7, 2); n.go = Math.random() < .6; n.a = Math.hypot(n.x - n.hx, n.y - n.hy) > 34 ? Math.atan2(n.hy - n.y, n.hx - n.x) : rand(0, TAU); } if (n.go && dist(n, P) > 24) { W.move(n, Math.cos(n.a) * 34 * dt, Math.sin(n.a) * 34 * dt); n.dir = dirOf(Math.cos(n.a), Math.sin(n.a)); n.mv = true; } else n.mv = false; } else if (dist(n, P) < 34) n.dir = dirOf(P.x - n.x, P.y - n.y); else n.dir = 0; }
     for (const p of this.pets) { p.t += dt; p.mt = (p.mt || 0) - dt; if (p.mt <= 0) { p.mt = rand(.5, 2.2); p.mv = !p.lost && Math.random() < .5; p.a = Math.hypot(p.x - p.hx, p.y - p.hy) > 36 ? Math.atan2(p.hy - p.y, p.hx - p.x) : rand(0, TAU); } if (p.mv) W.move(p, Math.cos(p.a) * 24 * dt, Math.sin(p.a) * 24 * dt, 4, 2); }
+    this.beastStep(dt); this.stockStep(dt);
     Ambient.step(dt); for (const n of W.nodes) if (n.sh > 0) n.sh -= dt;
     this.near = P.dead || this.busy ? null : this.findNear(); if (!this.busy && !P.dead) { this.checkExit(); if (this.boss && !this.sealed && !this.fighting && !this.boss.dying && W.arenaV(P.x, P.y) < (W.def.sky ? 9 : .74) && this.time > .5) this.startBoss(); }
     UI.hud(dt);
@@ -254,7 +363,9 @@ const G = {
     for (const c of W.chests) if (vis(c.x, c.y)) L.push([c.y, () => { shadow(g, c.x, c.y); g.drawImage(IMG['item/chest'], this.S.chests[c.id] ? 16 : 0, 0, 16, 16, c.x - 8, c.y - 14, 16, 16); if (!this.S.chests[c.id] && Math.floor(T * 1.2) % 3 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, c.x + 5, c.y - 13); }]);
     for (const n of this.npcs) if (vis(n.x, n.y)) L.push([n.y, () => { shadow(g, n.x, n.y); const im = IMG['char/' + n.char], rows = im.height > 32 ? 4 : 2, f = n.mv ? Math.floor(n.t * 7) % rows : 0; g.drawImage(im, n.dir * 16, f * 16, 16, 16, Math.round(n.x - 8), Math.round(n.y - 14), 16, 16); if (n.mark) { const e = IMG['ui/' + n.mark]; g.drawImage(e, Math.round(n.x - 7), Math.round(n.y - 29 + Math.sin(T * 4) * 1.5)); } }]);
     for (const p of this.pets) if (vis(p.x, p.y)) L.push([p.y, () => { shadow(g, p.x, p.y, .8); const im = IMG['animal/' + p.kind]; drawStrip(g, 'animal/' + p.kind, 16, Math.floor(p.t * (p.mv ? 7 : 2)) % 2, p.x, p.y - 6, { flip: Math.cos(p.a) < 0 }); if (p.lost) g.drawImage(IMG['ui/em_done'], Math.round(p.x - 7), Math.round(p.y - 28)); }]);
-    for (const m of this.mobs) if (vis(m.x, m.y)) L.push([m.y, () => m.draw(g)]); if (this.boss) L.push([this.boss.y + (this.boss.id === 'dragon' ? 40 : 0), () => this.boss.draw(g)]); L.push([P.y, () => P.draw(g)]);
+    for (const a of this.stock || []) if (vis(a.x, a.y)) L.push([a.y, () => { const D = STOCK[a.kind], sk = a.kind === 'chicken' && a.st.grow < D.need ? 'chick2' : a.kind, sc = a.kind === 'chicken' ? (a.st.grow >= D.need ? 1 : .8) : Math.min(1, .65 + (a.st.grow || 0) * .12); shadow(g, a.x, a.y, .8 * sc); drawStrip(g, 'animal/' + sk, 16, Math.floor(a.t * (a.mv ? 6 : 2)) % 2, a.x, a.y - 5, { flip: Math.cos(a.a) < 0, s: sc }); if (a.st.prod) { const im = IMG['item/' + D.prod]; g.globalAlpha = .95; g.drawImage(im, 0, 0, 32, 32, Math.round(a.x - 7), Math.round(a.y - 30 + Math.sin(T * 4 + a.x) * 1.5), 14, 14); g.globalAlpha = 1; } }]);
+    for (const m of this.mobs) if (vis(m.x, m.y)) L.push([m.y, () => m.draw(g)]);
+    if (this.beast && vis(this.beast.x, this.beast.y)) { const b = this.beast, bd = MOBS[b.kind] || {}; L.push([b.y, () => { const im = IMG[(bd.char ? 'char/' : 'mon/') + b.kind], s = Math.round(16 * (b.elite ? 1.5 : 1)), f = b.mv ? Math.floor(b.t * 7) % 4 : 0, y = b.y - (bd.ai === 'fly' ? 7 + Math.sin(b.t * 5) * 2 : 0); shadow(g, b.x, b.y, b.elite ? 1.5 : 1); g.drawImage(im, b.dir * 16, f * 16, 16, 16, Math.round(b.x - s / 2), Math.round(y - s + 3), s, s); }]); } if (this.boss) L.push([this.boss.y + (this.boss.id === 'dragon' ? 40 : 0), () => this.boss.draw(g)]); L.push([P.y, () => P.draw(g)]);
     for (const [x, y] of W.gates || []) if (W.gate[W.i(x, y)]) L.push([y * TILE + 12, () => drawStrip(g, 'fx/rockspike', 54, 5, x * TILE + 8, y * TILE, { s: .55 })]);
     for (const d of this.drops) L.push([d.y, () => { shadow(g, d.x, d.y, .7); const y = d.y - 5 - d.z - Math.sin(T * 4 + d.x) * 1.2; if (d.id === 'coin') drawStrip(g, 'item/coin', 10, Math.floor(T * 8 + d.x) % 4, d.x, y); else { const im = IMG['item/' + ((ITEMS[d.id] || {}).icon || d.id)]; g.drawImage(im, Math.round(d.x - im.width / 2), Math.round(y - im.height / 2)); } }]);
     L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1](); for (const b of this.beams) Vfx.drawBeam(g, b, T); for (const s of this.shots) if (s.kind === 'dragon' || vis(s.x, s.y, 40)) s.draw(g); for (const f of this.fxs) if (!f.ground) drawFx(f); Vfx.render(g, false);

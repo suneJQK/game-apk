@@ -76,6 +76,10 @@ const ITEMS = {
   c_chili: { name: 'Ớt đỏ', type: 'crop', crop: 'chili', price: 70, sell: 70, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
   c_pumpkin: { name: 'Bí đỏ', type: 'crop', crop: 'pumpkin', price: 100, sell: 100, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
   c_melon: { name: 'Dưa hấu', type: 'crop', crop: 'melon', price: 118, sell: 118, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
+  beast_orb: { name: 'Thuần Thú Ngọc', type: 'mat', price: 180, sell: 45, desc: 'Áp sát yêu quái đang yếu (dưới 35% sinh lực) và bấm E để thu phục làm linh thú đi theo.' },
+  egg: { name: 'Trứng gà', type: 'mat', price: 25, sell: 25, desc: 'Trứng gà nhà nuôi, tươi ngon.' },
+  milk: { name: 'Sữa bò', type: 'mat', price: 45, sell: 45, desc: 'Sữa bò tươi béo ngậy.' },
+  wool: { name: 'Len cừu', type: 'mat', price: 40, sell: 40, desc: 'Len cừu mềm mại, bán được giá.' },
   page: { name: 'Tàn Quyển', type: 'key', desc: 'Một trang kiếm phổ thất truyền.' },
   pearl: { name: 'Tị Hàn Châu', type: 'key', icon: 'g_green', desc: 'Ngọc giữ ấm, có nó mới lên được Hàn Băng Cốc.' },
   token: { name: 'Huyền Băng Lệnh', type: 'key', icon: 'letter', desc: 'Lệnh bài lạnh buốt, che chở người qua sa mạc.' },
@@ -87,7 +91,7 @@ const ITEMS = {
 const ENHANCE_MAX = 10;
 const enhCost = n => ({ coin: Math.round(35 * Math.pow(n + 1, 1.8)), ore: 1 + Math.floor((n + 1) / 2) });
 
-const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'g_green', 'g_yellow', 'g_purple'];
+const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'g_green', 'g_yellow', 'g_purple', 'beast_orb'];
 const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'ore'];
 const SHOP_SILK = ['o_bamboo', 'o_crane'];
 const SHOP_TRADE = ['w_axe', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'a_fire'];

@@ -5,7 +5,7 @@ const BLOB = { 38: [0, 0], 110: [1, 0], 76: [2, 0], 4: [3, 0], 6: [4, 0], 78: [5
 const worldCache = {};
 
 // Ô đất trồng được: tìm vùng đất trống đẹp nhất quanh mỏ neo của từng bản đồ nông nghiệp (xác định, cố định theo seed)
-const FARM_ANCHORS = { village: [24, 28, 16, 9], forest: [23, 28, 15, 9], snow: [25, 22, 12, 7], desert: [25, 27, 15, 9], ruins: [25, 28, 15, 9] };
+const FARM_ANCHORS = { village: [24, 28, 16, 9], forest: [23, 28, 15, 9], snow: [25, 22, 12, 7], desert: [25, 27, 15, 9], ruins: [25, 28, 15, 9], farm: [32, 11, 18, 10, 72] };
 function farmSpots(W) {
   const A = FARM_ANCHORS[W.id]; if (!A) return [];
   const d = W.def, bad = [];
@@ -20,7 +20,7 @@ function farmSpots(W) {
   }
   const countIn = (w, h) => { let n = 0; for (let y = best.cy - (h >> 1); y < best.cy - (h >> 1) + h; y++) for (let x = best.cx - (w >> 1); x < best.cx - (w >> 1) + w; x++) if (ok(x, y)) n++; return n; };
   let w = A[2], h = A[3];
-  while (countIn(w, h) > 44 && (w > 4 || h > 4)) { if (w >= h && w > 4) w--; else if (h > 4) h--; else w--; }   // thu hẹp thành một thửa ruộng liền mạch
+  while (countIn(w, h) > (A[4] || 44) && (w > 4 || h > 4)) { if (w >= h && w > 4) w--; else if (h > 4) h--; else w--; }   // thu hẹp thành một thửa ruộng liền mạch
   let tiles = [];
   for (let y = best.cy - (h >> 1); y < best.cy - (h >> 1) + h; y++) for (let x = best.cx - (w >> 1); x < best.cx - (w >> 1) + w; x++) if (ok(x, y)) tiles.push([x, y]);
   return tiles.map(([x, y]) => ({ tx: x, ty: y, x: x * TILE + 8, y: y * TILE + 14, key: W.id + ':' + x + ',' + y }));
