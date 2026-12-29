@@ -112,11 +112,11 @@ function shieldBreak(P) { const s = P.shield; P.shield = null; if (!s) return; S
 // ----- Tuyệt kỹ riêng của từng nhân vật, dùng khi nộ khí đầy -----
 const ULT = {
   SamuraiBlue(P) {
-    const L = G.vw + 260; Sound.sfx('alert', .5, .6); for (let n = 0; n < 3; n++) G.later(n * .42, () => {
+    const L = G.vw + 260; Sound.sfx('alert', .5, .6); Vfx.rune(P.x, P.y, 46, '#5ce0ff', 1.5, P); G.flash = Math.max(G.flash || 0, .08); for (let n = 0; n < 3; n++) G.later(n * .42, () => {
       const f = n % 2, y = P.y - 10 + [0, -34, 30][n], x0 = P.x, d = f ? -1 : 1; Sound.sfx('slash3'); Sound.sfx('launch', .8, .8); G.shake(7); G.fx('px_sword', P.x, P.y - 8, { s: 1.6 }); G.fx('px_star', P.x, P.y - 8, { s: 1.25 }); G.fx('px_nova', P.x, P.y - 8, { s: 1.2 });
-      Vfx.sprite('fx/v_dragon', x0, y, .7, (k) => ({ x: x0 + d * lerp(-L / 2, L / 2, k), y: y + Math.sin(k * 7) * 10, s: 1.25, flip: !!f, a: Math.min(1, (1 - k) * 4) }));
+      Vfx.sprite('fx/px_dragon', x0, y, .72, (k, t) => { const sl = Math.cos(k * 7) * .14; return { x: x0 + d * lerp(-L / 2, L / 2, k), y: y + Math.sin(k * 7) * 10, s: 1.7, flip: !!f, opaque: true, fr: Math.floor(t * 14) % 8, rot: f ? -sl : sl, a: Math.min(1, (1 - k) * 4) }; }); for (let q = 1; q <= 6; q++) G.later(q * .1, () => G.fx('px_wave', x0 + d * lerp(-L / 2, L / 2, q / 7), y + Math.sin(q / 7 * 7) * 10 - 2, { s: .85 }));
       G.foes().filter(m => Math.abs(m.x - P.x) < G.vw * .55 && Math.abs(m.y - P.y) < G.vh * .55).forEach((m, i) => { for (let q = 0; q < 2; q++) G.later(.14 + (i % 6) * .035 + q * .12, () => { if (m.dead) return; Vfx.slashLine(m.x, m.y - 8, rand(0, Math.PI), 34, '#5ce0ff'); G.fx('px_wave', m.x, m.y - 8, { s: .85 }); G.hit(m, 1.35, { stun: .5, el: 'none', ult: true }); }); });
-    }); P.inv = Math.max(P.inv, 1.8); P.poseT = 1.1;
+    }); G.later(1.55, () => { G.flash = Math.max(G.flash || 0, .12); G.fx('px_nova', P.x, P.y - 6, { s: 1.8 }); G.fx('px_star', P.x, P.y - 8, { s: 1.5 }); }); P.inv = Math.max(P.inv, 1.8); P.poseT = 1.1;
   },
   SorcererBlack(P) {
     P.inv = Math.max(P.inv, 2.6); P.poseT = .5; Sound.sfx('fire'); Vfx.scorch(P.x, P.y, 90); const lotus = Object.assign((k, t) => ({ x: P.x, y: P.y, s: 2 * easeOut(Math.min(1, k * 3)) * (1 + Math.sin(t * 14) * .03), rot: t * 1.5, sy: .8, a: Math.min(1, (1 - k) * 4) * .95 }), { ground: true }); Vfx.sprite('fx/v_lotus', P.x, P.y, 2.5, lotus);
