@@ -1,7 +1,7 @@
 // ===== Người chơi, yêu quái, đạn, hiệu ứng =====
 'use strict';
 // Dải hoạt ảnh: [rộng khung, số khung, khung/giây]
-const FX = { slash: [32, 4, 18], circ: [32, 4, 16], claw: [32, 4, 16], cut: [32, 5, 18], ring: [32, 4, 12], ringw: [32, 4, 12], thunder: [20, 8, 16], explosion: [40, 9, 18], flam: [25, 8, 16], ice: [32, 10, 16], iceb: [32, 9, 14], plant: [30, 8, 16], rockspike: [54, 10, 14], rock: [30, 14, 14], pillar: [30, 9, 13], aura: [25, 5, 12], spark: [30, 9, 14], smoke: [32, 6, 16], dust: [30, 8, 18], water: [40, 11, 18], shieldy: [24, 6, 14], shieldb: [24, 6, 14], clawd: [32, 4, 14], px_punch: [64, 8, 40], px_fox: [64, 8, 45], px_sword: [64, 8, 40], px_ground: [64, 10, 45], px_thunder: [64, 8, 35] };
+const FX = { slash: [32, 4, 18], circ: [32, 4, 16], claw: [32, 4, 16], cut: [32, 5, 18], ring: [32, 4, 12], ringw: [32, 4, 12], thunder: [20, 8, 16], explosion: [40, 9, 18], flam: [25, 8, 16], ice: [32, 10, 16], iceb: [32, 9, 14], plant: [30, 8, 16], rockspike: [54, 10, 14], rock: [30, 14, 14], pillar: [30, 9, 13], aura: [25, 5, 12], spark: [30, 9, 14], smoke: [32, 6, 16], dust: [30, 8, 18], water: [40, 11, 18], shieldy: [24, 6, 14], shieldb: [24, 6, 14], clawd: [32, 4, 14], px_punch: [64, 8, 40], px_fox: [64, 8, 45], px_sword: [64, 8, 40], px_ground: [64, 10, 45], px_thunder: [64, 8, 35], px_star: [64, 8, 40], px_frost: [64, 8, 45], px_blood: [64, 6, 35] };
 const PART = { leaf: [12, 6], pink: [12, 6], snow: [8, 7], fire: [12, 8], grass: [12, 6], wood: [16, 6], vase: [14, 6], rock: [16, 5], spark: [10, 7], maple: [12, 6] };
 const SHOT = { fireball: [16, 4], energy: [16, 4], bigenergy: [24, 4], icespike: [18, 8], plantspike: [24, 4], shuriken: [16, 2], canon: [16, 5], rockball: [16, 4] };
 const SHOTCOL = { fireball: '#ff7a2a', energy: '#5cc8ff', bigenergy: '#5cc8ff', icespike: '#8fe0ff', plantspike: '#8fd04a', shuriken: '#ff8ad0', canon: '#a08a80', rockball: '#ff9a4a', dragon: '#4ad0ff' };
@@ -68,7 +68,7 @@ class Player {
   skill(k) {
     const s = SKILLS[k], l = G.S.skills[k] || 0; if (!l) { UI.toast(s.book ? 'Chưa học được chiêu này' : `${s.name} mở ở cấp ${s.lvl}`); return; }
     if (this.cd[k] > 0) return; if (G.S.mp < s.mp) { UI.toast('Không đủ linh lực'); Sound.sfx('cancel', .5); this.cd[k] = .4; return; }
-    G.S.mp -= s.mp; this.cd[k] = s.cd; this.cdMax = this.cdMax || {}; this.cdMax[k] = s.cd; this.castN = (this.castN || 0) + 1; CAST[k](this, s.mul(l) * (1 + (G.st.skillp || 0)), l);
+    G.S.mp -= s.mp; const cdv = s.cd * (1 - Math.min(.35, G.st.cdred || 0)); this.cd[k] = cdv; this.cdMax = this.cdMax || {}; this.cdMax[k] = cdv; this.castN = (this.castN || 0) + 1; CAST[k](this, s.mul(l) * (1 + (G.st.skillp || 0)), l);
   }
   ult() {
     const S = G.S; if (this.dead) return; if (S.lvl < ULT_LVL) { UI.toast(`Tuyệt kỹ mở ở cấp ${ULT_LVL}`); return; } if ((S.fury || 0) < 100) { UI.toast('Nộ khí chưa đầy, đánh trúng địch để tích'); Sound.sfx('cancel', .5); return; }

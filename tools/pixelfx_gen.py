@@ -29,6 +29,9 @@ PAL = {
     'sword':   [(232, 251, 255), (174, 242, 255), (92, 224, 255), (42, 159, 216), (20, 106, 154)],
     'ground':  [(232, 208, 168), (201, 160, 106), (138, 106, 74), (90, 70, 50), (58, 44, 30)],
     'thunder': [(255, 255, 255), (232, 244, 255), (143, 180, 255), (90, 125, 255), (42, 58, 154)],
+    'star':    [(255, 250, 222), (255, 214, 110), (255, 170, 60), (255, 120, 40), (168, 84, 32)],
+    'frost':   [(240, 252, 255), (190, 235, 255), (120, 200, 255), (60, 150, 230), (30, 92, 164)],
+    'blood':   [(255, 214, 202), (255, 132, 128), (232, 52, 64), (172, 20, 36), (110, 10, 26)],
 }
 
 
@@ -251,6 +254,9 @@ def main():
         ('px_sword.png', slash('sword', PAL['sword'], seed=11)),
         ('px_ground.png', ground('ground', PAL['ground'], seed=23)),
         ('px_thunder.png', thunder('thunder', PAL['thunder'], seed=31)),
+        ('px_star.png', burst('star', PAL['star'], seed=41, gravity=34)),
+        ('px_frost.png', burst('frost', PAL['frost'], seed=53, gravity=26)),
+        ('px_blood.png', burst('blood', PAL['blood'], seed=67, gravity=30)),
     ]
     for fname, strip in jobs:
         strip.save(os.path.join(OUT, fname))

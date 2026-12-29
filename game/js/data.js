@@ -29,6 +29,12 @@ const ITEMS = {
   w_hammer: { name: 'Dung Nham Chuỳ', type: 'weapon', atk: 66, reach: 31, cd: .38, el: 'fire', hand: 'hammer', price: 2500, desc: 'Chuỳ đúc trong lòng Viêm Ngục, có thể gây bỏng.' },
   w_wand: { name: 'U Minh Trượng', type: 'weapon', atk: 92, reach: 33, cd: .25, el: 'dark', hand: 'wand', price: 4200, desc: 'Trượng của Quỷ Vương, hút sinh lực kẻ địch.' },
   w_dragon: { name: 'Thần Long Kiếm', type: 'weapon', atk: 104, reach: 32, cd: .27, el: 'fire', hand: 'katana', set: 'star', price: 6000, desc: 'Kiếm đúc từ vảy Thiên Long ở Tinh Sa Đảo. Dùng kèm Tinh Hà Pháp Y: +10% công lực.' },
+  w_moon: { name: 'Tàn Nguyệt Đao', type: 'weapon', atk: 86, reach: 29, cd: .24, hand: 'katana', crit: .08, critdmg: .35, price: 3800, desc: 'Đao tàn nguyệt khuyết, chém ra sát thương chí mạng cực lớn.' },
+  w_frost2: { name: 'Sương Ngàn Kiếm', type: 'weapon', atk: 96, reach: 28, cd: .27, el: 'ice', hand: 'ice', freezec: .14, set: 'frost', price: 5200, desc: 'Kiếm sương nghìn năm. Đòn đánh có cơ hội đóng băng địch. Bộ Băng Hà: chiêu làm chậm mạnh hơn 50%.' },
+  w_blood: { name: 'Huyết Đao', type: 'weapon', atk: 100, reach: 29, cd: .27, el: 'dark', hand: 'katana', leech: .03, set: 'blood', price: 5600, desc: 'Đao nhuộm máu của Huyết Ma. Đánh trúng hồi sinh lực. Bộ Huyết Ma: +5% công lực, hút máu thêm.' },
+  w_thunder2: { name: 'Lôi Ngục Kiếm', type: 'weapon', atk: 102, reach: 30, cd: .26, el: 'thunder', hand: 'tengu', chain: .18, price: 5800, desc: 'Kiếm giam giữ lôi ngục. Đòn đánh dễ giật lan sang địch xung quanh.' },
+  w_mystic: { name: 'Vô Cực Tiên Kiếm', type: 'weapon', atk: 90, reach: 30, cd: .26, hand: 'big', skillp: .15, cdred: .12, price: 5400, desc: 'Tiên kiếm vô cực, công pháp uy lực hơn và hồi chiêu nhanh hơn.' },
+  w_flame2: { name: 'Xích Diệm Kiếm', type: 'weapon', atk: 94, reach: 29, cd: .26, el: 'fire', hand: 'katana', burnc: .18, price: 4800, desc: 'Kiếm đỏ rực, chém trúng dễ thiêu đốt yêu quái.' },
 
   a_cloth: { name: 'Hộ Thân Phù', type: 'armor', def: 3, price: 40, desc: 'Lá bùa bình an.' },
   a_wood: { name: 'Mộc Linh Phù', type: 'armor', def: 7, hp: 20, price: 180, desc: 'Linh khí của rừng trúc che chở.' },
@@ -37,6 +43,10 @@ const ITEMS = {
   a_fire: { name: 'Viêm Dương Phù', type: 'armor', def: 26, hp: 55, atk: 6, price: 1500, desc: 'Hơi nóng của Viêm Ngục Sơn.' },
   a_thunder: { name: 'Thiên Lôi Phù', type: 'armor', def: 34, hp: 60, mp: 20, price: 2200, desc: 'Lôi quang hộ thể.' },
   a_star: { name: 'Tinh Hà Pháp Y', type: 'armor', def: 44, hp: 70, mp: 30, set: 'star', price: 6500, desc: 'Pháp y dệt từ tơ sao của Tinh Sa Đảo. Dùng kèm Thần Long Kiếm: +8% sinh lực, +10% linh lực.' },
+  a_bingh: { name: 'Băng Hà Phù', type: 'armor', def: 40, hp: 40, mp: 40, set: 'frost', price: 4800, desc: 'Phù băng hà nghìn năm. Bộ Băng Hà cùng Sương Ngàn Kiếm: chiêu làm chậm mạnh hơn 50%.' },
+  a_blood: { name: 'Huyết Ma Y', type: 'armor', def: 38, hp: 85, leech: .02, set: 'blood', price: 5200, desc: 'Ma y dệt từ tơ huyết. Bộ Huyết Ma cùng Huyết Đao: +5% công lực, hút máu thêm 4%.' },
+  a_robe: { name: 'Thiên Cơ Bào', type: 'armor', def: 30, mp: 65, skillp: .2, cdred: .1, price: 4600, desc: 'Bào của Thiên Cơ các, thấu tỏ biến hóa công pháp.' },
+  a_earth: { name: 'Đại Địa Giáp', type: 'armor', def: 54, hp: 95, def2atk: .15, price: 5800, desc: 'Giáp đại địa nặng tựa Thái Sơn. 15% phòng thủ chuyển thành công lực.' },
 
   g_green: { name: 'Lục Linh Châu', type: 'gem', hp: 45, price: 220, desc: 'Tăng sinh lực.' },
   g_yellow: { name: 'Hoàng Linh Châu', type: 'gem', crit: .12, price: 420, desc: 'Tăng tỉ lệ chí mạng.' },
@@ -44,6 +54,11 @@ const ITEMS = {
   g_red: { name: 'Hồng Linh Châu', type: 'gem', atk: 16, price: 1200, desc: 'Tăng công lực.' },
   g_void: { name: 'Hư Không Châu', type: 'gem', atk: 22, crit: .06, price: 2600, desc: 'Hạt châu nuốt cả ánh sao.' },
   g_star: { name: 'Tinh Thần Châu', type: 'gem', hp: 55, mp: 25, regen: 1, price: 2400, desc: 'Ánh sao ngưng tụ thành châu.' },
+  g_bao: { name: 'Bạo Linh Châu', type: 'gem', crit: .05, critdmg: .5, price: 2200, desc: 'Châu bùng nổ linh khí, sát thương chí mạng càng thêm đau.' },
+  g_blood: { name: 'Huyết Linh Châu', type: 'gem', hp: 30, leech: .03, price: 2200, desc: 'Đánh trúng hút sinh lực địch để nuôi thân.' },
+  g_thunder: { name: 'Lôi Linh Châu', type: 'gem', atk: 10, crit: .04, chain: .15, price: 2200, desc: 'Lôi khí ngưng tụ, đòn đánh dễ giật lan.' },
+  g_skill: { name: 'Tuệ Linh Châu', type: 'gem', mp: 20, skillp: .25, price: 2400, desc: 'Tăng mạnh sát thương công pháp.' },
+  g_earth: { name: 'Thạch Linh Châu', type: 'gem', def: 12, hp: 45, def2atk: .1, price: 2200, desc: 'Cứng như thạch, phòng thủ hóa thành công lực.' },
 
   // Trang phục: đổi hẳn dáng vẻ nhân vật
   o_bamboo: { name: 'Trúc Ảnh Lữ Y', type: 'outfit', look: 'bamboo', icon: 'bag', spd: 6, price: 320, desc: 'Nón lá, áo xanh của khách giang hồ.' },
@@ -62,6 +77,8 @@ const ITEMS = {
   book_sao: { name: 'Bí kíp Sao Băng', type: 'use', teach: 'saobang', price: 0, sell: 900, desc: 'Dùng để lĩnh ngộ tuyệt học Sao Băng Thiên Hàng. Thường rơi từ quái dị biến.' },
   book_bang: { name: 'Bí kíp Băng Vũ', type: 'use', teach: 'bangvu', price: 0, sell: 900, desc: 'Dùng để lĩnh ngộ Băng Vũ Cửu Thiên. Thường rơi từ quái dị biến.' },
   book_huyet: { name: 'Bí kíp Huyết Nguyên', type: 'use', teach: 'huyetnguyen', price: 0, sell: 900, desc: 'Dùng để lĩnh ngộ Huyết Nguyên Phệ. Thường rơi từ quái dị biến.' },
+  book_thuy: { name: 'Bí kíp Thủy Linh', type: 'use', teach: 'thuylenh', price: 0, sell: 900, desc: 'Dùng để lĩnh ngộ Thủy Linh Hộ Thể. Thường rơi từ quái dị biến.' },
+  book_moc: { name: 'Bí kíp Mộc Đan', type: 'use', teach: 'mocdan', price: 0, sell: 900, desc: 'Dùng để lĩnh ngộ Mộc Đan Thiên La. Thường rơi từ quái dị biến.' },
   hp: { name: 'Hồi Xuân Đan', type: 'use', heal: .35, price: 18, desc: 'Hồi 35% sinh lực.' },
   hp2: { name: 'Hoàn Hồn Tửu', type: 'use', heal: .8, price: 70, desc: 'Hồi 80% sinh lực.' },
   mp: { name: 'Tụ Khí Đan', type: 'use', mana: .5, price: 22, desc: 'Hồi 50% linh lực.' },
@@ -104,11 +121,11 @@ const ITEMS = {
 const ENHANCE_MAX = 10;
 const enhCost = n => ({ coin: Math.round(35 * Math.pow(n + 1, 1.8)), ore: 1 + Math.floor((n + 1) / 2) });
 
-const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'g_green', 'g_yellow', 'g_purple', 'beast_orb'];
-const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'ore'];
+const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'a_bingh', 'g_green', 'g_yellow', 'g_purple', 'g_thunder', 'beast_orb'];
+const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'w_frost2', 'a_earth', 'ore'];
 const SHOP_SILK = ['o_bamboo', 'o_crane'];
-const SHOP_TRADE = ['w_axe', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'a_fire'];
-const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3' };   // mốc cốt truyện để mở bán
+const SHOP_TRADE = ['w_axe', 'w_blood', 'w_flame2', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'g_skill', 'a_fire'];
+const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3', w_frost2: 'tengu', a_bingh: 'tengu', a_earth: 'samurai', w_blood: 'flame', g_skill: 'flame', a_robe: 'cyclop', w_mystic: 'cyclop', g_thunder: 'tengu' };   // mốc cốt truyện để mở bán
 const CROPS = {   // cây trồng: days = số ngày phải có nước mới chín; yield = [ít nhất, nhiều nhất] nông sản khi thu hoạch
   wheat: { name: 'Lúa mì', days: 2, seed: 12, price: 30, yield: [2, 3] },
   carrot: { name: 'Cà rốt', days: 2, seed: 16, price: 40, yield: [2, 3] },
@@ -180,12 +197,14 @@ const SKILLS = {
   saobang: { name: 'Sao Băng Thiên Hàng', icon: 's_saobang', lvl: 18, book: true, mp: 38, cd: 13, mul: l => .9 + .18 * l, desc: 'Bí kíp thất truyền: triệu mưa sao băng giáng xuống địch. Mỗi tầng thêm một vệt sao.' },
   bangvu: { name: 'Băng Vũ Cửu Thiên', icon: 's_bangvu', lvl: 16, book: true, mp: 34, cd: 12, mul: l => .8 + .16 * l, desc: 'Bí kíp thất truyền: băng vũ lan nhiều vòng làm chậm, vòng cuối đóng băng yêu quái.' },
   huyetnguyen: { name: 'Huyết Nguyên Phệ', icon: 's_huyet', lvl: 20, book: true, mp: 30, cd: 14, mul: l => .7 + .14 * l, desc: 'Bí kíp thất truyền: hút nguyên khí quanh thân, sát thương hắc ám và hồi sinh lực.' },
+  thuylenh: { name: 'Thủy Linh Hộ Thể', icon: 's_thuy', lvl: 18, book: true, mp: 26, cd: 16, mul: l => 1.2 + .18 * l, desc: 'Bí kíp thất truyền: hồi sinh lực, dựng khiên thủy linh và làm chậm địch quanh thân.' },
+  mocdan: { name: 'Mộc Đan Thiên La', icon: 's_moc', lvl: 18, book: true, mp: 32, cd: 11, mul: l => .9 + .16 * l, desc: 'Bí kíp thất truyền: dây leo mộc đâm mọc nổ quanh địch, trói chân và gây sát thương.' },
 };
 // Hệ công pháp riêng từng nhân vật: 6 chiêu chủ động + 3 nội công bị động
 const HERO_KIT = {
-  SamuraiBlue: ['wave', 'step', 'kiemvu', 'swords', 'kiemtran', 'dragon', 'blade', 'swift', 'linh', 'saobang', 'bangvu', 'huyetnguyen'],
-  SorcererBlack: ['fire', 'hohon', 'guard', 'ice', 'thunder', 'miam', 'yeu', 'mi', 'huyen', 'saobang', 'bangvu', 'huyetnguyen'],
-  Monk2: ['quyen', 'theanh', 'chandia', 'kimthan', 'cuongquyen', 'batdiet', 'body', 'kim', 'cuong', 'saobang', 'bangvu', 'huyetnguyen'],
+  SamuraiBlue: ['wave', 'step', 'kiemvu', 'swords', 'kiemtran', 'dragon', 'blade', 'swift', 'linh', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
+  SorcererBlack: ['fire', 'hohon', 'guard', 'ice', 'thunder', 'miam', 'yeu', 'mi', 'huyen', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
+  Monk2: ['quyen', 'theanh', 'chandia', 'kimthan', 'cuongquyen', 'batdiet', 'body', 'kim', 'cuong', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
 };
 const SKILL_MAX = 7, SLOTS = 4, ULT_LVL = 5;
 // Điểm tiềm năng: +3 mỗi cấp, +5 khi đột phá cảnh giới (kèm +1 điểm ngộ đạo). Mỗi chỉ số tối đa 40 điểm.
@@ -261,6 +280,25 @@ const MOBS = {
 const mobStat = (t, l) => ({ hp: Math.round((22 + 12 * l + 1.15 * l * l) * MOBS[t].hp), atk: (7 + 4.6 * l) * MOBS[t].atk, exp: 6 + 4 * l, coin: 2 + l });
 // Tinh anh mang một dị năng ngẫu nhiên
 const AFFIX = { swift: ['Thần Tốc', '#7fe0ff'], stone: ['Kim Thân', '#ffd36a'], flame: ['Liệt Diễm', '#ff7a3a'], frost: ['Hàn Sương', '#8fd8ff'], twin: ['Phân Ảnh', '#d79aff'], blood: ['Huyết Cuồng', '#ff5a7a'], venom: ['Độc Vụ', '#8aff5a'], giant: ['Khổng Thể', '#ffb36a'] };
+const SETS = { star: { atk: 1.1, hp: 1.08, mp: 1.1 }, frost: { atk: 1.03 }, blood: { atk: 1.05, leech: .04 } };
+// Chuyên tu: từ cấp 20 chọn một hướng phát triển riêng cho nhân vật (đổi hướng tốn linh thạch)
+const SPECS = {
+  SamuraiBlue: [
+    { id: 'kiembao', name: 'Kiếm Bạo', icon: 's_blade', desc: 'Định hướng bạo kích: +45% sát thương chí mạng, +6% tỉ lệ chí mạng.', critdmg: .45, crit: .06 },
+    { id: 'kiemtoc', name: 'Kiếm Tốc', icon: 's_swift', desc: 'Định hướng tốc độ: +10% tốc độ, hồi chiêu mọi công pháp -15%.', spd: .1, cdred: .15 },
+    { id: 'kiemvuong', name: 'Kiếm Vương', icon: 's_swords', desc: 'Định hướng uy lực: +12% công lực, +15% sát thương chiêu.', atkp: .12, skillp: .15 },
+  ],
+  SorcererBlack: [
+    { id: 'huyetam', name: 'Huyết Âm', icon: 's_huyen', desc: 'Định hướng pháp thuật: +30% sát thương chiêu, đánh trúng hồi 3% sinh lực.', skillp: .3, leech: .03 },
+    { id: 'hoaly', name: 'Hóa Ly', icon: 's_mi', desc: 'Định hướng linh hoạt: +12% tốc độ, +8% tỉ lệ chí mạng.', spd: .12, crit: .08 },
+    { id: 'yeemanh', name: 'Yêu Mệnh', icon: 's_cuong', desc: 'Định hướng cuồng bạo: +10% công lực, hồi chiêu -12%.', atkp: .1, cdred: .12 },
+  ],
+  Monk2: [
+    { id: 'kimcang', name: 'Kim Cang', icon: 's_def', desc: 'Định hướng bất hoại: +15% sinh lực, +20% phòng thủ.', hpp: .15, defp: .2 },
+    { id: 'theluc', name: 'Thể Lực', icon: 's_body', desc: 'Định hướng cương lực: 25% phòng thủ chuyển thành công lực.', def2atk: .25 },
+    { id: 'thtan', name: 'Thể Tấn', icon: 's_step', desc: 'Định hướng thần tốc: +12% tốc độ, hồi chiêu -18%, +8% công lực.', spd: .12, cdred: .18, atkp: .08 },
+  ],
+};
 
 // moves: chiêu thường, rage: chiêu thêm khi còn dưới nửa máu, fw: rộng khung, s: phóng to, fy: tâm hình so với chân
 const BOSSES = {

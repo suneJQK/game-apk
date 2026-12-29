@@ -262,7 +262,7 @@ const MAPS = {
     build: [{ t: H(29, 20, 3, 3), x: 35, y: 4, posts: true }, { t: H(1, 19, 2, 3), x: 23, y: 46 }, { t: H(1, 19, 2, 3), x: 40, y: 46 }],
     shrine: [27, 6], spawn: { village: [31, 9], shrine: [28, 9] }, exits: [{ to: 'village', x: 28, y: 0, w: 7, h: 1, at: 'star' }], portals: [{ to: 'sky', at: 'star', x: 31, y: 49, boss: 'dragon' }],
     mobs: [['Dragon', 26, 0, 3], ['HeartGreen', 26, 1, 4], ['Cyclope2', 27, 1, 3], ['DemonRed', 27, 2, 4], ['LanternRed', 28, 3, 3], ['Dragon', 28, 2, 3], ['Beast2', 29, 4, 3], ['Cyclope2', 29, 5, 3], ['DemonRed', 30, 5, 3], ['HeartGreen', 27, 4, 4]],
-    herbs: 4, ores: 10, chests: [[10, 17, { w_dragon: 1 }], [52, 14, { g_void: 1, core: 6 }], [36, 44, { book_huyet: 1, coin: 2000 }]],
+    herbs: 4, ores: 10, chests: [[10, 17, { w_dragon: 1, w_frost2: 1 }], [52, 14, { g_void: 1, g_bao: 1, core: 6 }], [36, 44, { book_huyet: 1, book_moc: 1, coin: 2000 }]],
   },
   sky: {
     name: 'Cửu Thiên Môn', music: 'ruins', pin: [50, 7], lv: 'Cấp 28', seed: 97, w: 36, h: 30, sky: ['#2b4a7a', '#5b8fb8', '#9fcbd8'], weather: 'spark', mini: '#bfe0ea',
