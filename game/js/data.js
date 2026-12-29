@@ -64,6 +64,18 @@ const ITEMS = {
   ore: { name: 'Huyền Thiết', type: 'mat', price: 16, desc: 'Nguyên liệu cường hoá.' },
   core: { name: 'Yêu Đan', type: 'mat', price: 14, desc: 'Nội đan của yêu thú.' },
   silk: { name: 'Linh Tàm Ty', type: 'mat', price: 12, desc: 'Tơ của linh tằm, dùng may pháp y.' },
+  seed_wheat: { name: 'Hạt giống lúa mì', type: 'seed', crop: 'wheat', price: 12, sell: 3, desc: 'Gieo xuống đất đã xới, tưới mỗi ngày. Hai ngày chín.' },
+  seed_carrot: { name: 'Hạt giống cà rốt', type: 'seed', crop: 'carrot', price: 16, sell: 4, desc: 'Gieo xuống đất đã xới, tưới mỗi ngày. Hai ngày chín.' },
+  seed_cabbage: { name: 'Hạt giống bắp cải', type: 'seed', crop: 'cabbage', price: 22, sell: 6, desc: 'Gieo xuống đất đã xới, tưới mỗi ngày. Ba ngày chín.' },
+  seed_chili: { name: 'Hạt giống ớt đỏ', type: 'seed', crop: 'chili', price: 28, sell: 7, desc: 'Gieo xuống đất đã xới, tưới mỗi ngày. Ba ngày chín.' },
+  seed_pumpkin: { name: 'Hạt giống bí đỏ', type: 'seed', crop: 'pumpkin', price: 38, sell: 10, desc: 'Gieo xuống đất đã xới, tưới mỗi ngày. Bốn ngày chín.' },
+  seed_melon: { name: 'Hạt giống dưa hấu', type: 'seed', crop: 'melon', price: 46, sell: 12, desc: 'Gieo xuống đất đã xới, tưới mỗi ngày. Bốn ngày chín.' },
+  c_wheat: { name: 'Lúa mì', type: 'crop', crop: 'wheat', price: 30, sell: 30, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
+  c_carrot: { name: 'Cà rốt', type: 'crop', crop: 'carrot', price: 40, sell: 40, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
+  c_cabbage: { name: 'Bắp cải', type: 'crop', crop: 'cabbage', price: 56, sell: 56, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
+  c_chili: { name: 'Ớt đỏ', type: 'crop', crop: 'chili', price: 70, sell: 70, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
+  c_pumpkin: { name: 'Bí đỏ', type: 'crop', crop: 'pumpkin', price: 100, sell: 100, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
+  c_melon: { name: 'Dưa hấu', type: 'crop', crop: 'melon', price: 118, sell: 118, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
   page: { name: 'Tàn Quyển', type: 'key', desc: 'Một trang kiếm phổ thất truyền.' },
   pearl: { name: 'Tị Hàn Châu', type: 'key', icon: 'g_green', desc: 'Ngọc giữ ấm, có nó mới lên được Hàn Băng Cốc.' },
   token: { name: 'Huyền Băng Lệnh', type: 'key', icon: 'letter', desc: 'Lệnh bài lạnh buốt, che chở người qua sa mạc.' },
@@ -80,6 +92,16 @@ const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'ore'];
 const SHOP_SILK = ['o_bamboo', 'o_crane'];
 const SHOP_TRADE = ['w_axe', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'a_fire'];
 const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3' };   // mốc cốt truyện để mở bán
+const CROPS = {   // cây trồng: days = số ngày phải có nước mới chín; yield = [ít nhất, nhiều nhất] nông sản khi thu hoạch
+  wheat: { name: 'Lúa mì', days: 2, seed: 12, price: 30, yield: [2, 3] },
+  carrot: { name: 'Cà rốt', days: 2, seed: 16, price: 40, yield: [2, 3] },
+  cabbage: { name: 'Bắp cải', days: 3, seed: 22, price: 56, yield: [2, 3] },
+  chili: { name: 'Ớt đỏ', days: 3, seed: 28, price: 70, yield: [2, 4] },
+  pumpkin: { name: 'Bí đỏ', days: 4, seed: 38, price: 100, yield: [1, 2] },
+  melon: { name: 'Dưa hấu', days: 4, seed: 46, price: 118, yield: [1, 2] },
+};
+const SHOP_FARM = ['seed_wheat', 'seed_carrot', 'seed_cabbage', 'seed_chili', 'seed_pumpkin', 'seed_melon'];
+const WX_LABEL = { sunny: 'Nắng đẹp', rain: 'Mưa rào', snow: 'Tuyết rơi' };
 const RECIPES = [
   { out: 'hp', n: 2, need: { herb: 3 } },
   { out: 'mp', n: 2, need: { herb: 2, core: 1 } },

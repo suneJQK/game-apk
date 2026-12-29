@@ -59,10 +59,10 @@ const WEATHER = {
   spark: { cap: 24, img: 'p_spark', v: 14, sway: 8 }, dust: { cap: 18 }, rain: { cap: 70 }, ember: { cap: 34 }, wisp: { cap: 22 }, mote: { cap: 26 }, fog: { cap: 0 },
 };
 const Ambient = {
-  night() { const d = G.W.def; if (!d.day) return 0; const k = (G.S.time / 540 + .12) % 1; return clamp((Math.cos((k - .78) * TAU) - .35) / .5, 0, 1); },      // 9 phút một ngày đêm
+  night() { const d = G.W.def; if (!d.day) return 0; const m = ((G.S.clock != null ? G.S.clock : 480) % 1440) / 1440; return clamp((Math.cos((m - .02) * TAU) - .35) / .5, 0, 1); },      // theo đồng hồ nông trại: tối khoảng 20h–5h
   dark() { const d = G.W.def; return Math.max(d.dark || 0, this.night() * .52); },
   step(dt) {
-    const d = G.W.def, k = d.weather, c = WEATHER[k] || {}, w = G.weather, vw = G.vw, vh = G.vh;
+    const d = G.W.def, k = (G.S && G.S.wx === 'rain' && !d.sky) ? 'rain' : d.weather, c = WEATHER[k] || {}, w = G.weather, vw = G.vw, vh = G.vh;
     if (w.length < (c.cap || 0) * (G.low() ? .4 : 1) && Math.random() < dt * c.cap * (k === 'rain' ? 5 : 1)) { const up = k === 'ember' || k === 'wisp'; w.push({ x: rand(-20, vw + 40), y: k === 'dust' || k === 'mote' ? rand(0, vh) : up ? vh + 6 : -8, s: rand(.6, 1.3), t: rand(0, 9), l: k === 'mote' ? 5 : 12 }); }
     for (const p of w) {
       p.t += dt; p.l -= dt;
@@ -81,7 +81,7 @@ const Ambient = {
   cloudTex() { if (this.ct) return this.ct; const c = this.ct = document.createElement('canvas'); c.width = 420; c.height = 300; const g = c.getContext('2d'), R = seeded(5); for (let i = 0; i < 5; i++) { const x = 60 + R() * 300, y = 50 + R() * 200; for (let j = 0; j < 7; j++) { const r = 24 + R() * 34, X = x + (R() - .5) * 100, Y = y + (R() - .5) * 46, q = g.createRadialGradient(X, Y, r * .2, X, Y, r); q.addColorStop(0, 'rgba(12,24,52,.30)'); q.addColorStop(1, 'rgba(12,24,52,0)'); g.fillStyle = q; g.fillRect(X - r, Y - r, r * 2, r * 2); } } return c; },
   // Lớp phủ màn hình: bóng mây, tia nắng, hạt, tối và đèn, phủ màu
   screen(g, cx, cy, vw, vh, T) {
-    const W = G.W, d = W.def, k = d.weather, night = this.night(), P = G.P;
+    const W = G.W, d = W.def, k = (G.S && G.S.wx === 'rain' && !W.def.sky) ? 'rain' : d.weather, night = this.night(), P = G.P;
     const low = G.low(); if (d.day && night < .9 && !low) { const c = this.cloudTex(), ox = ((T * 7 - cx) % 420 + 420) % 420, oy = ((T * 2.4 - cy) % 300 + 300) % 300; g.globalAlpha = .55 * (1 - night); for (let x = ox - 420; x < vw; x += 420)for (let y = oy - 300; y < vh; y += 300)g.drawImage(c, Math.round(x), Math.round(y)); g.globalAlpha = 1; }
     if (d.grade && !low) { g.globalCompositeOperation = 'soft-light'; g.globalAlpha = Math.min(1, d.grade[1] * 2.6); g.fillStyle = d.grade[0]; g.fillRect(0, 0, vw, vh); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     // tối và nguồn sáng

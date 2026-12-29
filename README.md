@@ -1,6 +1,6 @@
 # game-apk
 
-- `game/`: **Bát Hoang Lục**, game nhập vai pixel nhìn từ trên xuống, chạy offline bằng HTML5. Không cần cài gì: `python3 -m http.server 8080 --directory game`.
+- `game/`: **Bát Hoang Nông Trại**, game nông trại thế giới mở pixel nhìn từ trên xuống — trồng trọt, bán nông sản, ngày–đêm và thời tiết, cùng cốt truyện tu tiên sẵn có, chạy offline bằng HTML5. Không cần cài gì: `python3 -m http.server 8080 --directory game`.
 - `android/`: vỏ WebView và script đóng gói (`build.sh`) tạo ra `BatHoangLuc-Offline.apk`.
 - `BatHoangLuc.apk`: ứng dụng cũ, mở trang bathoangluc.online.
 

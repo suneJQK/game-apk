@@ -4,6 +4,28 @@
 const BLOB = { 38: [0, 0], 110: [1, 0], 76: [2, 0], 4: [3, 0], 6: [4, 0], 78: [5, 0], 46: [6, 0], 12: [7, 0], 14: [8, 0], 175: [9, 0], 55: [0, 1], 255: [1, 1], 205: [2, 1], 5: [3, 1], 23: [4, 1], 223: [5, 1], 191: [6, 1], 141: [7, 1], 159: [8, 1], 95: [9, 1], 19: [0, 2], 155: [1, 2], 137: [2, 2], 1: [3, 2], 39: [4, 2], 239: [5, 2], 127: [6, 2], 77: [7, 2], 111: [8, 2], 47: [9, 2], 79: [10, 2], 2: [0, 3], 10: [1, 3], 8: [2, 3], 0: [3, 3], 3: [4, 3], 139: [5, 3], 27: [6, 3], 9: [7, 3], 11: [8, 3], 31: [9, 3], 143: [10, 3], 7: [4, 4], 207: [5, 4], 63: [6, 4], 13: [7, 4], 15: [8, 4] };
 const worldCache = {};
 
+// Ô đất trồng được: tìm vùng đất trống đẹp nhất quanh mỏ neo của từng bản đồ nông nghiệp (xác định, cố định theo seed)
+const FARM_ANCHORS = { village: [24, 28, 16, 9], forest: [23, 28, 15, 9], snow: [25, 22, 12, 7], desert: [25, 27, 15, 9], ruins: [25, 28, 15, 9] };
+function farmSpots(W) {
+  const A = FARM_ANCHORS[W.id]; if (!A) return [];
+  const d = W.def, bad = [];
+  if (d.shrine) bad.push(d.shrine);
+  for (const k in d.spawn || {}) bad.push(d.spawn[k]);
+  const ok = (x, y) => W.in(x, y) && W.walk[W.i(x, y)] && !W.water[W.i(x, y)] && !W.solid[W.i(x, y)] && !W.path[W.i(x, y)] && !bad.some(([bx, by]) => Math.abs(bx - x) <= 2 && Math.abs(by - y) <= 2);
+  let best = null;
+  for (let oy = -3; oy <= 3; oy++) for (let ox = -4; ox <= 4; ox++) {
+    const cx = A[0] + ox, cy = A[1] + oy, w = A[2], h = A[3]; let score = 0;
+    for (let y = cy - (h >> 1); y < cy - (h >> 1) + h; y++) for (let x = cx - (w >> 1); x < cx - (w >> 1) + w; x++) if (ok(x, y)) score++;
+    if (!best || score > best.score) best = { score, cx, cy };
+  }
+  const countIn = (w, h) => { let n = 0; for (let y = best.cy - (h >> 1); y < best.cy - (h >> 1) + h; y++) for (let x = best.cx - (w >> 1); x < best.cx - (w >> 1) + w; x++) if (ok(x, y)) n++; return n; };
+  let w = A[2], h = A[3];
+  while (countIn(w, h) > 44 && (w > 4 || h > 4)) { if (w >= h && w > 4) w--; else if (h > 4) h--; else w--; }   // thu hẹp thành một thửa ruộng liền mạch
+  let tiles = [];
+  for (let y = best.cy - (h >> 1); y < best.cy - (h >> 1) + h; y++) for (let x = best.cx - (w >> 1); x < best.cx - (w >> 1) + w; x++) if (ok(x, y)) tiles.push([x, y]);
+  return tiles.map(([x, y]) => ({ tx: x, ty: y, x: x * TILE + 8, y: y * TILE + 14, key: W.id + ':' + x + ',' + y }));
+}
+
 class World {
   constructor(id) {
     const d = this.def = MAPS[id]; this.id = id; this.w = d.w; this.h = d.h; const n = d.w * d.h;
@@ -11,7 +33,7 @@ class World {
     for (const k of ['walk', 'path', 'water', 'bridge', 'solid', 'used', 'keep', 'gate']) this[k] = new Uint8Array(n);
     this.objs = []; this.pots = []; this.nodes = []; this.chests = []; this.glows = []; this.wet = [];
     this.nat = d.nat || 'tile/nature'; this.floorTex = d.tex || 'tile/floor'; this.waterTex = (d.water && d.water[2]) || 'tile/water';
-    this.carve(); this.place(); this.fill(); this.bake(); this.minimap();
+    this.carve(); this.place(); this.fill(); this.farmSpots = farmSpots(this); this.bake(); this.minimap();
   }
   // Tinh thể phát sáng theo cột màu trong tileset
   crystal(t, x, y) { if (t[0] === 'tile/nature' && t[2] >= 14 && t[2] <= 16 && t[1] < 4 && t[3] === 1) this.glows.push([(x + .5) * TILE, (y + .5) * TILE, 30, ['#ff8a4a', '#5cc8ff', '#e07ac8', '#a8e05a'][t[1]], .5]); if (t[0] === 'tile/nature' && t[1] === 7 && t[2] === 16) this.glows.push([(x + 1) * TILE, (y + 1) * TILE, 38, '#c08aff', .4]); }

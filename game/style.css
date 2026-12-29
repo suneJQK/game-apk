@@ -149,3 +149,9 @@ button:focus-visible,.focus{outline:2px solid var(--moon);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#acts .a-ult.full,.pin.here i{animation:none}}
 .dx.un img{filter:grayscale(1) brightness(.35)}.pin.here,.pin.goal{z-index:1}
 @media(max-height:430px){.mapwrap{grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto auto 1fr;align-items:start}.mapwrap .world,.mapwrap canvas{grid-column:1;grid-row:1/4;width:min(100%,calc((100vh - 112px)*16/9));max-height:calc(100vh - 112px)}.mapwrap canvas{width:auto;max-width:100%}.mapwrap .sw{flex-direction:column;grid-column:2}.mapwrap .sw .btn{min-width:150px}.mapwrap h3,.mapwrap p{grid-column:2;text-align:center}}
+
+#farmhud{display:flex;align-items:center;gap:6px;background:#071a20b8;padding:3px 6px 3px 9px;color:var(--moon);font-weight:700;font-size:13px;text-shadow:0 1px 3px #000}
+#farmhud #sleepbtn{padding:2px 9px;font-size:12px}
+.fseeds{display:grid;gap:6px;padding:2px 4px}
+.fseed{display:flex;align-items:center;gap:8px;text-align:left;justify-content:flex-start}
+.fseed img{width:28px;height:28px;image-rendering:pixelated}

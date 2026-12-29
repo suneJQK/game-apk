@@ -16,7 +16,7 @@ const G = {
   inFight() { return !!(this.boss && this.boss.awake) || this.mobs.some(m => m.st !== 'idle' && m.st !== 'back'); },
 
   // ----- Trạng thái nhân vật -----
-  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0 }; },
+  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0 }; },
   // Lưu của bản 1: đổi mốc cốt truyện sang thứ tự mới, thêm các trường còn thiếu
   migrate(S) {
     if (!S || !MAPS[S.map]) return null; if (S.v === 1) { const old = ['start', 'scout', 'bamboo', 'ret1', 'spirit', 'ret2', 'samurai', 'ret3', 'tengu', 'cyclop', 'end', 'free']; S.main = STEP[old[S.main]] ?? 0; if (S.map === 'sky') { S.map = 'ruins'; } S.v = 2; }
@@ -81,7 +81,8 @@ const G = {
     if (d.cat && S.side.cat && S.side.cat.s === 1) this.pets.push({ kind: 'cat', x: d.cat[0] * TILE, y: d.cat[1] * TILE, hx: d.cat[0] * TILE, hy: d.cat[1] * TILE, t: 0, a: 0, mv: 0, lost: true });
     if (map === 'village' && S.side.cat && S.side.cat.s === 3) this.pets.push({ kind: 'cat', x: 15 * TILE, y: 22 * TILE, hx: 15 * TILE, hy: 22 * TILE, t: 0, a: 0, mv: 0 });
     if (d.boss && !d.tower && (!S.bosses[d.boss[0]] || this.free())) this.boss = new Boss(d.boss[0]);
-    this.setPortals(); if (d.tower) Tower.enter();
+    this.setPortals(); this.farmPlots = W.farmSpots || []; this.farmAt = {}; for (const p of this.farmPlots) this.farmAt[p.key] = p;
+    if (d.tower) Tower.enter();
     this.marks(); Sound.play(d.music); UI.enter(d.name); UI.quest(); this.save();
   },
   async go(map, at) { if (this.busy) return; this.busy = true; Input.queue.length = 0; await this.fadeTo(1); this.enter(map, at); await this.fadeTo(0); this.busy = false; },
@@ -142,10 +143,56 @@ const G = {
   aimAt(cx, cy) { const r = $('#game').getBoundingClientRect(), x = (cx - r.left) / r.width * this.vw + this.cx, y = (cy - r.top) / r.height * this.vh + this.cy; this.mouseAng = Math.atan2(y - this.P.y + 5, x - this.P.x); this.mouseAim = .5; },
 
   // ----- Tương tác -----
+  // ----- Nông trại: xới đất, gieo hạt, tưới, lớn dần theo ngày, thu hoạch -----
+  cropStage(st) { const d = CROPS[st.c].days; return st.g >= d ? 2 : st.g * 2 >= d ? 1 : 0; },
+  plotFront() {
+    if (!this.farmAt) return null;
+    const P = this.P, S = this.S, v = DIRV[P.dir] || [0, 1];
+    let pl = null, key = null;
+    for (const [ox, oy] of [[v[0], v[1]], [0, 0]]) { const k = S.map + ':' + (Math.floor(P.x / TILE) + ox) + ',' + (Math.floor(P.y / TILE) + oy); if (this.farmAt[k]) { pl = this.farmAt[k]; key = k; break; } }
+    if (!pl) return null;
+    const st = S.farm[key];
+    const label = !st ? 'Xới đất' : st.s === 'tilled' ? 'Gieo hạt' : this.cropStage(st) >= 2 ? 'Thu hoạch!' : (st.wet || S.wx === 'rain') ? CROPS[st.c].name + ' đang lớn' : 'Tưới nước';
+    return { o: { x: pl.x, y: pl.y }, kind: 'farm', label, plot: pl };
+  },
+  farmAct(pl) {
+    const S = this.S, P = this.P, key = pl.key, st = S.farm[key];
+    P.dir = dirOf(pl.x - P.x, pl.y - P.y); P.ang = Math.atan2(pl.y - P.y, pl.x - P.x); P.poseT = .45;
+    if (!st) { S.farm[key] = { s: 'tilled' }; Sound.sfx('hit', .5); this.fx('dust', pl.x, pl.y - 8, { s: 1 }); if (!S.flags.f_till) { S.flags.f_till = 1; UI.toast('Đã xới đất! Bấm E lần nữa để chọn hạt giống'); } this.save(); return; }
+    if (st.s === 'tilled') { UI.farmMenu(pl); return; }
+    const C = CROPS[st.c];
+    if (this.cropStage(st) >= 2) { const n = Math.round(rand(C.yield[0], C.yield[1])); S.farm[key] = { s: 'tilled' }; this.give('c_' + st.c, n); this.gainExp(8); Sound.sfx('success', .7); this.fx('spark', pl.x, pl.y - 10, { s: 1.2 }); if (!S.flags.f_harv) { S.flags.f_harv = 1; UI.toast('Thu hoạch xong! Bán nông sản cho bà Tư nông ở phía tây ruộng thôn'); } this.save(); return; }
+    if (!st.wet && S.wx !== 'rain') { st.wet = 1; Sound.sfx('heal', .55); Vfx.ring(pl.x, pl.y - 6, 13, '#6fc4ff', { w: 3, dur: .4 }); this.fx('spark', pl.x, pl.y - 10, { s: .8 }); if (!S.flags.f_water) { S.flags.f_water = 1; UI.toast('Đã tưới! Cây cần đủ ' + C.days + ' ngày có nước mới chín'); } this.save(); return; }
+    UI.toast(C.name + ' đang lớn — còn ' + Math.max(0, C.days - st.g) + ' ngày có nước nữa'); Sound.sfx('ok2', .5);
+  },
+  farmStep(dt) {
+    const S = this.S; if (S.clock == null) S.clock = 480;
+    S.clock += dt * 6;                       // 1 ngày trọn = 240 giây thực
+    S.wxT = (S.wxT || 0) - dt;
+    if (S.wxT <= 0) { S.wxT = rand(150, 300); this.rollWx(); }
+    if (S.clock >= 1440) { S.clock -= 1440; this.newDay(); }
+  },
+  rollWx() {
+    const S = this.S, r = Math.random(), prev = S.wx;
+    S.wx = r < .55 ? 'sunny' : r < .85 ? 'rain' : 'snow';
+    if (S.wx === 'rain') { for (const k in S.farm) { const p = S.farm[k]; if (p.s === 'planted') p.wet = 1; } if (prev !== 'rain' && this.W && this.W.farmSpots && this.W.farmSpots.length) UI.toast('Trời đổ mưa — ruộng được tưới tự động'); }
+  },
+  newDay() {
+    const S = this.S; S.day = (S.day || 1) + 1; let grew = 0;
+    for (const k in S.farm) { const p = S.farm[k]; if (p.s !== 'planted') continue; if (p.wet) { p.g++; grew++; } p.wet = S.wx === 'rain' ? 1 : 0; }
+    S.hp = this.st.hp; S.mp = this.st.mp;
+    this.rollWx(); this.save();
+    UI.banner('Ngày ' + S.day, grew ? 'Cây trồng lớn thêm một chút — nhớ tưới nước hôm nay' : WX_LABEL[S.wx] + ' — một ngày mới bắt đầu');
+  },
+  sleep() {
+    if (!this.S || this.busy || (this.P && this.P.dead)) return;
+    const S = this.S; S.clock = 1439; this.newDay(); S.clock = 360;
+    Sound.sfx('heal', .6); this.save();
+  },
   findNear() {
     const P = this.P; let b = null, bd = 25; const T = (o, kind, label, d2 = 25) => { const d = Math.hypot(o.x - P.x, (o.y - P.y) * 1.1); if (d < Math.min(bd, d2)) { bd = d; b = { o, kind, label }; } };
     for (const n of this.npcs) T(n, 'npc', 'Trò chuyện'); for (const c of this.W.chests) if (!this.S.chests[c.id]) T(c, 'chest', 'Mở rương', 24); for (const n of this.W.nodes) if (!n.gone) T(n, 'node', n.kind === 'herb' ? 'Hái thuốc' : 'Khai quặng', 20); for (const p of this.pets) if (p.lost) T(p, 'cat', 'Bế mèo', 24);
-    const s = this.W.def.shrine; if (s) T({ x: s[0] * TILE + 16, y: s[1] * TILE + 34 }, 'shrine', 'Linh đàn', 28); if (!this.fighting) for (const p of this.portals) T(p, 'portal', 'Vào ' + p.name, 24); return b;
+    const s = this.W.def.shrine; if (s) T({ x: s[0] * TILE + 16, y: s[1] * TILE + 34 }, 'shrine', 'Linh đàn', 28); if (!this.fighting) for (const p of this.portals) T(p, 'portal', 'Vào ' + p.name, 24); const fp = this.plotFront(); if (fp) { const dd = Math.hypot(fp.o.x - P.x, (fp.o.y - P.y) * 1.1); if (!b || dd < bd) b = fp; } return b;
   },
   interact() {
     const n = this.near; if (!n || !this.playing()) return; const P = this.P, a = Math.atan2(n.o.y - P.y, n.o.x - P.x); P.dir = dirOf(Math.cos(a), Math.sin(a)); P.ang = a;
@@ -153,7 +200,8 @@ const G = {
     if (n.kind === 'chest') { this.S.chests[n.o.id] = 1; Sound.sfx('secret', .7); this.fx('spark', n.o.x, n.o.y - 8); P.poseT = .6; P.dir = 0; for (const k in n.o.loot) this.give(k, n.o.loot[k]); this.save(); }
     if (n.kind === 'node') { P.attack(); if (!n.o.gone) this.hitNode(n.o); }
     if (n.kind === 'cat') { this.pets.splice(this.pets.indexOf(n.o), 1); this.S.side.cat.s = 2; this.S.side.cat.n = 1; Sound.sfx('success'); UI.toast('Đã tìm thấy Mèo Mướp, đưa về cho Tiểu Đậu'); UI.quest(); this.save(); }
-    if (n.kind === 'shrine') { if (!this.S.shrines[this.S.map]) { UI.banner('Linh đàn đã kích hoạt', 'Có thể dịch chuyển tới đây'); } this.S.shrines[this.S.map] = 1; Vfx.ring(P.x, P.y, 46, '#7fd8ff'); this.S.hp = this.st.hp; this.S.mp = this.st.mp; Sound.sfx('heal'); this.fx('pillar', P.x, P.y - 18, { s: 1.3 }); this.save(); UI.shrine(); }
+    if (n.kind === 'shrine') { if (!this.S.shrines[this.S.map]) { UI.banner('Linh đàn đã kích hoạt', 'Có thể dịch chuyển tới đây'); } this.S.shrines[this.S.map] = 1; Vfx.ring(P.x, P.y, 46, '#7fd8ff'); this.S.hp = this.st.hp; this.S.mp = this.st.mp; Sound.sfx('heal'); this.fx('pillar', P.x, P.y - 18, { s: 1.3 }); this.save(); UI.shrine(); if (this.S.clock >= 1200 || this.S.clock < 300) { UI.toast('Đêm đã khuya, bạn ngủ một giấc đến sáng'); this.sleep(); } }
+    if (n.kind === 'farm') { this.farmAct(n.plot); return; }
     if (n.kind === 'portal') { Sound.sfx('spirit'); this.go(n.o.to, n.o.at); }
   },
   async startBoss() {
@@ -165,7 +213,7 @@ const G = {
   step(dt) {
     if (this.fadeWant !== undefined && this.fade !== this.fadeWant) { const d = dt * 3.4; this.fade = this.fade < this.fadeWant ? Math.min(this.fadeWant, this.fade + d) : Math.max(this.fadeWant, this.fade - d); } if (this.fade === this.fadeWant && this.fadeCb) { const c = this.fadeCb; this.fadeCb = null; c(); }
     if (this.mode !== 'play') return; if (UI.open) { return; } this.time += dt; if (this.shk > 0) this.shk = Math.max(0, this.shk - dt * 22); if (this.flash > 0) this.flash -= dt; if (this.red > 0) this.red -= dt; if (this.mouseAim > 0) this.mouseAim -= dt;
-    if (this.stop > 0) { this.stop -= dt; return; } if (this.slowmo > 0) { this.slowmo -= dt; dt *= .35; } this.S.time += dt; Vfx.step(dt);
+    if (this.stop > 0) { this.stop -= dt; return; } if (this.slowmo > 0) { this.slowmo -= dt; dt *= .35; } this.S.time += dt; Vfx.step(dt); this.farmStep(dt);
     const W = this.W, P = this.P, S = this.S; for (const t of [...this.timers]) { t.t -= dt; if (t.t <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); if (W !== this.W) return; } }
     if (!this.busy) P.update(dt); else Input.queue.length = 0; if (!this.busy) for (const m of [...this.mobs]) if (!m.dead) m.update(dt); if (this.boss && !this.busy) { if (this.boss.dying > 0) { this.boss.dying -= dt; this.boss.flash = Math.floor(this.boss.dying * 12) % 2 ? .1 : 0; } else this.boss.update(dt); } Tower.step(dt);
     for (const s of [...this.shots]) if (!this.busy) s.update(dt); this.shots = this.shots.filter(s => s.life > 0);
@@ -193,12 +241,14 @@ const G = {
     const sx = clamp(cx, 0, mw), sy = clamp(cy, 0, mh), sw = Math.min(vw + 1, mw - sx), sh = Math.min(vh + 1, mh - sy); if (sw > 0 && sh > 0) g.drawImage(W.ground, sx, sy, sw, sh, sx, sy, sw, sh);
     const vis = (x, y, r = 24) => x > cx - r && x < cx + vw + r && y > cy - r && y < cy + vh + r;
     Ambient.ground(g, cx, cy, vw, vh, T); Vfx.render(g, true);
+    if (this.farmPlots && this.farmPlots.length) { const S = this.S; for (const pl of this.farmPlots) { if (!vis(pl.x, pl.y, 20)) continue; const st = S.farm[pl.key], x = pl.tx * TILE, y = pl.ty * TILE; if (!st) { g.globalAlpha = .3; g.fillStyle = '#8a6a44'; g.fillRect(x + 1, y + 3, 14, 11); g.globalAlpha = 1; } else { g.fillStyle = st.wet ? '#4e3420' : '#6d4c2f'; g.fillRect(x, y + 2, 16, 13); g.fillStyle = st.wet ? '#3a2413' : '#553619'; for (let i = 0; i < 3; i++) g.fillRect(x + 1, y + 5 + i * 4, 14, 2); if (st.s === 'planted' && st.wet) { g.globalAlpha = .16; g.fillStyle = '#5cb8ff'; g.fillRect(x, y + 2, 16, 13); g.globalAlpha = 1; } } } }
     for (const e of W.def.exits) { if (!this.reached(e.need)) { const n = e.w === 1 ? e.h : e.w; for (let i = 0; i < n; i++) { const x = (e.x + (e.w > 1 ? i : 0)) * TILE + 8, y = (e.y + (e.h > 1 ? i : 0)) * TILE + 8; if (vis(x, y) && W.walk[W.i(Math.floor(x / TILE), Math.floor(y / TILE))]) drawStrip(g, 'fx/aura', 25, Math.floor(T * 9 + i) % 5, x, y - 4, { a: .75 }); } } }
     for (const z of this.zones) { const k = z.t / z.dur; if (z.line) { g.save(); g.translate(z.x, z.y); g.rotate(z.a); g.globalAlpha = .22; g.fillStyle = '#ff4a3d'; g.fillRect(0, -z.w / 2, z.len, z.w); g.globalAlpha = .38; g.fillRect(0, -z.w / 2, z.len * k, z.w); g.globalAlpha = .8; g.strokeStyle = '#ffd0a0'; g.lineWidth = 1; g.strokeRect(0, -z.w / 2, z.len, z.w); g.restore(); } else if (z.dur > .05) { g.save(); g.translate(Math.round(z.x), Math.round(z.y)); g.scale(1, .8); g.fillStyle = '#ff4a3d'; g.globalAlpha = .22; g.beginPath(); g.arc(0, 0, z.r, 0, TAU); g.fill(); g.globalAlpha = .4; g.beginPath(); g.arc(0, 0, z.r * k, 0, TAU); g.fill(); g.globalAlpha = .85; g.strokeStyle = '#ffd0a0'; g.beginPath(); g.arc(0, 0, z.r, 0, TAU); g.stroke(); g.restore(); } } g.globalAlpha = 1;
     const drawFx = f => { if (f.t < 0) return; const [fw, n, fps] = FX[f.k], i = Math.min(n - 1, Math.floor(f.t * fps)); if (f.flipY) { g.save(); g.translate(Math.round(f.x), Math.round(f.y)); g.rotate(f.rot || 0); g.scale(1, -1); g.drawImage(IMG['fx/' + f.k], i * fw, 0, fw, 32, -fw * f.s / 2, -16 * f.s, fw * f.s, 32 * f.s); g.restore(); } else drawStrip(g, 'fx/' + f.k, fw, i, f.x, f.y, f); };
     for (const f of this.fxs) if (f.ground) drawFx(f);
     for (const p of this.portals) { Vfx.glow(g, p.x, p.y, 38 + Math.sin(T * 3) * 3, '#a05cff', .7); g.save(); g.translate(p.x, p.y); g.scale(1, .66); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { g.rotate(T * (1.2 + i * .7) * (i % 2 ? -1 : 1)); g.globalAlpha = .8; g.strokeStyle = ['#7a4aff', '#c08aff', '#ffffff'][i]; g.lineWidth = 3 - i; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(0, 0, 22 - i * 6, q * TAU / 3, q * TAU / 3 + 1.4); g.stroke(); } } g.restore(); g.globalAlpha = 1; drawStrip(g, 'fx/aura', 25, Math.floor(T * 10) % 5, p.x, p.y - 10, { s: 1.5, a: .7 }); }
     const L = []; for (const o of W.objs) if (o.x < cx + vw && o.x + o.w > cx && o.y < cy + vh && o.y + o.h > cy) L.push([o.base, () => g.drawImage(IMG[o.img], o.sx, o.sy, o.w, o.h, o.x, o.y, o.w, o.h)]);
+    if (this.farmPlots && this.farmPlots.length) for (const pl of this.farmPlots) { const st = this.S.farm[pl.key]; if (st && st.s === 'planted' && vis(pl.x, pl.y, 20)) L.push([pl.y + 2, () => { const sg = this.cropStage(st); g.drawImage(IMG['farm/crop_' + st.c + '_' + sg], pl.tx * TILE, pl.ty * TILE - 5); if (sg >= 2 && Math.floor(T * 1.4 + pl.tx) % 3 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, pl.x + 5, pl.ty * TILE - 8); else if (!st.wet && this.S.wx !== 'rain') { g.fillStyle = Math.sin(T * 5 + pl.tx * 1.7) > 0 ? '#7fd0ff' : '#2f7fc0'; g.fillRect(pl.x - 1, pl.ty * TILE - 9, 2, 4); } }]); }
     for (const p of W.pots) if (!p.broken && vis(p.x, p.y)) L.push([p.y, () => g.drawImage(IMG['tile/element'], 16, 0, 16, 16, p.x - 8, p.y - 13, 16, 16)]);
     for (const n of W.nodes) if (!n.gone && vis(n.x, n.y)) L.push([n.y, () => { const o = n.sh > 0 ? Math.round(rand(-1, 1)) : 0, im = IMG['item/' + n.kind]; shadow(g, n.x, n.y); if (n.kind === 'ore') { const t = W.def.oreT || [5, 14]; g.drawImage(IMG['tile/nature'], t[0] * 16, t[1] * 16, 16, 16, n.x - 8 + o, n.y - 14, 16, 16); } else g.drawImage(im, n.x - (im.width >> 1) + o, n.y - im.height + 2); if (Math.floor(T * 1.4 + n.x) % 4 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, n.x + 4, n.y - 11); }]);
     for (const c of W.chests) if (vis(c.x, c.y)) L.push([c.y, () => { shadow(g, c.x, c.y); g.drawImage(IMG['item/chest'], this.S.chests[c.id] ? 16 : 0, 0, 16, 16, c.x - 8, c.y - 14, 16, 16); if (!this.S.chests[c.id] && Math.floor(T * 1.2) % 3 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, c.x + 5, c.y - 13); }]);

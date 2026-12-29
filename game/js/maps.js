@@ -32,6 +32,7 @@ const MAPS = {
       { id: 'sage', char: 'Master', name: 'Huyền Vi', role: 'Chân nhân', x: 30, y: 12 },
       { id: 'guard', char: 'Samurai', name: 'Lão Tống', role: 'Thủ vệ', x: 9, y: 19 },
       { id: 'lien', char: 'Woman', name: 'A Liên', role: 'Thôn nữ', x: 31, y: 28 },
+      { id: 'farmer', char: 'Villager2', name: 'Bà Tư Mạ', role: 'Cô nông phu', x: 20, y: 25 },
       { id: 'child', char: 'Child', name: 'Tiểu Đậu', role: 'Trẻ con', x: 14, y: 21, roam: true },
     ],
     animals: [['chicken', 18, 24], ['chick2', 20, 25], ['chicken', 28, 26], ['dog', 28, 21]],
