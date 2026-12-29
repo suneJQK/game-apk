@@ -57,7 +57,7 @@ const Sound = {
 // ----- Điều khiển: bàn phím, chuột, cảm ứng, tay cầm -----
 const Input = {
   keys: {}, jx: 0, jy: 0, hold: {}, queue: [], touch: matchMedia('(pointer: coarse)').matches,
-  map: { KeyJ: 'atk', KeyK: 'dash', ShiftLeft: 'dash', Digit1: 's0', Digit2: 's1', Digit3: 's2', Digit4: 's3', KeyU: 's0', KeyI: 's1', KeyO: 's2', KeyP: 's3', KeyF: 'ult', Digit5: 'ult', KeyE: 'use', KeyQ: 'hp', KeyR: 'mp' },
+  map: { KeyJ: 'atk', KeyK: 'dash', ShiftLeft: 'dash', Digit1: 's0', Digit2: 's1', Digit3: 's2', Digit4: 's3', KeyU: 's0', KeyI: 's1', KeyO: 's2', KeyP: 's3', KeyF: 'ult', Digit5: 'ult', KeyE: 'use', KeyQ: 'hp', KeyR: 'mp', KeyG: 'auto' },
   init() {
     addEventListener('keydown', e => {
       Sound.init(); if (e.target.tagName === 'INPUT') return;
@@ -93,12 +93,13 @@ const Input = {
     const gp = navigator.getGamepads && [...navigator.getGamepads()].find(p => p); this.gx = this.gy = 0; if (!gp) return;
     const [x, y] = gp.axes; if (Math.hypot(x, y) > .25) { this.gx = x; this.gy = y; }
     if (gp.buttons[14]?.pressed) this.gx = -1; if (gp.buttons[15]?.pressed) this.gx = 1; if (gp.buttons[12]?.pressed) this.gy = -1; if (gp.buttons[13]?.pressed) this.gy = 1;
-    const m = { 0: 'atk', 1: 'dash', 2: 's0', 3: 'use', 4: 's1', 5: 's2', 6: 'hp', 7: 's3', 8: 'mp', 11: 'ult', 9: 'menu' };
+    const m = { 0: 'atk', 1: 'dash', 2: 's0', 3: 'use', 4: 's1', 5: 's2', 6: 'hp', 7: 's3', 8: 'mp', 11: 'ult', 9: 'menu', 10: 'auto' };
     if (UI.open || G.mode === 'title') { const v = this.gy > .5 || this.gx > .5 ? 1 : this.gy < -.5 || this.gx < -.5 ? -1 : 0; if (v && v !== this.pv) UI.move(v); this.pv = v; }
     for (const i in m) { const d = gp.buttons[i]?.pressed; if (d && !this.pads[i]) { Sound.init(); if (!UI.pad(m[i])) this.press(m[i]); } if (!d && this.pads[i]) this.hold[m[i]] = 0; this.pads[i] = d; }
   },
   dir() {
     const k = this.keys; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + this.jx + (this.gx || 0), y = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0) + this.jy + (this.gy || 0);
+    if (!x && !y && typeof G !== 'undefined' && G.autoOn && G.autoVec && (G.autoVec[0] || G.autoVec[1])) return G.autoVec;
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y];
   },
 };

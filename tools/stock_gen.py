@@ -79,6 +79,30 @@ def sheep_frame(phase):
     return im.resize((16, 16), Image.NEAREST)
 
 
+
+def pig_frame(phase):
+    SS = 5
+    im = Image.new('RGBA', (16 * SS, 16 * SS), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(im)
+    body = (244, 168, 178)
+    shade = (226, 128, 148)
+    dark = (150, 84, 96)
+    dr.arc([0.6 * SS, 4 * SS, 3.4 * SS, 8 * SS], start=200, end=520, fill=dark, width=max(1, int(SS * .45)))
+    off = [0, .9] if phase == 0 else [.9, 0]
+    for lx, o in zip((3.4, 11.4), off):
+        R(dr, SS, lx, 10.6 + o * .4, lx + 1.5, 15.4, fill=shade)
+    for lx, o in zip((5.2, 9.6), off[::-1]):
+        R(dr, SS, lx, 11 + o * .4, lx + 1.3, 15.4, fill=body)
+    E(dr, SS, 2, 4.5, 13.5, 12, fill=body)
+    E(dr, SS, 2.6, 9.6, 13, 12.4, fill=shade)
+    E(dr, SS, 10.5, 3.8, 15.6, 10.2, fill=body)
+    dr.polygon([(11.6 * SS, 4.6 * SS), (13.4 * SS, 3 * SS), (13.8 * SS, 5.6 * SS)], fill=shade)
+    E(dr, SS, 13.8, 7, 15.9, 9.8, fill=(250, 188, 196))
+    E(dr, SS, 14.5, 7.9, 15.1, 9.1, fill=dark)
+    E(dr, SS, 12.6, 5.6, 13.3, 6.6, fill=(50, 36, 40))
+    return im.resize((16, 16), Image.NEAREST)
+
+
 def strip(frames):
     w = 16 * len(frames)
     im = Image.new('RGBA', (w, 16), (0, 0, 0, 0))
@@ -107,6 +131,45 @@ def icon(kind):
             E(dr, SS, cx - r, cy - r, cx + r, cy + r, fill=(238, 232, 216))
         E(dr, SS, 10, 17, 15, 22, fill=(214, 204, 182))
         E(dr, SS, 17, 20, 22, 25, fill=(214, 204, 172))
+    elif kind == 'peach':
+        E(dr, SS, 8, 9, 24, 26, fill=(248, 168, 120))
+        E(dr, SS, 11, 12, 21, 23, fill=(246, 140, 120))
+        E(dr, SS, 12, 13, 15, 17, fill=(255, 210, 180))
+        E(dr, SS, 15, 3, 23, 8, fill=(96, 176, 80))
+        dr.line([(16 * SS, 10 * SS), (17 * SS, 5 * SS)], fill=(110, 78, 46), width=SS)
+    elif kind == 'apple':
+        E(dr, SS, 8, 9, 24, 27, fill=(222, 52, 44))
+        E(dr, SS, 11, 12, 18, 22, fill=(240, 90, 80))
+        E(dr, SS, 11, 12, 14, 16, fill=(255, 190, 180))
+        E(dr, SS, 16, 3, 24, 8, fill=(96, 176, 80))
+        dr.line([(16 * SS, 10 * SS), (17 * SS, 5 * SS)], fill=(110, 78, 46), width=SS)
+    elif kind == 'pork':
+        E(dr, SS, 5, 10, 27, 25, fill=(226, 96, 110))
+        E(dr, SS, 7, 12, 25, 22, fill=(242, 128, 140))
+        E(dr, SS, 10, 13, 16, 17, fill=(255, 210, 210))
+        E(dr, SS, 15, 15, 22, 19, fill=(255, 220, 220))
+        E(dr, SS, 6, 7, 15, 12, fill=(250, 240, 230))
+        R(dr, SS, 8, 8, 15, 10, fill=(238, 226, 210))
+    elif kind == 'sprinkler':
+        R(dr, SS, 8, 14, 24, 28, fill=(70, 150, 180))
+        R(dr, SS, 8, 14, 24, 18, fill=(120, 196, 222))
+        R(dr, SS, 13, 8, 19, 15, fill=(96, 120, 140))
+        E(dr, SS, 14, 5, 18, 9, fill=(60, 80, 100))
+        for (dx, dy) in [(8, 4), (23, 3), (11, 1), (20, 7), (6, 9)]:
+            dr.line([(dx * SS, dy * SS), ((dx + 1) * SS, (dy + 2) * SS)], fill=(120, 210, 255), width=max(1, SS // 2))
+        R(dr, SS, 11, 24, 21, 26, fill=(46, 110, 136))
+    elif kind == 'sap_peach':
+        R(dr, SS, 14.5, 18, 17.5, 29, fill=(112, 80, 48))
+        E(dr, SS, 7, 8, 25, 22, fill=(72, 150, 62))
+        E(dr, SS, 11, 5, 22, 13, fill=(98, 178, 84))
+        E(dr, SS, 11, 13, 14, 16, fill=(246, 150, 168))
+        E(dr, SS, 18, 15, 21, 18, fill=(246, 150, 168))
+    elif kind == 'sap_apple':
+        R(dr, SS, 14.5, 18, 17.5, 29, fill=(112, 80, 48))
+        E(dr, SS, 7, 8, 25, 22, fill=(72, 150, 62))
+        E(dr, SS, 11, 5, 22, 13, fill=(98, 178, 84))
+        E(dr, SS, 12, 13, 15, 16, fill=(226, 54, 44))
+        E(dr, SS, 18, 15, 21, 18, fill=(226, 54, 44))
     elif kind == 'beast_orb':
         E(dr, SS, 6, 4, 26, 26, fill=(140, 220, 230))
         E(dr, SS, 9, 7, 23, 23, fill=(92, 200, 220))
@@ -117,6 +180,37 @@ def icon(kind):
     return im.resize((S, S), Image.NEAREST)
 
 
+
+def tree_image(kind, stage):
+    SS = 4
+    im = Image.new('RGBA', (32 * SS, 32 * SS), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(im)
+    trunk = (112, 80, 48)
+    leaf = (72, 150, 62)
+    leaf2 = (98, 178, 84)
+    fruitC = (246, 150, 168) if kind == 'peach' else (226, 54, 44)
+    if stage == 0:
+        R(dr, SS, 15, 22, 17, 30, fill=trunk)
+        E(dr, SS, 12, 16, 20, 23, fill=leaf)
+        E(dr, SS, 15, 12, 21, 18, fill=leaf2)
+    elif stage == 1:
+        R(dr, SS, 14.5, 15, 17.5, 30, fill=trunk)
+        dr.line([(16 * SS, 20 * SS), (10 * SS, 13 * SS)], fill=trunk, width=SS)
+        dr.line([(16 * SS, 19 * SS), (22 * SS, 12 * SS)], fill=trunk, width=SS)
+        E(dr, SS, 6, 9, 26, 22, fill=leaf)
+        E(dr, SS, 10, 6, 22, 15, fill=leaf2)
+    else:
+        R(dr, SS, 14, 17, 18, 31, fill=trunk)
+        dr.line([(16 * SS, 19 * SS), (9 * SS, 11 * SS)], fill=trunk, width=int(SS * 1.2))
+        dr.line([(16 * SS, 18 * SS), (23 * SS, 10 * SS)], fill=trunk, width=int(SS * 1.2))
+        E(dr, SS, 3, 5, 29, 23, fill=leaf)
+        E(dr, SS, 7, 2, 25, 14, fill=leaf2)
+        E(dr, SS, 12, 10, 27, 21, fill=leaf)
+        for (fx, fy) in [(8, 10), (13, 7), (20, 8), (24, 13), (10, 16), (17, 14), (22, 18), (14, 19)]:
+            E(dr, SS, fx, fy, fx + 2, fy + 2, fill=fruitC)
+    return im.resize((32, 32), Image.NEAREST)
+
+
 def main():
     animal_dir = os.path.join(ASSETS, 'animal')
     item_dir = os.path.join(ASSETS, 'item')
@@ -124,7 +218,13 @@ def main():
     os.makedirs(item_dir, exist_ok=True)
     strip([cow_frame(0), cow_frame(1)]).save(os.path.join(animal_dir, 'cow.png'))
     strip([sheep_frame(0), sheep_frame(1)]).save(os.path.join(animal_dir, 'sheep.png'))
-    for kind in ('egg', 'milk', 'wool', 'beast_orb'):
+    strip([pig_frame(0), pig_frame(1)]).save(os.path.join(animal_dir, 'pig.png'))
+    farm_dir = os.path.join(ASSETS, 'farm')
+    os.makedirs(farm_dir, exist_ok=True)
+    for tkind in ('peach', 'apple'):
+        for stage in (0, 1, 2):
+            tree_image(tkind, stage).save(os.path.join(farm_dir, f'tree_{tkind}_{stage}.png'))
+    for kind in ('egg', 'milk', 'wool', 'beast_orb', 'peach', 'apple', 'pork', 'sprinkler', 'sap_peach', 'sap_apple'):
         icon(kind).save(os.path.join(item_dir, f'{kind}.png'))
     print('stock assets generated')
 

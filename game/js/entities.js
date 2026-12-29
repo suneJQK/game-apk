@@ -47,7 +47,7 @@ class Player {
   }
   act(a) {
     if (a === 'dash') this.dash(); else if (a === 'atk') { if (this.atkCd <= 0) this.attack(); else if (this.atkCd < .2) this.buf = 1; }
-    else if (a === 'use') G.interact(); else if (a === 'hp') G.quickUse('hp'); else if (a === 'mp') G.quickUse('mp'); else if (a === 'ult') this.ult(); else if (/^s[0-3]$/.test(a)) { const k = G.S.slots[+a[1]]; if (k) this.skill(k); else UI.toast('Ô chiêu trống, gắn chiêu trong mục Công pháp'); } else if (SKILLS[a]) this.skill(a);
+    else if (a === 'auto') G.toggleAuto(); else if (a === 'use') G.interact(); else if (a === 'hp') G.quickUse('hp'); else if (a === 'mp') G.quickUse('mp'); else if (a === 'ult') this.ult(); else if (/^s[0-3]$/.test(a)) { const k = G.S.slots[+a[1]]; if (k) this.skill(k); else UI.toast('Ô chiêu trống, gắn chiêu trong mục Công pháp'); } else if (SKILLS[a]) this.skill(a);
   }
   stepFx() { const b = G.S.eq.back && ITEMS[G.S.eq.back].fx; if (b === 'lotus') { const x = this.x, y = this.y + 1; Vfx.sprite('fx/v_lotus', x, y, .8, Object.assign((k, t) => ({ s: .17 * easeOut(Math.min(1, k * 4)), rot: t, sy: .62, a: 1 - k }), { ground: true })); } else if (b === 'phoenix' && Math.random() < .6) G.part('fire', this.x, this.y - 6); }
   dash() {
@@ -174,7 +174,7 @@ class Shot {
     if (this.home) { const T = this.good ? this.near() : G.P; if (T) { const d = angDiff(Math.atan2(T.y - 6 - this.y, T.x - this.x), this.a), m = (this.turn || 7) * dt; this.a += clamp(d, -m, m); } }
     if (this.acc) this.sp += this.acc * dt; if (this.spin) this.a += this.spin * dt;
     this.x += Math.cos(this.a) * this.sp * dt; this.y += Math.sin(this.a) * this.sp * dt;
-    if (this.good) { for (const m of G.foes()) { if (this.hits.has(m)) continue; if (Math.hypot(m.x - this.x, m.y - (m.cy || 5) - this.y) < this.r + (m.r || 7)) { this.hits.add(m); G.hit(m, this.mul, { kb: this.kind === 'dragon' ? 20 : 80, ang: this.a, el: this.el || (this.kind === 'dragon' ? 'water' : undefined) }); if (!this.pierce) this.life = 0; } } if (this.kind === 'wave') for (const p of G.W.pots) if (!p.broken && Math.hypot(p.x - this.x, p.y - this.y) < 16) G.breakPot(p); }
+    if (this.good) { for (const m of G.foes()) { if (this.hits.has(m)) continue; if (Math.hypot(m.x - this.x, m.y - (m.cy || 5) - this.y) < this.r + (m.r || 7)) { this.hits.add(m); G.hit(m, this.mul, { kb: this.kind === 'dragon' ? 20 : 80, ang: this.a, el: this.el || (this.kind === 'dragon' ? 'water' : undefined), burn: this.burn, slowHit: this.slowHit }); if (!this.pierce) this.life = 0; } } if (this.kind === 'wave') for (const p of G.W.pots) if (!p.broken && Math.hypot(p.x - this.x, p.y - this.y) < 16) G.breakPot(p); }
     else if (Math.hypot(G.P.x - this.x, G.P.y - 5 - this.y) < this.r + 4) { if (G.hurt(this.dmg, this)) { this.life = 0; if (this.slow) G.P.slow = 1.6; Vfx.burst(this.x, this.y, this.color(), 7, 14); } }
     if (!this.ghost && this.t > .12 && !G.W.def.sky && G.W.blocked(this.x, this.y + 4)) { if (this.kind !== 'sword') { this.life = 0; if (this.kind !== 'wave') Vfx.burst(this.x, this.y, this.color(), 5, 9); G.part('rock', this.x, this.y); } }
   }

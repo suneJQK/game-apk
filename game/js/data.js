@@ -76,10 +76,16 @@ const ITEMS = {
   c_chili: { name: 'Ớt đỏ', type: 'crop', crop: 'chili', price: 70, sell: 70, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
   c_pumpkin: { name: 'Bí đỏ', type: 'crop', crop: 'pumpkin', price: 100, sell: 100, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
   c_melon: { name: 'Dưa hấu', type: 'crop', crop: 'melon', price: 118, sell: 118, desc: 'Nông sản nhà quê tươi ngon, bán ở tiệm nông sản được giá cao.' },
-  beast_orb: { name: 'Thuần Thú Ngọc', type: 'mat', price: 180, sell: 45, desc: 'Áp sát yêu quái đang yếu (dưới 35% sinh lực) và bấm E để thu phục làm linh thú đi theo.' },
+  beast_orb: { name: 'Thuần Thú Ngọc', type: 'mat', price: 180, sell: 45, desc: 'Hai cách thu phục linh thú: (1) đánh yêu quái tới yếu dưới 35% sinh lực rồi bấm E dùng ngọc này; (2) yêu thú hoang dã ngoài đồng chỉ cần cho ăn nông sản cho tới thân thiện rồi bấm E thu phục, không tốn ngọc.' },
   egg: { name: 'Trứng gà', type: 'mat', price: 25, sell: 25, desc: 'Trứng gà nhà nuôi, tươi ngon.' },
   milk: { name: 'Sữa bò', type: 'mat', price: 45, sell: 45, desc: 'Sữa bò tươi béo ngậy.' },
   wool: { name: 'Len cừu', type: 'mat', price: 40, sell: 40, desc: 'Len cừu mềm mại, bán được giá.' },
+  peach: { name: 'Đào', type: 'mat', price: 55, sell: 55, desc: 'Đào chín từ cây ăn quả, bán ở tiệm nông sản được giá.' },
+  apple: { name: 'Táo', type: 'mat', price: 60, sell: 60, desc: 'Táo chín từ cây ăn quả, bán ở tiệm nông sản được giá.' },
+  pork: { name: 'Thịt heo', type: 'mat', price: 65, sell: 65, desc: 'Thịt heo tươi từ chuồng nuôi, bán được giá cao.' },
+  sapling_peach: { name: 'Cây giống đào', type: 'seed', icon: 'sap_peach', price: 120, sell: 30, desc: 'Đứng trên đất trống (không phải ô ruộng) có sẵn cây giống trong túi rồi bấm E để trồng. Cây lớn dần theo ngày rồi ra đào để hái.' },
+  sapling_apple: { name: 'Cây giống táo', type: 'seed', icon: 'sap_apple', price: 140, sell: 35, desc: 'Đứng trên đất trống có sẵn cây giống trong túi rồi bấm E để trồng. Cây lớn dần theo ngày rồi ra táo để hái.' },
+  sprinkler: { name: 'Máy tưới tự động', type: 'mat', icon: 'sprinkler', price: 350, sell: 80, desc: 'Đặt lên ô đất đã xới (mở menu gieo hạt). Mỗi ngày tự tưới ô đó và 8 ô ruộng kề bên, cây không cần tưới tay nữa.' },
   page: { name: 'Tàn Quyển', type: 'key', desc: 'Một trang kiếm phổ thất truyền.' },
   pearl: { name: 'Tị Hàn Châu', type: 'key', icon: 'g_green', desc: 'Ngọc giữ ấm, có nó mới lên được Hàn Băng Cốc.' },
   token: { name: 'Huyền Băng Lệnh', type: 'key', icon: 'letter', desc: 'Lệnh bài lạnh buốt, che chở người qua sa mạc.' },
@@ -104,7 +110,27 @@ const CROPS = {   // cây trồng: days = số ngày phải có nước mới ch
   pumpkin: { name: 'Bí đỏ', days: 4, seed: 38, price: 100, yield: [1, 2] },
   melon: { name: 'Dưa hấu', days: 4, seed: 46, price: 118, yield: [1, 2] },
 };
-const SHOP_FARM = ['seed_wheat', 'seed_carrot', 'seed_cabbage', 'seed_chili', 'seed_pumpkin', 'seed_melon'];
+const SHOP_FARM = ['seed_wheat', 'seed_carrot', 'seed_cabbage', 'seed_chili', 'seed_pumpkin', 'seed_melon', 'sapling_peach', 'sapling_apple', 'sprinkler'];
+// ----- Mở rộng nông trại: cấp ruộng, nhà kính, cây ăn quả -----
+const PLOT_CAPS = [44, 64, 80, 96], PLOT_COST = [800, 2000, 4500];
+const TREES = { peach: { name: 'Đào', fruit: 'peach' }, apple: { name: 'Táo', fruit: 'apple' } };
+// ----- Linh thú: lên cấp, tiến hóa theo loài, kỹ năng theo hệ -----
+const BEAST_SKILL_LVL = 10, BEAST_MAX_LVL = 50;
+const beastNeed = l => Math.round(26 + 20 * Math.pow(l, 1.35));
+const BEAST_EVO = { Slime2: { to: 'Slime3', lvl: 20 }, Bamboo: { to: 'BambooYellow', lvl: 20 }, Racoon: { to: 'GoldRacoon', lvl: 20 }, Mushroom: { to: 'Mushroom2', lvl: 20 }, Snake: { to: 'Snake3', lvl: 20 }, Larva: { to: 'Larva2', lvl: 20 }, Spirit: { to: 'Spirit2', lvl: 22 }, SkullBlue: { to: 'Skeleton', lvl: 22 }, Axolot: { to: 'AxolotBlue', lvl: 20 }, Mole: { to: 'Mole2', lvl: 20 }, MouseBlack: { to: 'Mole', lvl: 15 }, KappaGreen: { to: 'KappaRed', lvl: 22 }, GreenOctopus: { to: 'RedOctopus', lvl: 22 }, Lizard: { to: 'Lizard2', lvl: 20 }, SpiderYellow: { to: 'SpiderRed', lvl: 22 }, BlueBat: { to: 'YellowsBat', lvl: 20 }, Dragon: { to: 'DragonYellow', lvl: 25 }, Cyclope: { to: 'Cyclope2', lvl: 25 }, LanternGreen: { to: 'LanternRed', lvl: 22 } };
+const BEAST_SKILLS = {
+  fire: { el: 'fire', name: 'Hỏa Cầu Xạ', cd: 5, mul: 2.2, desc: 'Phun cầu lửa truy đuổi kẻ địch, gây bỏng' },
+  ice: { el: 'ice', name: 'Băng Thứ Liên Châu', cd: 5, mul: 1.8, desc: 'Bắn liên châu băng thứ, làm chậm kẻ địch' },
+  water: { el: 'water', name: 'Thủy Tiễn', cd: 4.5, mul: 1.9, desc: 'Bắn thủy tiễn truy đuổi' },
+  wood: { el: 'wood', name: 'Mộc Đâm Quét', cd: 6, mul: 2.0, desc: 'Mộc đâm mọc nổ quanh kẻ địch' },
+  thunder: { el: 'thunder', name: 'Lôi Quang Thiểm', cd: 6, mul: 2.4, desc: 'Giáng lôi vào kẻ địch, lan sang địch kề bên' },
+  dark: { el: 'dark', name: 'Hắc Diệm Phệ', cd: 5, mul: 2.1, desc: 'Phun hắc diễm, hút chút sinh lực cho chủ nhân' },
+  heal: { el: 'heal', name: 'Hồi Xuân Linh Quang', cd: 16, mul: 0, desc: 'Hồi sinh lực cho chủ nhân khi chủ nhân bị thương' },
+  none: { el: 'none', name: 'Linh Thú Xung Kích', cd: 4, mul: 2.1, desc: 'Bổ nhào cắn xé kẻ địch thật mạnh' },
+};
+const BEAST_EL = { Butterfly: 'heal', Flam: 'fire', Axolot: 'fire', Snake: 'fire', SpiderRed: 'fire', DragonYellow: 'fire', Slime3: 'ice', SkullBlue: 'ice', AxolotBlue: 'ice', Spirit: 'ice', BlueBat: 'ice', KappaGreen: 'water', Fish: 'water', Bamboo: 'wood', BambooYellow: 'wood', Mushroom: 'wood', Mushroom2: 'wood', Racoon: 'thunder', GoldRacoon: 'thunder', Eye2: 'thunder', Owl: 'thunder', YellowsBat: 'dark', HeartGreen: 'dark', Cyclope: 'dark', Cyclope2: 'dark', Dragon: 'dark' };
+const beastElemOf = kind => BEAST_EL[kind] || (MOBS[kind] || {}).el || 'none';
+const beastSkillOf = kind => BEAST_SKILLS[beastElemOf(kind)];
 const WX_LABEL = { sunny: 'Nắng đẹp', rain: 'Mưa rào', snow: 'Tuyết rơi' };
 const RECIPES = [
   { out: 'hp', n: 2, need: { herb: 3 } },

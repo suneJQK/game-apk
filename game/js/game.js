@@ -7,6 +7,7 @@ const STOCK = {   // chăn nuôi: need = số ngày cho ăn để trưởng thà
   chicken: { name: 'Gà', prod: 'egg', n: [2, 3], need: 2 },
   cow: { name: 'Bò sữa', prod: 'milk', n: [1, 2], need: 3 },
   sheep: { name: 'Cừu', prod: 'wool', n: [1, 2], need: 3 },
+  pig: { name: 'Heo', prod: 'pork', n: [1, 2], need: 3 },
 };
 const G = {
   mode: 'title', S: null, st: null, W: null, P: null, mobs: [], boss: null, shots: [], fxs: [], parts: [], drops: [], zones: [], texts: [], npcs: [], pets: [], timers: [], dead: [], emotes: [], weather: [],
@@ -47,14 +48,14 @@ const G = {
     S.flags.intro = 1; S.flags.end = 1;
     S.day = 30; S.clock = 480; S.wx = 'sunny';
     S.beasts = [{ kind: 'Bamboo', lvl: 18 }, { kind: 'Racoon', lvl: 14 }, { kind: 'GoldRacoon', lvl: 22, elite: 1 }];
-    S.beastActive = 0;
+    S.beastActive = 0; S.farmLvl = 3; S.greenhouse = 1;
     const sp = getWorld('village').farmSpots;
     sp.slice(0, 3).forEach((p, i) => S.farm[p.key] = { s: 'planted', c: ['wheat', 'carrot', 'pumpkin'][i], g: 99, wet: 1 });
     sp.slice(3, 6).forEach(p => S.farm[p.key] = { s: 'tilled' });
     S.hp = 99999; S.mp = 99999;
     return S;
   },
-  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2, beast_orb: 2 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0, beasts: [], beastActive: -1, stock: {} }; },
+  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2, beast_orb: 2, sprinkler: 1, sapling_peach: 1 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: [null, null, null, null], fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0, beasts: [], beastActive: -1, stock: {}, farmLvl: 0, greenhouse: 0, trees: {} }; },
   // Lưu của bản 1: đổi mốc cốt truyện sang thứ tự mới, thêm các trường còn thiếu
   migrate(S) {
     if (!S || !MAPS[S.map]) return null; if (S.v === 1) { const old = ['start', 'scout', 'bamboo', 'ret1', 'spirit', 'ret2', 'samurai', 'ret3', 'tengu', 'cyclop', 'end', 'free']; S.main = STEP[old[S.main]] ?? 0; if (S.map === 'sky') { S.map = 'ruins'; } S.v = 2; }
@@ -119,9 +120,12 @@ const G = {
     if (d.cat && S.side.cat && S.side.cat.s === 1) this.pets.push({ kind: 'cat', x: d.cat[0] * TILE, y: d.cat[1] * TILE, hx: d.cat[0] * TILE, hy: d.cat[1] * TILE, t: 0, a: 0, mv: 0, lost: true });
     if (map === 'village' && S.side.cat && S.side.cat.s === 3) this.pets.push({ kind: 'cat', x: 15 * TILE, y: 22 * TILE, hx: 15 * TILE, hy: 22 * TILE, t: 0, a: 0, mv: 0 });
     this.stock = (d.stock || []).map((e, i) => { const kind = e[2], key = map + ':stock' + i; S.stock = S.stock || {}; const st = S.stock[key] || (S.stock[key] = { kind, fd: 0, ft: 0, prod: 0, grow: 0 }); return { kind, idx: i, key, st, x: e[0] * TILE + 8, y: e[1] * TILE + 8, hx: e[0] * TILE + 8, hy: e[1] * TILE + 8, pen: e[3] ? [e[3][0] * TILE + 8, e[3][1] * TILE + 8, e[3][2] * TILE + 8, e[3][3] * TILE + 8] : null, t: Math.random() * 9, a: 0, mv: false, mt: 0 }; });
+    this.wilds = [];
+    if (d.mobs && !d.tower && map !== 'farm' && map !== 'village') { const kinds = {}; for (const e of d.mobs) kinds[e[0]] = e[1]; const KK = Object.keys(kinds); for (let wi = 0; wi < 3 && KK.length; wi++) { const kind = pick(KK); let w = null; for (let tr = 0; tr < 8 && !w; tr++) { const [wx, wy] = W.randIn(pick(d.rooms)); if (Math.hypot(wx - P.x, wy - P.y) > 190) w = { kind, lvl: kinds[kind], elite: Math.random() < .12 ? 1 : 0, x: wx, y: wy, hx: wx, hy: wy, t: Math.random() * 9, mt: 0, mv: false, a: 0, dir: 0, aff: 0, need: 3 }; } if (w) { w.need = w.elite ? 4 : 3; this.wilds.push(w); } } }
     this.spawnBeast();
+    if (this.wilds.length && !S.flags.w_see) { S.flags.w_see = 1; UI.toast('Yêu thú hoang dã đang lảng vảng — cho chúng ăn nông sản, trứng hay sữa để thuần hóa'); }
     if (d.boss && !d.tower && (!S.bosses[d.boss[0]] || this.free())) this.boss = new Boss(d.boss[0]);
-    this.setPortals(); this.farmPlots = W.farmSpots || []; this.farmAt = {}; for (const p of this.farmPlots) this.farmAt[p.key] = p;
+    this.setPortals(); this.farmPlots = (W.farmSpots || []).slice(0, PLOT_CAPS[S.farmLvl || 0] || 44); this.farmAt = {}; for (const p of this.farmPlots) this.farmAt[p.key] = p;
     if (d.tower) Tower.enter();
     this.marks(); Sound.play(d.music); UI.enter(d.name); UI.quest(); this.save();
   },
@@ -141,7 +145,7 @@ const G = {
       // dị tính của binh khí
       if (o.melee) { if (el === 'fire' && Math.random() < .22) o.burn = true; if (el === 'ice') m.slow = 1.6; if (el === 'dark') S.hp = Math.min(st.hp, S.hp + v * .012); if (el === 'thunder' && Math.random() < .22) { const q = this.foes().filter(n => n !== m && !n.dead && dist(n, m) < 70).slice(0, 2); for (const n of q) { Vfx.lightning(m.x, hy, n.x, n.y - 7, '#ffd36a', .2, 2.4); this.later(.01, () => this.hit(n, .4, { el })); } } }
     }
-    if (!m.boss) { if (o.kb && !guard) { const k = o.kb / m.s; m.kx += Math.cos(o.ang) * k; m.ky += Math.sin(o.ang) * k; } if (o.stun) { m.stun = o.stun / Math.max(1, m.s); m.frozen = !!o.freeze; } if (m.st === 'wind' && o.kb > 150 && m.d.ai !== 'bomb') m.st = 'chase'; } if (o.burn) m.burn = 2;
+    if (!m.boss) { if (o.kb && !guard) { const k = o.kb / m.s; m.kx += Math.cos(o.ang) * k; m.ky += Math.sin(o.ang) * k; } if (o.stun) { m.stun = o.stun / Math.max(1, m.s); m.frozen = !!o.freeze; } if (m.st === 'wind' && o.kb > 150 && m.d.ai !== 'bomb') m.st = 'chase'; } if (o.burn) m.burn = 2; if (o.slowHit && !m.boss) m.slow = Math.max(m.slow || 0, o.slowHit);
     if (m.hp <= 0) this.kill(m, o);
   },
   kill(m, o = {}) {
@@ -149,7 +153,7 @@ const G = {
     const im = IMG[(m.d.char ? 'char/' : 'mon/') + m.type], col = m.frozen ? '#8fe0ff' : (ELEM[o.el] || ELEM.none)[0]; Vfx.shatter(im, m.dir * 16, 0, 16, 16, m.x, m.y + 3 - m.z, m.s, col, o.ang); Vfx.ring(m.x, m.y - 4, 20 * m.s, col, { w: 4, dur: .3 }); Vfx.soul(m.x, m.y, '#9fe0ff', m.elite ? 7 : 3); Sound.sfx('hurt', .4, 1.3);
     if (m.affix === 'frost') for (let i = 0; i < 8; i++) this.shot({ kind: 'icespike', x: m.x, y: m.y - 5, a: i / 8 * TAU, sp: 90, life: 1.5, r: 5, dmg: m.atk * .7, slow: true });
     if ((m.d.split && !m.small) || m.affix === 'twin') for (const s of [-1, 1]) { const q = new Mob(m.type, m.lvl, m.room, false, true); q.x = m.x + s * 8; q.y = m.y; if (this.W.hitBox(q.x, q.y)) q.x = m.x; q.hx = m.hx; q.hy = m.hy; q.angry = true; q.summoned = true; q.kx = s * 90; q.cd = .8; this.mobs.push(q); }
-    if (m.d.drop && !m.small && Math.random() < .6) this.drop(m.d.drop, m.x, m.y); this.gainExp(m.exp); this.text(m.x, m.y - 24, `+${Math.round(m.exp)} tu vi`, '#b9e4ff', .75);
+    if (m.d.drop && !m.small && Math.random() < .6) this.drop(m.d.drop, m.x, m.y); this.gainExp(m.exp); this.text(m.x, m.y - 24, `+${Math.round(m.exp)} tu vi`, '#b9e4ff', .75); const ab = this.S.beasts && this.S.beasts[this.S.beastActive]; if (ab) this.gainBeastExp(Math.max(1, Math.round(m.exp * .35)));
     const n = Math.min(4, 1 + (m.coin / 6 | 0)); for (let k = 0; k < n; k++) this.drop('coin', m.x, m.y, Math.max(1, Math.round(m.coin / n * rand(.7, 1.3)))); if (Math.random() < .14) this.drop('heart', m.x, m.y); if (Math.random() < .22 || m.elite) this.drop('core', m.x, m.y); if (m.elite) { this.drop('ore', m.x, m.y, 2); if (Math.random() < .5) this.drop('hp', m.x, m.y); }
     if (!m.summoned && !m.noRespawn) this.dead.push({ m, t: 45 }); if (!m.small) this.onKill(m.type);
   },
@@ -219,7 +223,11 @@ const G = {
   },
   newDay() {
     const S = this.S; S.day = (S.day || 1) + 1; let grew = 0;
-    for (const k in S.farm) { const p = S.farm[k]; if (p.s !== 'planted') continue; if (p.wet) { p.g++; grew++; } p.wet = S.wx === 'rain' ? 1 : 0; }
+    const sprinklerWet = () => { for (const k in S.farm) { const p = S.farm[k]; if (!p.spr) continue; p.wet = 1; const [mp, xy] = k.split(':'), [cx, cy] = xy.split(',').map(Number); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = S.farm[mp + ':' + (cx + dx) + ',' + (cy + dy)]; if (q && q.s === 'planted') q.wet = 1; } } };
+    sprinklerWet();
+    for (const k in S.farm) { const p = S.farm[k]; if (p.s !== 'planted') continue; if (p.wet) { p.g += S.greenhouse ? 2 : 1; grew++; } p.wet = S.wx === 'rain' ? 1 : 0; }
+    sprinklerWet();
+    for (const k in S.trees || {}) { const t = S.trees[k]; t.g = (t.g || 0) + 1; if (t.g >= 6 && (t.fruit || 0) < 3) t.fruit = (t.fruit || 0) + 1; }
     for (const k in S.stock) { const p = S.stock[k]; if (p.ft) { p.grow = (p.grow || 0) + 1; p.fd = (p.fd || 0) + 1; if (p.fd >= (STOCK[p.kind] || {}).need) p.prod = 1; } p.ft = 0; }
     S.hp = this.st.hp; S.mp = this.st.mp;
     this.rollWx(); this.save();
@@ -233,7 +241,7 @@ const G = {
   // ----- Linh thú thu phục và gia súc -----
   spawnBeast() { const S = this.S, P = this.P; const bd = S && S.beasts && S.beasts[S.beastActive]; this.beast = bd && P ? { ...bd, x: P.x + 16, y: P.y + 10, t: Math.random() * 9, mv: false, dir: 0, cd: 0 } : null; },
   beastStep(dt) {
-    const b = this.beast, P = this.P, W = this.W; if (!b || !P || P.dead) return;
+    const b = this.beast, P = this.P, W = this.W, S = this.S; if (!b || !P || P.dead) return;
     b.t += dt;
     let foe = null, fd2 = 160;
     for (const m of this.mobs) { if (m.dead || m.hid) continue; const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < fd2) { fd2 = d; foe = m; } }
@@ -246,6 +254,7 @@ const G = {
     b.cd -= dt;
     const sc = b.elite ? 1.5 : 1;
     if (foe && fd2 < 15 * sc + 7 && b.cd <= 0) { b.cd = .9; const dmg = (5 + b.lvl * 1.8) * (b.elite ? 1.25 : 1); this.hit(foe, dmg / Math.max(1, this.st.atk), { el: (MOBS[b.kind] || {}).el }); this.fx('spark', foe.x, foe.y - 8, { s: .8 }); }
+    if ((b.lvl || 1) >= BEAST_SKILL_LVL) { b.scd = (b.scd || 0) - dt; const sk = beastSkillOf(b.kind); if (b.scd <= 0) { const rng = sk.el === 'none' ? 52 : sk.el === 'wood' ? 135 : 205; if (sk.el === 'heal') { if (S.hp < this.st.hp * .75) this.beastCastHeal(b, sk); } else if (foe && fd2 < rng) this.beastCast(b, foe, sk); } }
   },
   tameMob(m) {
     const S = this.S, P = this.P;
@@ -256,7 +265,7 @@ const G = {
     this.fx('aura', m.x, m.y - 8, { s: 1.2 }); Sound.sfx('spirit', .6);
     if (Math.random() < chance) {
       const i = this.mobs.indexOf(m); if (i >= 0) this.mobs.splice(i, 1);
-      S.beasts = S.beasts || []; S.beasts.push({ kind: m.type, lvl: m.lvl, elite: m.elite ? 1 : 0 });
+      S.beasts = S.beasts || []; S.beasts.push({ kind: m.type, lvl: m.lvl, elite: m.elite ? 1 : 0, exp: 0 });
       const ni = S.beasts.length - 1;
       if (S.beastActive == null || S.beastActive < 0) S.beastActive = ni;
       Vfx.ring(m.x, m.y, 30, '#ffd84d', { w: 4, dur: .5 }); Sound.sfx('success', .8);
@@ -265,6 +274,31 @@ const G = {
       if (S.beastActive === ni) this.spawnBeast();
     } else { UI.toast('Thu phục thất bại — quái nổi giận!'); Sound.sfx('cancel', .6); m.angry = true; m.st = 'chase'; this.shake(2); }
     this.save();
+  },
+  // ----- Linh thú: tu vi, tiến hóa, kỹ năng theo hệ -----
+  bestFood() { const S = this.S; let f = null, fv = -1; for (const id of [...Object.keys(CROPS).map(c => 'c_' + c), 'egg', 'milk', 'pork', 'peach', 'apple']) { if ((S.inv[id] || 0) <= 0) continue; const v = ITEMS[id].price || ITEMS[id].sell || 0; if (v > fv) { fv = v; f = id; } } return f; },
+  gainBeastExp(n, idx) {
+    const S = this.S, i = idx != null ? idx : S.beastActive, bd = (S.beasts || [])[i]; if (!bd) return;
+    bd.exp = (bd.exp || 0) + Math.max(1, Math.round(n));
+    let grew = false;
+    while (bd.lvl < BEAST_MAX_LVL && bd.exp >= beastNeed(bd.lvl)) { bd.exp -= beastNeed(bd.lvl); bd.lvl++; grew = true; }
+    const ev = BEAST_EVO[bd.kind];
+    if (ev && bd.lvl >= ev.lvl) { bd.kind = ev.to; UI.toast('Linh thú tiến hóa thành ' + ((MOBS[ev.to] || {}).name || ev.to) + '!', 'item/beast_orb'); Sound.sfx('power', .8); if (i === S.beastActive && this.beast) { this.beast.kind = ev.to; Vfx.ring(this.beast.x, this.beast.y, 36, '#ffd84d', { w: 5, dur: .6 }); this.fx('spark', this.beast.x, this.beast.y - 10, { s: 1.5 }); } }
+    if (i === S.beastActive && this.beast) { this.beast.lvl = bd.lvl; this.beast.exp = bd.exp; }
+    if (grew) { UI.toast('Linh thú lên cấp ' + bd.lvl, 'item/beast_orb'); if (bd.lvl === BEAST_SKILL_LVL) UI.toast('Linh thú học được kỹ năng: ' + beastSkillOf(bd.kind).name + '!', 'item/beast_orb'); if (i === S.beastActive && this.beast) Vfx.ring(this.beast.x, this.beast.y, 26, '#9fe0ff', { w: 4, dur: .5 }); }
+  },
+  beastCastHeal(b, sk) { const S = this.S; b.scd = sk.cd; const amt = Math.max(3, Math.round(this.st.hp * (.05 + b.lvl * .0022))); S.hp = Math.min(this.st.hp, S.hp + amt); this.text(this.P.x, this.P.y - 22, '+' + amt, '#8ff0a0', 1.1); this.fx('spark', this.P.x, this.P.y - 10, { s: 1.2, follow: this.P }); Sound.sfx('heal', .6); },
+  beastCast(b, foe, sk) {
+    const S = this.S, base = (5 + b.lvl * 1.8) * (b.elite ? 1.25 : 1), mulv = base * sk.mul / Math.max(1, this.st.atk), a0 = Math.atan2(foe.y - 6 - (b.y - 6), foe.x - b.x), el = sk.el;
+    b.scd = sk.cd; b.dir = dirOf(foe.x - b.x, foe.y - b.y);
+    const shoot = (kind, n, o = {}) => { for (let i2 = 0; i2 < n; i2++) this.shot({ kind, el: el === 'none' ? undefined : el, x: b.x, y: b.y - 6, a: a0 + (n > 1 ? (i2 - (n - 1) / 2) * .28 : 0) + rand(-.05, .05), sp: o.sp || 215, life: 2.4, r: o.r || 9, mul: mulv, good: true, home: true, turn: o.turn || 6, burn: o.burn, slowHit: o.slowHit }); };
+    if (el === 'fire') { shoot('fireball', b.lvl >= 30 ? 2 : 1, { burn: true }); Sound.sfx('fire', .5); Vfx.burst(b.x, b.y - 8, '#ff7a2a', 6, 30); }
+    else if (el === 'ice') { shoot('icespike', b.lvl >= 30 ? 3 : 2, { slowHit: 1.6, sp: 235 }); Sound.sfx('magic', .4); }
+    else if (el === 'water') { shoot('energy', b.lvl >= 30 ? 3 : 2, { turn: 5 }); Sound.sfx('magic', .4, 1.2); }
+    else if (el === 'dark') { shoot('energy', b.lvl >= 30 ? 2 : 1, { turn: 5 }); S.hp = Math.min(this.st.hp, S.hp + Math.round(base * sk.mul * .06)); Sound.sfx('magic', .4, .7); }
+    else if (el === 'wood') { this.fx('plant', foe.x, foe.y - 6, { s: 1.3 }); this.part('leaf', foe.x, foe.y - 8, 6); Sound.sfx('grass', .6); this.hit(foe, mulv, { kb: 130, ang: away(foe, b.x, b.y), el: 'wood' }); for (const m of this.foes()) if (m !== foe && !m.dead && Math.hypot(m.x - foe.x, m.y - foe.y) < 36) this.hit(m, mulv * .6, { el: 'wood' }); }
+    else if (el === 'thunder') { Vfx.lightning(b.x, b.y - 8, foe.x, foe.y - 6, ELEM.thunder[0], .25, 2.6); Sound.sfx('boom2', .5); this.hit(foe, mulv, { stun: .9, el: 'thunder', kb: 60, ang: a0 }); const q2 = this.foes().filter(m => m !== foe && !m.dead && Math.hypot(m.x - foe.x, m.y - foe.y) < 75).sort((x, y) => dist(x, foe) - dist(y, foe))[0]; if (q2) { Vfx.lightning(foe.x, foe.y - 6, q2.x, q2.y - 6, ELEM.thunder[0], .2, 2.2); this.hit(q2, mulv * .5, { el: 'thunder' }); } }
+    else { this.hit(foe, mulv, { kb: 190, ang: a0 }); this.fx('claw', foe.x, foe.y - 6, { s: 1.1 }); Sound.sfx('hit2', .6); }
   },
   stockLabel(a) { const D = STOCK[a.kind]; return a.st.prod ? 'Thu ' + ITEMS[D.prod].name : a.st.ft ? D.name + ' đã no' : 'Cho ' + D.name + ' ăn'; },
   stockAct(a) {
@@ -293,11 +327,94 @@ const G = {
       }
     }
   },
+  // ----- Cây ăn quả, yêu thú hoang dã, tự động đánh quái -----
+  treeStage(t) { return t.g >= 6 ? 2 : t.g >= 3 ? 1 : 0; },
+  treeFront() {
+    const P = this.P, S = this.S, W = this.W, v = DIRV[P.dir] || [0, 1];
+    for (const [ox, oy] of [[v[0], v[1]], [0, 0]]) {
+      const tx = Math.floor(P.x / TILE) + ox, ty = Math.floor(P.y / TILE) + oy, key = S.map + ':' + tx + ',' + ty;
+      if (this.farmAt && this.farmAt[key]) continue;
+      const t = (S.trees || {})[key];
+      if (t) return { o: { x: tx * TILE + 8, y: ty * TILE + 16 }, kind: 'tree', key, label: t.fruit > 0 ? 'Hái ' + TREES[t.k].name : TREES[t.k].name + (this.treeStage(t) >= 2 ? ' đang đợi quả' : ' còn non') };
+      if (W.in(tx, ty) && W.walk[W.i(tx, ty)] && !W.water[W.i(tx, ty)] && !W.solid[W.i(tx, ty)] && !W.path[W.i(tx, ty)] && ((S.inv.sapling_peach || 0) > 0 || (S.inv.sapling_apple || 0) > 0)) return { o: { x: tx * TILE + 8, y: ty * TILE + 16 }, kind: 'tree', key, label: 'Trồng cây ăn quả' };
+    }
+    return null;
+  },
+  treeAct(n) {
+    const S = this.S, P = this.P; S.trees = S.trees || {};
+    P.dir = dirOf(n.o.x - P.x, n.o.y - P.y); P.ang = Math.atan2(n.o.y - P.y, n.o.x - P.x); P.poseT = .45;
+    const t = S.trees[n.key];
+    if (t) {
+      if (t.fruit > 0) { const f = TREES[t.k].fruit, c = t.fruit; t.fruit = 0; this.give(f, c); this.gainExp(4); Sound.sfx('success', .7); this.fx('spark', n.o.x, n.o.y - 18, { s: 1.1 }); }
+      else { UI.toast(TREES[t.k].name + (this.treeStage(t) >= 2 ? ' đang nuôi quả, mai lại xem' : ' còn nhỏ, cần vài ngày lớn dần')); Sound.sfx('ok2', .5); }
+      this.save(); return;
+    }
+    const k = (S.inv.sapling_peach || 0) > 0 ? 'peach' : 'apple';
+    if (!this.take('sapling_' + k, 1)) return;
+    S.trees[n.key] = { k, g: 0, fruit: 0 };
+    Sound.sfx('ok2'); this.fx('dust', n.o.x, n.o.y - 8, { s: 1 });
+    UI.toast('Đã trồng ' + TREES[k].name + '! Lớn dần theo ngày, chín sẽ ra quả để hái');
+    this.save();
+  },
+  wildStep(dt) {
+    const P = this.P, W = this.W; if (!P || P.dead) return;
+    for (const w of this.wilds || []) {
+      w.t += dt; w.mt = (w.mt || 0) - dt;
+      const dP = Math.hypot(w.x - P.x, w.y - P.y);
+      if (w.mt <= 0) { w.mt = rand(.8, 2.4); w.mv = Math.random() < .55; w.a = Math.hypot(w.x - w.hx, w.y - w.hy) > 42 ? Math.atan2(w.hy - w.y, w.hx - w.x) : rand(0, TAU); }
+      if (w.mv) { const a = dP < 16 && w.aff < w.need ? Math.atan2(w.y - P.y, w.x - P.x) : w.a; W.move(w, Math.cos(a) * 22 * dt, Math.sin(a) * 22 * dt, 4, 2); w.dir = dirOf(Math.cos(a), Math.sin(a)); }
+    }
+  },
+  wildAct(w) {
+    const S = this.S, P = this.P;
+    P.dir = dirOf(w.x - P.x, w.y - P.y); P.ang = Math.atan2(w.y - P.y, w.x - P.x); P.poseT = .45;
+    const nm = (MOBS[w.kind] || {}).name || w.kind;
+    if (w.aff >= w.need) {
+      const i = this.wilds.indexOf(w); if (i >= 0) this.wilds.splice(i, 1);
+      S.beasts = S.beasts || []; S.beasts.push({ kind: w.kind, lvl: w.lvl, elite: w.elite ? 1 : 0, exp: 0 });
+      const ni = S.beasts.length - 1; if (S.beastActive == null || S.beastActive < 0) S.beastActive = ni;
+      Vfx.ring(w.x, w.y, 34, '#ffb3d9', { w: 5, dur: .6 }); Sound.sfx('success', .8);
+      UI.toast('Yêu thú hoang dã ' + nm + ' đã thuần hóa, trở thành linh thú!', 'item/beast_orb');
+      this.gainExp(30); if (S.beastActive === ni) this.spawnBeast(); this.save(); return;
+    }
+    const food = this.bestFood();
+    if (!food) { UI.toast(nm + ' hoang dã rất thích nông sản, trứng, sữa... Thiếu hiệp chưa có gì cho nó ăn'); Sound.sfx('cancel', .5); return; }
+    this.take(food, 1); w.aff = (w.aff || 0) + 1; w.dir = dirOf(P.x - w.x, P.y - w.y);
+    this.fx('spark', w.x, w.y - 14, { s: 1 }); this.text(w.x, w.y - 22, 'Thân thiện ' + w.aff + '/' + w.need, '#ffb3d9', .9); Sound.sfx('heal', .5);
+    if (!S.flags.w_feed) { S.flags.w_feed = 1; UI.toast('Cho ăn đủ ' + w.need + ' lần, yêu thú sẽ thuần hóa và đi theo bạn như linh thú'); }
+    else if (w.aff >= w.need) { UI.toast(nm + ' đã thân thiện hẳn! Bấm E lần nữa để thu phục'); Sound.sfx('success', .6); }
+    this.save();
+  },
+  toggleAuto() {
+    this.autoOn = !this.autoOn; this.autoVec = null; this.autoTgt = null;
+    if (!this.autoOn) Input.hold.atk = 0;
+    const b = document.querySelector('#autobtn'); if (b) { b.textContent = this.autoOn ? 'Auto: Bật' : 'Auto: Tắt'; b.classList.toggle('on', !!this.autoOn); }
+    UI.toast(this.autoOn ? 'Bật tự động chiến đấu — máy tìm quái, đánh và dùng chiêu. Bấm G để tắt' : 'Tắt tự động chiến đấu');
+    Sound.sfx(this.autoOn ? 'power' : 'cancel', .6);
+  },
+  autoStep(dt) {
+    const P = this.P, S = this.S; if (!this.autoOn || !P || P.dead || this.busy) { if (!this.autoOn) { this.autoVec = null; this.autoTgt = null; } return; }
+    const st = this.st, w = ITEMS[S.eq.weapon];
+    if (S.hp < st.hp * .35 && ((S.inv.hp || 0) > 0 || (S.inv.hp2 || 0) > 0)) this.quickUse('hp');
+    else if (S.mp < st.mp * .22 && (S.inv.mp || 0) > 0) this.quickUse('mp');
+    let foe = null, fd2 = 1e9;
+    for (const m of this.foes()) { if (m.dead) continue; const d = Math.hypot(m.x - P.x, (m.y - P.y) * 1.1); if (d < fd2) { fd2 = d; foe = m; } }
+    this.autoTgt = foe && fd2 < 340 ? foe : null;
+    if (S.hp < st.hp * .17 && !(S.inv.hp || S.inv.hp2) && foe && fd2 < 130) { const a = Math.atan2(P.y - foe.y, P.x - foe.x); this.autoVec = [Math.cos(a), Math.sin(a)]; if (P.dashCd <= 0 && P.dashT <= 0) P.dash(); Input.hold.atk = 0; return; }
+    if (!this.autoTgt) { this.autoVec = null; Input.hold.atk = 0; return; }
+    const dx = foe.x - P.x, dy = foe.y - P.y, d = Math.hypot(dx, dy) || 1, reach = (w.reach || 26) * .78;
+    this.autoVec = d > reach ? [dx / d, dy / d] : [0, 0];
+    Input.hold.atk = d < (w.reach || 26) + 16 ? 1 : 0;
+    for (let i = 0; i < SLOTS; i++) { const k = S.slots[i]; if (!k || !SKILLS[k] || SKILLS[k].passive) continue; if ((P.cd[k] || 0) > 0 || S.mp < SKILLS[k].mp) continue; if (fd2 < 270) P.skill(k); }
+    if (S.lvl >= ULT_LVL && (S.fury || 0) >= 100) { const near3 = this.foes().filter(m => !m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 150).length; if (foe.boss || near3 >= 3) P.ult(); }
+  },
   findNear() {
     const P = this.P; let b = null, bd = 25; const T = (o, kind, label, d2 = 25) => { const d = Math.hypot(o.x - P.x, (o.y - P.y) * 1.1); if (d < Math.min(bd, d2)) { bd = d; b = { o, kind, label }; } };
     for (const n of this.npcs) T(n, 'npc', 'Trò chuyện'); for (const c of this.W.chests) if (!this.S.chests[c.id]) T(c, 'chest', 'Mở rương', 24); for (const n of this.W.nodes) if (!n.gone) T(n, 'node', n.kind === 'herb' ? 'Hái thuốc' : 'Khai quặng', 20); for (const p of this.pets) if (p.lost) T(p, 'cat', 'Bế mèo', 24);
     const s = this.W.def.shrine; if (s) T({ x: s[0] * TILE + 16, y: s[1] * TILE + 34 }, 'shrine', 'Linh đàn', 28); if (!this.fighting) for (const p of this.portals) T(p, 'portal', 'Vào ' + p.name, 24); for (const m of this.mobs) { if (m.dead || m.hid || m.hp > m.hpMax * .35) continue; const d = Math.hypot(m.x - P.x, (m.y - P.y) * 1.1); if (d < Math.min(bd, 26)) { bd = d; b = { o: m, kind: 'tame', label: this.S.inv.beast_orb > 0 ? 'Thu phục' : 'Thu phục (thiếu Thuần Thú Ngọc)' }; } }
     for (const a of this.stock || []) { const d = Math.hypot(a.x - P.x, (a.y - P.y) * 1.1); if (d < Math.min(bd, 24)) { bd = d; b = { o: a, kind: 'stock', label: this.stockLabel(a) }; } }
+    for (const w of this.wilds || []) { const d2 = Math.hypot(w.x - P.x, (w.y - P.y) * 1.1); if (d2 < Math.min(bd, 26)) { bd = d2; b = { o: w, kind: 'wild', label: w.aff >= w.need ? 'Thu phục ' + MOBS[w.kind].name : 'Cho ' + MOBS[w.kind].name + ' ăn (' + w.aff + '/' + w.need + ')' }; } }
+    const tp = this.treeFront(); if (tp) { const dd = Math.hypot(tp.o.x - P.x, (tp.o.y - P.y) * 1.1); if (!b || dd < bd) b = tp; }
     const fp = this.plotFront(); if (fp) { const dd = Math.hypot(fp.o.x - P.x, (fp.o.y - P.y) * 1.1); if (!b || dd < bd) b = fp; } return b;
   },
   interact() {
@@ -310,6 +427,8 @@ const G = {
     if (n.kind === 'tame') { this.tameMob(n.o); return; }
     if (n.kind === 'stock') { this.stockAct(n.o); return; }
     if (n.kind === 'farm') { this.farmAct(n.plot); return; }
+    if (n.kind === 'wild') { this.wildAct(n.o); return; }
+    if (n.kind === 'tree') { this.treeAct(n); return; }
     if (n.kind === 'portal') { Sound.sfx('spirit'); this.go(n.o.to, n.o.at); }
   },
   async startBoss() {
@@ -323,7 +442,7 @@ const G = {
     if (this.mode !== 'play') return; if (UI.open) { return; } this.time += dt; if (this.shk > 0) this.shk = Math.max(0, this.shk - dt * 22); if (this.flash > 0) this.flash -= dt; if (this.red > 0) this.red -= dt; if (this.mouseAim > 0) this.mouseAim -= dt;
     if (this.stop > 0) { this.stop -= dt; return; } if (this.slowmo > 0) { this.slowmo -= dt; dt *= .35; } this.S.time += dt; Vfx.step(dt); this.farmStep(dt);
     const W = this.W, P = this.P, S = this.S; for (const t of [...this.timers]) { t.t -= dt; if (t.t <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); if (W !== this.W) return; } }
-    if (!this.busy) P.update(dt); else Input.queue.length = 0; if (!this.busy) for (const m of [...this.mobs]) if (!m.dead) m.update(dt); if (this.boss && !this.busy) { if (this.boss.dying > 0) { this.boss.dying -= dt; this.boss.flash = Math.floor(this.boss.dying * 12) % 2 ? .1 : 0; } else this.boss.update(dt); } Tower.step(dt);
+    this.autoStep(dt); if (!this.busy) P.update(dt); else Input.queue.length = 0; if (!this.busy) for (const m of [...this.mobs]) if (!m.dead) m.update(dt); if (this.boss && !this.busy) { if (this.boss.dying > 0) { this.boss.dying -= dt; this.boss.flash = Math.floor(this.boss.dying * 12) % 2 ? .1 : 0; } else this.boss.update(dt); } Tower.step(dt);
     for (const s of [...this.shots]) if (!this.busy) s.update(dt); this.shots = this.shots.filter(s => s.life > 0);
     for (const z of [...this.zones]) { z.t += dt; if (z.t >= z.dur && !z.done) { z.done = true; if (!z.line) { if (z.fx) this.fx(z.fx, z.x, z.y - (z.fx === 'dust' ? 0 : 8), { s: z.s || 1 }); if (z.dur > .05) Vfx.ring(z.x, z.y, z.r * 1.25, z.col || '#ff8a4a', { w: 5, dur: .3 }); if (z.snd) Sound.sfx(z.snd, .6); if (z.shake) this.shake(z.shake); if (z.cb) z.cb(); if (Math.hypot(P.x - z.x, (P.y - z.y) * 1.25) < z.r + 2 && this.hurt(z.dmg, z) && z.slow) P.slow = 1.8; } } } this.zones = this.zones.filter(z => !z.done);
     for (const f of this.fxs) { f.t += dt; if (f.follow) { f.x = f.follow.x + f.ox; f.y = f.follow.y + f.oy; } } this.fxs = this.fxs.filter(f => f.t * FX[f.k][2] < FX[f.k][1]);
@@ -333,7 +452,7 @@ const G = {
     for (const q of [...this.dead]) { q.t -= dt; if (q.t <= 0) { const r = q.m.room; if (Math.hypot(r[0] * TILE - P.x, r[1] * TILE - P.y) > 230) { this.dead.splice(this.dead.indexOf(q), 1); this.mobs.push(new Mob(q.m.type, q.m.lvl, r, false)); } } }
     for (const n of this.npcs) { n.t += dt; if (n.roam) { n.mt = (n.mt || 0) - dt; if (n.mt <= 0) { n.mt = rand(.7, 2); n.go = Math.random() < .6; n.a = Math.hypot(n.x - n.hx, n.y - n.hy) > 34 ? Math.atan2(n.hy - n.y, n.hx - n.x) : rand(0, TAU); } if (n.go && dist(n, P) > 24) { W.move(n, Math.cos(n.a) * 34 * dt, Math.sin(n.a) * 34 * dt); n.dir = dirOf(Math.cos(n.a), Math.sin(n.a)); n.mv = true; } else n.mv = false; } else if (dist(n, P) < 34) n.dir = dirOf(P.x - n.x, P.y - n.y); else n.dir = 0; }
     for (const p of this.pets) { p.t += dt; p.mt = (p.mt || 0) - dt; if (p.mt <= 0) { p.mt = rand(.5, 2.2); p.mv = !p.lost && Math.random() < .5; p.a = Math.hypot(p.x - p.hx, p.y - p.hy) > 36 ? Math.atan2(p.hy - p.y, p.hx - p.x) : rand(0, TAU); } if (p.mv) W.move(p, Math.cos(p.a) * 24 * dt, Math.sin(p.a) * 24 * dt, 4, 2); }
-    this.beastStep(dt); this.stockStep(dt);
+    this.beastStep(dt); this.stockStep(dt); this.wildStep(dt);
     Ambient.step(dt); for (const n of W.nodes) if (n.sh > 0) n.sh -= dt;
     this.near = P.dead || this.busy ? null : this.findNear(); if (!this.busy && !P.dead) { this.checkExit(); if (this.boss && !this.sealed && !this.fighting && !this.boss.dying && W.arenaV(P.x, P.y) < (W.def.sky ? 9 : .74) && this.time > .5) this.startBoss(); }
     UI.hud(dt);
@@ -358,6 +477,9 @@ const G = {
     for (const p of this.portals) { Vfx.glow(g, p.x, p.y, 38 + Math.sin(T * 3) * 3, '#a05cff', .7); g.save(); g.translate(p.x, p.y); g.scale(1, .66); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { g.rotate(T * (1.2 + i * .7) * (i % 2 ? -1 : 1)); g.globalAlpha = .8; g.strokeStyle = ['#7a4aff', '#c08aff', '#ffffff'][i]; g.lineWidth = 3 - i; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(0, 0, 22 - i * 6, q * TAU / 3, q * TAU / 3 + 1.4); g.stroke(); } } g.restore(); g.globalAlpha = 1; drawStrip(g, 'fx/aura', 25, Math.floor(T * 10) % 5, p.x, p.y - 10, { s: 1.5, a: .7 }); }
     const L = []; for (const o of W.objs) if (o.x < cx + vw && o.x + o.w > cx && o.y < cy + vh && o.y + o.h > cy) L.push([o.base, () => g.drawImage(IMG[o.img], o.sx, o.sy, o.w, o.h, o.x, o.y, o.w, o.h)]);
     if (this.farmPlots && this.farmPlots.length) for (const pl of this.farmPlots) { const st = this.S.farm[pl.key]; if (st && st.s === 'planted' && vis(pl.x, pl.y, 20)) L.push([pl.y + 2, () => { const sg = this.cropStage(st); g.drawImage(IMG['farm/crop_' + st.c + '_' + sg], pl.tx * TILE, pl.ty * TILE - 5); if (sg >= 2 && Math.floor(T * 1.4 + pl.tx) % 3 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, pl.x + 5, pl.ty * TILE - 8); else if (!st.wet && this.S.wx !== 'rain') { g.fillStyle = Math.sin(T * 5 + pl.tx * 1.7) > 0 ? '#7fd0ff' : '#2f7fc0'; g.fillRect(pl.x - 1, pl.ty * TILE - 9, 2, 4); } }]); }
+    for (const k in this.S.trees || {}) { const [mp, xy] = k.split(':'), [tx, ty] = xy.split(',').map(Number); if (mp !== this.S.map) continue; const x = tx * TILE + 8, y = ty * TILE + 16, t = this.S.trees[k], stg = this.treeStage(t); if (!vis(x, y, 22)) continue; L.push([y, () => { shadow(g, x, y); g.drawImage(IMG['farm/tree_' + t.k + '_' + stg], tx * TILE - 8, ty * TILE - 16); if (t.fruit > 0) { const im = IMG['item/' + TREES[t.k].fruit]; g.drawImage(im, 0, 0, 32, 32, Math.round(x - 7), Math.round(y - 42 + Math.sin(T * 4 + tx) * 1.5), 14, 14); } }]); }
+    if (this.farmPlots) for (const pl of this.farmPlots) { const st = this.S.farm[pl.key]; if (st && st.spr && vis(pl.x, pl.y, 20)) L.push([pl.y + 4, () => { g.globalAlpha = .95; g.drawImage(IMG['item/sprinkler'], 0, 0, 32, 32, pl.tx * TILE + 2, pl.ty * TILE - 10, 12, 12); g.globalAlpha = 1; }]); }
+    for (const w of this.wilds || []) if (vis(w.x, w.y)) L.push([w.y, () => { const bd = MOBS[w.kind] || {}, im = IMG[(bd.char ? 'char/' : 'mon/') + w.kind], s = Math.round(16 * (w.elite ? 1.4 : 1)), f = w.mv ? Math.floor(w.t * 7) % 4 : 0, y = w.y - (bd.ai === 'fly' ? 7 + Math.sin(w.t * 5) * 2 : 0); shadow(g, w.x, w.y, w.elite ? 1.4 : 1); if (w.elite) { g.globalAlpha = .5; drawStrip(g, 'fx/aura', 25, Math.floor(w.t * 10) % 5, w.x, y - 6, { s: 1.2 }); g.globalAlpha = 1; } g.drawImage(im, w.dir * 16, f * 16, 16, 16, Math.round(w.x - s / 2), Math.round(y - s + 3), s, s); if (w.aff >= w.need) drawStrip(g, 'fx/p_spark', 10, Math.floor(w.t * 9) % 7, w.x + 5, w.y - 20); }]);
     for (const p of W.pots) if (!p.broken && vis(p.x, p.y)) L.push([p.y, () => g.drawImage(IMG['tile/element'], 16, 0, 16, 16, p.x - 8, p.y - 13, 16, 16)]);
     for (const n of W.nodes) if (!n.gone && vis(n.x, n.y)) L.push([n.y, () => { const o = n.sh > 0 ? Math.round(rand(-1, 1)) : 0, im = IMG['item/' + n.kind]; shadow(g, n.x, n.y); if (n.kind === 'ore') { const t = W.def.oreT || [5, 14]; g.drawImage(IMG['tile/nature'], t[0] * 16, t[1] * 16, 16, 16, n.x - 8 + o, n.y - 14, 16, 16); } else g.drawImage(im, n.x - (im.width >> 1) + o, n.y - im.height + 2); if (Math.floor(T * 1.4 + n.x) % 4 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, n.x + 4, n.y - 11); }]);
     for (const c of W.chests) if (vis(c.x, c.y)) L.push([c.y, () => { shadow(g, c.x, c.y); g.drawImage(IMG['item/chest'], this.S.chests[c.id] ? 16 : 0, 0, 16, 16, c.x - 8, c.y - 14, 16, 16); if (!this.S.chests[c.id] && Math.floor(T * 1.2) % 3 === 0) drawStrip(g, 'fx/p_spark', 10, Math.floor(T * 9) % 7, c.x + 5, c.y - 13); }]);
@@ -368,6 +490,7 @@ const G = {
     if (this.beast && vis(this.beast.x, this.beast.y)) { const b = this.beast, bd = MOBS[b.kind] || {}; L.push([b.y, () => { const im = IMG[(bd.char ? 'char/' : 'mon/') + b.kind], s = Math.round(16 * (b.elite ? 1.5 : 1)), f = b.mv ? Math.floor(b.t * 7) % 4 : 0, y = b.y - (bd.ai === 'fly' ? 7 + Math.sin(b.t * 5) * 2 : 0); shadow(g, b.x, b.y, b.elite ? 1.5 : 1); g.drawImage(im, b.dir * 16, f * 16, 16, 16, Math.round(b.x - s / 2), Math.round(y - s + 3), s, s); }]); } if (this.boss) L.push([this.boss.y + (this.boss.id === 'dragon' ? 40 : 0), () => this.boss.draw(g)]); L.push([P.y, () => P.draw(g)]);
     for (const [x, y] of W.gates || []) if (W.gate[W.i(x, y)]) L.push([y * TILE + 12, () => drawStrip(g, 'fx/rockspike', 54, 5, x * TILE + 8, y * TILE, { s: .55 })]);
     for (const d of this.drops) L.push([d.y, () => { shadow(g, d.x, d.y, .7); const y = d.y - 5 - d.z - Math.sin(T * 4 + d.x) * 1.2; if (d.id === 'coin') drawStrip(g, 'item/coin', 10, Math.floor(T * 8 + d.x) % 4, d.x, y); else { const im = IMG['item/' + ((ITEMS[d.id] || {}).icon || d.id)]; g.drawImage(im, Math.round(d.x - im.width / 2), Math.round(y - im.height / 2)); } }]);
+    if (this.autoTgt && !this.autoTgt.dead && vis(this.autoTgt.x, this.autoTgt.y)) { const t2 = this.autoTgt, yy = t2.y - 30 + Math.sin(T * 6) * 2; g.fillStyle = '#ff5a4a'; g.beginPath(); g.moveTo(t2.x - 4, yy); g.lineTo(t2.x + 4, yy); g.lineTo(t2.x, yy + 6); g.fill(); }
     L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1](); for (const b of this.beams) Vfx.drawBeam(g, b, T); for (const s of this.shots) if (s.kind === 'dragon' || vis(s.x, s.y, 40)) s.draw(g); for (const f of this.fxs) if (!f.ground) drawFx(f); Vfx.render(g, false);
     for (const p of this.parts) { if (p.k === 'dustp') { g.globalAlpha = .4 * (1 - p.t / p.l); g.fillStyle = '#fff'; g.fillRect(Math.round(p.x - 1), Math.round(p.y - 1), 2, 2); g.globalAlpha = 1; } else drawStrip(g, 'fx/p_' + p.k, PART[p.k][0], (p.f + Math.floor(p.t * 10)) % PART[p.k][1], p.x, p.y, { a: Math.min(1, (p.l - p.t) * 4) }); }
     for (const e of this.emotes) g.drawImage(IMG['ui/' + e.k], Math.round(e.e.x - 7), Math.round(e.e.y - 28 * (e.e.s || 1) - Math.min(4, e.t * 30))); if (this.near) { const n = this.near.o, y = n.y - (this.near.kind === 'npc' ? 34 : 24) + Math.sin(T * 6) * 1.5; if (this.near.kind !== 'npc' || !n.mark) { g.fillStyle = '#0b1a1f'; g.beginPath(); g.moveTo(n.x - 5, y - 1); g.lineTo(n.x + 5, y - 1); g.lineTo(n.x, y + 6); g.fill(); g.fillStyle = '#ffe08a'; g.beginPath(); g.moveTo(n.x - 3, y); g.lineTo(n.x + 3, y); g.lineTo(n.x, y + 4); g.fill(); } }
@@ -375,7 +498,7 @@ const G = {
     if (this.flash > 0) { g.globalAlpha = Math.min(.4, this.flash * 3); g.fillStyle = '#fff'; g.fillRect(0, 0, vw, vh); g.globalAlpha = 1; } if (this.red > 0 || this.S.hp < this.st.hp * .25) { const a = Math.max(this.red || 0, .16 + Math.sin(T * 6) * .06), q = g.createRadialGradient(vw / 2, vh / 2, vh * .35, vw / 2, vh / 2, vw * .62); q.addColorStop(0, 'rgba(200,30,30,0)'); q.addColorStop(1, `rgba(200,30,30,${a * 1.1})`); g.fillStyle = q; g.fillRect(0, 0, vw, vh); }
     const m = this.m, s = this.sc; m.imageSmoothingEnabled = false; m.drawImage(this.lo, 0, 0, vw * s, vh * s);
     m.textAlign = 'center'; m.lineJoin = 'round'; const put = (t, x, y, c, z, a = 1) => { m.globalAlpha = a; m.font = `700 ${Math.round(z * s)}px Handjet`; m.lineWidth = Math.max(2, s * 1.6); m.strokeStyle = '#0b1a1f'; m.strokeText(t, x, y); m.fillStyle = c; m.fillText(t, x, y); m.globalAlpha = 1; };
-    for (const n of this.npcs) if (dist(n, P) < 60) put(n.name, (n.x - cx) * s, (n.y - cy + 10) * s, '#ffe08a', 9); for (const q of this.mobs) if (q.elite && vis(q.x, q.y)) put(`${AFFIX[q.affix][0]} ${q.d.name}`, (q.x - cx) * s, (q.y - cy + 10) * s, AFFIX[q.affix][1], 8); for (const p of this.portals) if (vis(p.x, p.y)) put(p.name, (p.x - cx) * s, (p.y - cy + 26) * s, '#d9baff', 9); for (const t of this.texts) { const k = t.t / .9; put(t.s, (t.x - cx) * s, (t.y - cy - 16 * (1 - (1 - k) * (1 - k))) * s, t.c, 11 * t.k * (t.t < .08 ? .7 + t.t * 6 : 1), k > .7 ? (1 - k) / .3 : 1); }
+    for (const n of this.npcs) if (dist(n, P) < 60) put(n.name, (n.x - cx) * s, (n.y - cy + 10) * s, '#ffe08a', 9); for (const q of this.mobs) if (q.elite && vis(q.x, q.y)) put(`${AFFIX[q.affix][0]} ${q.d.name}`, (q.x - cx) * s, (q.y - cy + 10) * s, AFFIX[q.affix][1], 8); for (const p of this.portals) if (vis(p.x, p.y)) put(p.name, (p.x - cx) * s, (p.y - cy + 26) * s, '#d9baff', 9); for (const w of this.wilds || []) if (dist(w, P) < 72 && vis(w.x, w.y)) put(`${MOBS[w.kind].name}${w.elite ? ' · Tinh anh' : ''} ${w.aff}/${w.need}`, (w.x - cx) * s, (w.y - cy + 10) * s, w.aff >= w.need ? '#ffb3d9' : '#ffe08a', 8); for (const t of this.texts) { const k = t.t / .9; put(t.s, (t.x - cx) * s, (t.y - cy - 16 * (1 - (1 - k) * (1 - k))) * s, t.c, 11 * t.k * (t.t < .08 ? .7 + t.t * 6 : 1), k > .7 ? (1 - k) / .3 : 1); }
     if (this.combo > 4 && this.comboT > 0) { const X = this.cv.width - 44 * s, Y = this.cv.height * .44, pop = this.comboT > 2.5 ? 1.25 : 1; put(this.combo, X, Y, this.combo > 40 ? '#ff7a3a' : this.combo > 18 ? '#ffd84d' : '#fff', 20 * pop, Math.min(1, this.comboT * 2)); put('liên kích', X, Y + 10 * s, '#b9e4ff', 8, Math.min(1, this.comboT * 2)); }
     if (this.fade > 0) { m.globalAlpha = this.fade; m.fillStyle = '#071318'; m.fillRect(0, 0, this.cv.width, this.cv.height); m.globalAlpha = 1; }
   },
