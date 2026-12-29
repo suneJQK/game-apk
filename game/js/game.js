@@ -33,7 +33,7 @@ const G = {
     S.coin = 1000000; S.fury = 100;
     for (const id in ITEMS) { const it = ITEMS[id]; if (it.type === 'key') continue; S.inv[id] = ['weapon', 'armor', 'gem', 'outfit', 'back'].includes(it.type) ? 1 : 99; }
     S.inv.ore = 999; S.inv.herb = 999; S.inv.core = 999; S.inv.silk = 999;
-    const bestOf = (type, f) => { let b = null, bv = -1; for (const id in ITEMS) { const it = ITEMS[id]; if (it.type !== type) continue; const v = f(it); if (v > bv) { bv = v; b = id; } } return b; };
+    const bestOf = (type, f) => { let b = null, bv = -1; for (const id in ITEMS) { const it = ITEMS[id]; if (it.type !== type || (it.only && it.only !== hero)) continue; const v = f(it); if (v > bv) { bv = v; b = id; } } return b; };
     S.eq.weapon = bestOf('weapon', it => it.atk || 0);
     S.eq.armor = bestOf('armor', it => (it.def || 0) * 2 + (it.hp || 0) * .1);
     S.eq.gem = bestOf('gem', it => (it.atk || 0) * 2 + (it.def || 0) + (it.hp || 0) * .1);
@@ -47,7 +47,7 @@ const G = {
     S.tower = 50;
     S.flags.intro = 1; S.flags.end = 1;
     S.day = 30; S.clock = 480; S.wx = 'sunny';
-    S.beasts = [{ kind: 'Bamboo', lvl: 18 }, { kind: 'Racoon', lvl: 14 }, { kind: 'GoldRacoon', lvl: 22, elite: 1 }];
+    S.beasts = Object.keys(MOBS).map(k => ({ kind: k, lvl: 30, exp: 0, elite: Object.values(BEAST_EVO).some(e => e.to === k) ? 1 : 0, affix: null }));
     S.beastActive = 0; S.farmLvl = 3; S.greenhouse = 1;
     const sp = getWorld('village').farmSpots;
     sp.slice(0, 3).forEach((p, i) => S.farm[p.key] = { s: 'planted', c: ['wheat', 'carrot', 'pumpkin'][i], g: 99, wet: 1 });
@@ -79,7 +79,7 @@ const G = {
     const S = this.S; if (id === 'coin') { S.coin += n; if (!quiet) UI.toast(`+${n} linh thạch`, 'item/coin'); Sound.sfx('gold', .6); return; }
     S.inv[id] = (S.inv[id] || 0) + n; const it = ITEMS[id]; if (!quiet) UI.toast(`${it.name}${n > 1 ? ' ×' + n : ''}`, ['outfit', 'back'].includes(it.type) ? null : 'item/' + (it.icon || id));
     if (['outfit', 'back'].includes(it.type) && !S.eq[it.type]) { S.eq[it.type] = id; this.calc(); }
-    if (['weapon', 'armor', 'gem'].includes(it.type)) { const cur = S.eq[it.type], v = i => i ? (ITEMS[i].atk || 0) + (ITEMS[i].def || 0) : -1; if (it.type === 'gem' ? !cur : v(id) > v(cur) && !(S.enh[cur] >= 4)) { S.eq[it.type] = id; this.calc(); if (!quiet) UI.toast('Đã trang bị ' + it.name); } }
+    if (it.only && it.only !== S.hero) { if (!quiet) UI.toast(it.name + ' chỉ dành cho ' + HEROES.find(q => q.id === it.only).name); } else if (['weapon', 'armor', 'gem'].includes(it.type)) { const cur = S.eq[it.type], v = i => i ? (ITEMS[i].atk || 0) + (ITEMS[i].def || 0) : -1; if (it.type === 'gem' ? !cur : v(id) > v(cur) && !(S.enh[cur] >= 4)) { S.eq[it.type] = id; this.calc(); if (!quiet) UI.toast('Đã trang bị ' + it.name); } }
     if (it.type === 'mat' || it.type === 'key') this.checkSide();
   },
   take(id, n = 1) { const S = this.S; if ((S.inv[id] || 0) < n) return false; S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; return true; },
@@ -161,7 +161,7 @@ const G = {
     if ((m.d.split && !m.small) || m.affix === 'twin') for (const s of [-1, 1]) { const q = new Mob(m.type, m.lvl, m.room, false, true); q.x = m.x + s * 8; q.y = m.y; if (this.W.hitBox(q.x, q.y)) q.x = m.x; q.hx = m.hx; q.hy = m.hy; q.angry = true; q.summoned = true; q.kx = s * 90; q.cd = .8; this.mobs.push(q); }
     if (m.d.drop && !m.small && Math.random() < .6) this.drop(m.d.drop, m.x, m.y); this.gainExp(m.exp); this.text(m.x, m.y - 24, `+${Math.round(m.exp)} tu vi`, '#b9e4ff', .75); const ab = this.S.beasts && this.S.beasts[this.S.beastActive]; if (ab) this.gainBeastExp(Math.max(1, Math.round(m.exp * .35)));
     const n = Math.min(4, 1 + (m.coin / 6 | 0)); for (let k = 0; k < n; k++) this.drop('coin', m.x, m.y, Math.max(1, Math.round(m.coin / n * rand(.7, 1.3)))); if (Math.random() < .14) this.drop('heart', m.x, m.y); if (Math.random() < .22 || m.elite) this.drop('core', m.x, m.y); if (m.elite) { this.drop('ore', m.x, m.y, 2); if (Math.random() < .5) this.drop('hp', m.x, m.y); }
-    if (m.affix && !m.small) { const bk = ['book_sao', 'book_bang', 'book_huyet', 'book_thuy', 'book_moc'].filter(q => !this.S.skills[ITEMS[q].teach]); if (bk.length && Math.random() < (m.elite ? .35 : .2)) { const bq = pick(bk); this.drop(bq, m.x, m.y); UI.toast('Dị biến ' + AFFIX[m.affix][0] + ' rơi ' + ITEMS[bq].name + '!', 'item/' + bq); } else if (Math.random() < .28) this.drop(pick(['g_void', 'g_star', 'g_red', 'g_bao', 'g_blood', 'g_thunder', 'g_skill', 'g_earth']), m.x, m.y); }
+    if (m.affix && !m.small) { const bk = ['book_sao', 'book_bang', 'book_huyet', 'book_thuy', 'book_moc'].filter(q => !this.S.skills[ITEMS[q].teach]); if (bk.length && Math.random() < (m.elite ? .35 : .2)) { const bq = pick(bk); this.drop(bq, m.x, m.y); UI.toast('Dị biến ' + AFFIX[m.affix][0] + ' rơi ' + ITEMS[bq].name + '!', 'item/' + bq); } else if (Math.random() < .28) this.drop(pick(['g_void', 'g_star', 'g_red', 'g_bao', 'g_blood', 'g_thunder', 'g_skill', 'g_earth']), m.x, m.y); if (Math.random() < .07) { const hw = HERO_WEAPONS[this.S.hero] || []; if (hw.length) this.drop(pick(hw), m.x, m.y); } }
     if (!m.summoned && !m.noRespawn) this.dead.push({ m, t: 45 }); if (!m.small) this.onKill(m.type);
   },
   bossDown(b) {

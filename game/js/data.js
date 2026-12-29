@@ -35,6 +35,12 @@ const ITEMS = {
   w_thunder2: { name: 'Lôi Ngục Kiếm', type: 'weapon', atk: 102, reach: 30, cd: .26, el: 'thunder', hand: 'tengu', chain: .18, price: 5800, desc: 'Kiếm giam giữ lôi ngục. Đòn đánh dễ giật lan sang địch xung quanh.' },
   w_mystic: { name: 'Vô Cực Tiên Kiếm', type: 'weapon', atk: 90, reach: 30, cd: .26, hand: 'big', skillp: .15, cdred: .12, price: 5400, desc: 'Tiên kiếm vô cực, công pháp uy lực hơn và hồi chiêu nhanh hơn.' },
   w_flame2: { name: 'Xích Diệm Kiếm', type: 'weapon', atk: 94, reach: 29, cd: .26, el: 'fire', hand: 'katana', burnc: .18, price: 4800, desc: 'Kiếm đỏ rực, chém trúng dễ thiêu đốt yêu quái.' },
+  w_sam1: { name: 'Thanh Vân Kiếm', type: 'weapon', atk: 98, reach: 30, cd: .25, hand: 'katana', only: 'SamuraiBlue', crit: .06, cdred: .06, price: 5200, desc: 'Kiếm trấn môn Thanh Vân, chỉ truyền cho Kiếm Tu. Đánh nhanh, dễ chí mạng.' },
+  w_sam2: { name: 'Thiên Kiếm', type: 'weapon', atk: 112, reach: 33, cd: .27, el: 'thunder', hand: 'tengu', only: 'SamuraiBlue', chain: .12, critdmg: .3, price: 6500, desc: 'Thiên Kiếm thất truyền, chỉ Kiếm Tu mới ngự được. Lôi khí vờn quanh lưỡi kiếm.' },
+  w_sor1: { name: 'Hồ Ly Trượng', type: 'weapon', atk: 94, reach: 32, cd: .25, el: 'fire', hand: 'wand', only: 'SorcererBlack', burnc: .15, skillp: .15, price: 5200, desc: 'Trượng hồ ly ngàn năm, chỉ dành cho Yêu Nữ. Hỏa khí nồng đậm, chiêu pháp thêm uy lực.' },
+  w_sor2: { name: 'Hắc Hồ Phiến', type: 'weapon', atk: 88, reach: 30, cd: .23, el: 'dark', hand: 'wand', only: 'SorcererBlack', leech: .02, skillp: .2, cdred: .08, price: 5800, desc: 'Phiến hắc hồ phe phẩy yêu khí, chiêu pháp liên miên không dứt.' },
+  w_mon1: { name: 'Kim Cang Quyền Sáo', type: 'weapon', atk: 100, reach: 26, cd: .24, el: 'gold', hand: 'sai', only: 'Monk2', def2atk: .12, crit: .03, price: 5400, desc: 'Quyền sáo đúc từ kim cang thạch, chỉ Thể Tu mới đeo nổi. Cứng như thép, nặng như núi.' },
+  w_mon2: { name: 'Phá Địa Chuỳ', type: 'weapon', atk: 118, reach: 30, cd: .36, el: 'fire', hand: 'hammer', only: 'Monk2', burnc: .1, price: 6000, desc: 'Chuỳ phá địa khai sơn, chỉ Thể Tu mới vung được. Một chùy động địa.' },
 
   a_cloth: { name: 'Hộ Thân Phù', type: 'armor', def: 3, price: 40, desc: 'Lá bùa bình an.' },
   a_wood: { name: 'Mộc Linh Phù', type: 'armor', def: 7, hp: 20, price: 180, desc: 'Linh khí của rừng trúc che chở.' },
@@ -122,10 +128,10 @@ const ENHANCE_MAX = 10;
 const enhCost = n => ({ coin: Math.round(35 * Math.pow(n + 1, 1.8)), ore: 1 + Math.floor((n + 1) / 2) });
 
 const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'a_bingh', 'g_green', 'g_yellow', 'g_purple', 'g_thunder', 'beast_orb'];
-const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'w_frost2', 'a_earth', 'ore'];
+const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'w_frost2', 'w_sam1', 'w_sam2', 'w_mon1', 'w_mon2', 'a_earth', 'ore'];
 const SHOP_SILK = ['o_bamboo', 'o_crane'];
-const SHOP_TRADE = ['w_axe', 'w_blood', 'w_flame2', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'g_skill', 'a_fire'];
-const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3', w_frost2: 'tengu', a_bingh: 'tengu', a_earth: 'samurai', w_blood: 'flame', g_skill: 'flame', a_robe: 'cyclop', w_mystic: 'cyclop', g_thunder: 'tengu' };   // mốc cốt truyện để mở bán
+const SHOP_TRADE = ['w_axe', 'w_blood', 'w_flame2', 'w_sor1', 'w_sor2', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'g_skill', 'a_fire'];
+const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3', w_frost2: 'tengu', a_bingh: 'tengu', a_earth: 'samurai', w_blood: 'flame', g_skill: 'flame', a_robe: 'cyclop', w_mystic: 'cyclop', g_thunder: 'tengu', w_sam2: 'cyclop', w_mon2: 'cyclop' };   // mốc cốt truyện để mở bán
 const CROPS = {   // cây trồng: days = số ngày phải có nước mới chín; yield = [ít nhất, nhiều nhất] nông sản khi thu hoạch
   wheat: { name: 'Lúa mì', days: 2, seed: 12, price: 30, yield: [2, 3] },
   carrot: { name: 'Cà rốt', days: 2, seed: 16, price: 40, yield: [2, 3] },
@@ -281,6 +287,7 @@ const mobStat = (t, l) => ({ hp: Math.round((22 + 12 * l + 1.15 * l * l) * MOBS[
 // Tinh anh mang một dị năng ngẫu nhiên
 const AFFIX = { swift: ['Thần Tốc', '#7fe0ff'], stone: ['Kim Thân', '#ffd36a'], flame: ['Liệt Diễm', '#ff7a3a'], frost: ['Hàn Sương', '#8fd8ff'], twin: ['Phân Ảnh', '#d79aff'], blood: ['Huyết Cuồng', '#ff5a7a'], venom: ['Độc Vụ', '#8aff5a'], giant: ['Khổng Thể', '#ffb36a'] };
 const SETS = { star: { atk: 1.1, hp: 1.08, mp: 1.1 }, frost: { atk: 1.03 }, blood: { atk: 1.05, leech: .04 } };
+const HERO_WEAPONS = { SamuraiBlue: ['w_sam1', 'w_sam2'], SorcererBlack: ['w_sor1', 'w_sor2'], Monk2: ['w_mon1', 'w_mon2'] };
 // Chuyên tu: từ cấp 20 chọn một hướng phát triển riêng cho nhân vật (đổi hướng tốn linh thạch)
 const SPECS = {
   SamuraiBlue: [
