@@ -56,6 +56,22 @@ const CAST = {
     P.poseT = .35; Sound.sfx('magic'); Sound.sfx('spirit', .6); const x = P.x, y = P.y; Vfx.rune(x, y, 30, '#c09aff', .6); G.shake(3); G.fx('px_fox', x, y - 4, { s: 1.3 });
     for (let w = 1; w <= 3; w++) G.later(w * .12, () => { const R = 34 + w * 24 + l * 3; Sound.sfx('magic', .35, .8 + w * .15); Vfx.ring(x, y, R, '#c09aff', { dur: .4, w: 5 }); for (const m of around(x, y, R)) if (!m.dead) G.hit(m, mul * .55, { stun: 1 + w * .3 + l * .12, el: 'dark' }); });
   },
+  saobang(P, mul, l) {
+    P.poseT = .45; Sound.sfx('magic2'); Sound.sfx('alert', .4, .7); Vfx.rune(P.x, P.y, 36 + l * 2, '#ffb36a', .9, P); G.shake(5);
+    const T = P.target(230), cx = T ? T.x : P.x + Math.cos(P.ang) * 120, cy = T ? T.y : P.y + Math.sin(P.ang) * 110, N = 3 + l;
+    for (let i = 0; i < N; i++) G.later(i * .16, () => { const foes = around(cx, cy, 130), m = foes.length ? pick(foes) : null, x = m ? m.x + rand(-8, 8) : cx + rand(-40, 40), y = m ? m.y : cy + rand(-26, 26); Sound.sfx('boom', .5); G.shake(4); G.fx('explosion', x, y - 8, { s: 1.3 }); Vfx.ring(x, y, 46, '#ff9a3a', { w: 6, dur: .4 }); G.fx('px_punch', x, y - 6, { s: 1.1 }); for (const q of around(x, y, 52)) if (!q.dead) G.hit(q, mul, { kb: 200, ang: away(q, x, y), el: 'fire' }); });
+  },
+  bangvu(P, mul, l) {
+    P.poseT = .4; Sound.sfx('magic'); Sound.sfx('spirit', .5, 1.2); const x = P.x, y = P.y; Vfx.rune(x, y, 34 + l * 2, '#a8e8ff', .8, P);
+    const W = 2 + (l >= 4 ? 1 : 0) + (l >= 6 ? 1 : 0);
+    for (let w = 1; w <= W; w++) G.later(w * .14, () => { const R = w * (30 + l * 3), nn = 5 + w * 3 + l; Sound.sfx('magic', .4, .8 + w * .15); Vfx.ring(x, y, R, '#7fd8ff', { dur: .45, w: 5 }); G.shake(2); for (let i = 0; i < nn; i++) { const a = (i + w * .3) / nn * TAU; G.fx('iceb', x + Math.cos(a) * R, y - 8 + Math.sin(a) * R * .78, { s: .8 + w * .08, delay: rand(0, .05) }); } for (const m of around(x, y, R + 12)) if (!m.dead && !(m.bangId === P.castN)) { m.bangId = P.castN; G.hit(m, mul * .72, { slowHit: 1.8 + l * .3, stun: w === W ? 1.2 + l * .15 : 0, freeze: w === W, el: 'ice' }); } });
+  },
+  huyetnguyen(P, mul, l) {
+    P.poseT = .35; Sound.sfx('magic', .6, .6); Sound.sfx('power', .5, .8); const x = P.x, y = P.y, R = 96 + l * 8; Vfx.ring(x, y, R, '#ff3a5a', { w: 7, dur: .5 }); Vfx.rune(x, y, 34, '#ff5a7a', .7, P); G.shake(4);
+    let healed = 0; for (const m of around(x, y, R)) if (!m.dead) { Vfx.lightning(x, y - 8, m.x, m.y - 6, '#ff7a9a', .25, 2); G.hit(m, mul, { el: 'dark', kb: 120, ang: away(m, x, y) }); healed += Math.round(G.st.hp * .012 + l * 2); }
+    healed = Math.min(G.st.hp * (.06 + l * .012), healed); if (healed > 0) { G.S.hp = Math.min(G.st.hp, G.S.hp + healed); G.text(P.x, P.y - 24, '+' + healed, '#ff8aa8', 1.15); }
+    G.fx('spark', P.x, P.y - 8, { s: 1.3 });
+  },
   quyen(P, mul, l) {
     const a = P.aim(120); P.poseT = .25; P.atkT = P.atkDur = .22; P.atkA = a; Sound.sfx('boom2', .7); Sound.sfx('impact', .6); G.shake(5);
     const x = P.x + Math.cos(a) * 34, y = P.y + Math.sin(a) * 30;

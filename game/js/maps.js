@@ -7,7 +7,7 @@ const N = (x, y, w, h) => ['tile/nature', x, y, w, h], H = (x, y, w, h) => ['til
 
 // tex: bộ gạch nền, nat: bảng màu cây đá, grade: lớp màu [màu, độ đậm], day: có ngày đêm, rays: tia nắng, dark: độ tối
 // portals: cổng dịch chuyển, boss: chỉ mở sau khi hạ trùm đó. pin: vị trí trên bản đồ thế giới (%)
-const REGIONS = ['village', 'farm', 'forest', 'maple', 'swamp', 'snow', 'icecave', 'desert', 'volcano', 'ruins', 'nether'];
+const REGIONS = ['village', 'farm', 'forest', 'maple', 'swamp', 'snow', 'icecave', 'desert', 'volcano', 'ruins', 'nether', 'star'];
 const MAPS = {
   village: {
     name: 'Thanh Vân Thôn', music: 'village', pin: [49, 45], day: true, lv: 'An toàn', seed: 11, w: 50, h: 40, floor: [0, 7], water: [0, 6], weather: 'pink', mini: '#a9b83a',
@@ -15,8 +15,8 @@ const MAPS = {
     river: [[37, 0], [36, 9], [38, 20], [36, 30], [38, 39]], bridges: [[35, 19, 7, 2]],
     big: [N(4, 2, 4, 3), N(4, 2, 4, 3), N(0, 2, 4, 3), N(12, 2, 4, 3)], mid: [N(0, 0, 2, 2), N(14, 0, 2, 2), N(2, 0, 2, 2)], small: [N(0, 10, 1, 1), N(1, 10, 1, 1), N(8, 10, 1, 1)],
     trees: [N(0, 18, 3, 3), N(3, 18, 3, 3)], rocks: [N(4, 8, 1, 1)], decor: [N(0, 11, 1, 1), N(3, 11, 1, 1), N(6, 11, 1, 1), N(1, 11, 1, 1)], scatter: 5,
-    shrine: [25, 17], spawn: { start: [24, 22], shrine: [26, 20], forest: [2, 20], snow: [24, 3], desert: [47, 20], ruins: [24, 37], farm: [2, 3] },
-    exits: [{ to: 'farm', x: 0, y: 2, w: 1, h: 3, at: 'village' }, { to: 'forest', x: 0, y: 17, w: 1, h: 7, at: 'village' }, { to: 'snow', x: 21, y: 0, w: 7, h: 1, at: 'village', need: 'spirit' }, { to: 'desert', x: 49, y: 17, w: 1, h: 7, at: 'village', need: 'samurai' }, { to: 'ruins', x: 21, y: 39, w: 7, h: 1, at: 'village', need: 'tengu' }],
+    shrine: [25, 17], spawn: { start: [24, 22], shrine: [26, 20], forest: [2, 20], snow: [24, 3], desert: [47, 20], ruins: [24, 37], farm: [2, 3], star: [44, 37] },
+    exits: [{ to: 'farm', x: 0, y: 2, w: 1, h: 3, at: 'village' }, { to: 'forest', x: 0, y: 17, w: 1, h: 7, at: 'village' }, { to: 'snow', x: 21, y: 0, w: 7, h: 1, at: 'village', need: 'spirit' }, { to: 'desert', x: 49, y: 17, w: 1, h: 7, at: 'village', need: 'samurai' }, { to: 'ruins', x: 21, y: 39, w: 7, h: 1, at: 'village', need: 'tengu' }, { to: 'star', x: 41, y: 39, w: 7, h: 1, at: 'village', need: 'cyclop' }],
     build: [
       { t: H(25, 7, 4, 3), x: 18, y: 8, h2: H(25, 12, 4, 2) }, { t: H(19, 0, 4, 3), x: 10, y: 13 }, { t: H(16, 0, 3, 3), x: 30, y: 13 },
       { t: H(12, 0, 4, 3), x: 12, y: 24 }, { t: H(0, 0, 4, 3), x: 29, y: 24 }, { t: H(8, 0, 4, 3), x: 17, y: 27 }, { t: H(25, 14, 4, 5), x: 28, y: 6 },
@@ -251,6 +251,18 @@ const MAPS = {
     shrine: [28, 6], spawn: { ruins: [33, 9], shrine: [29, 9], sky: [33, 47] }, exits: [], portals: [{ to: 'ruins', at: 'nether', x: 33, y: 6 }, { to: 'sky', at: 'nether', x: 33, y: 51, boss: 'cyclop' }],
     mobs: [['HeartGreen', 22, 0, 3], ['LanternGreen', 22, 1, 4], ['DemonRed', 22, 1, 4], ['KappaRed', 23, 2, 4], ['HeartGreen', 23, 2, 3], ['LanternRed', 23, 3, 3], ['DemonRed', 24, 3, 4], ['Dragon', 24, 4, 4], ['KappaRed', 24, 4, 3], ['Cyclope2', 25, 5, 3], ['LanternGreen', 25, 5, 3]],
     herbs: 4, ores: 9, chests: [[10, 17, { coin: 1200, exp: 1 }], [56, 13, { hp2: 4, core: 6 }], [36, 41, { ore: 8 }]],
+  },
+  star: {
+    name: 'Tinh Sa Đảo', seal: 26, music: 'nether', pin: [84, 48], lv: 'Cấp 26-30', oreT: [4, 18], seed: 313, w: 62, h: 54, tex: 'tile/floorx', nat: 'tile/nature_n', floor: [0, 7], water: [11, 7, 'tile/floorx'], lava: '#c09aff', weather: 'spark', dark: .42, flies: '#d9baff', grade: ['#6a3aa0', .16], mini: '#9a86d9',
+    rooms: [[31, 7, 8, 5], [13, 16, 8, 5], [42, 16, 8, 5], [21, 29, 8, 5], [40, 29, 8, 5], [31, 42, 9, 5]], boss: ['dragon', 31, 48, 10, 5],
+    links: [[31, 7, 13, 16], [31, 7, 42, 16], [13, 16, 21, 29], [42, 16, 40, 29], [21, 29, 40, 29], [21, 29, 31, 42], [40, 29, 31, 42], [31, 42, 31, 48]],
+    ponds: [[11, 13, 3, 1.8], [51, 18, 3, 1.8], [24, 32, 2.4, 1.6], [45, 32, 2.4, 1.6], [31, 34, 2.6, 1.6]],
+    big: [N(0, 5, 4, 3), N(17, 14, 4, 3), N(16, 5, 4, 3), N(0, 5, 4, 3)], mid: [N(4, 0, 2, 2), N(15, 14, 2, 2), N(0, 8, 2, 2)], small: [N(17, 17, 1, 1), N(18, 17, 1, 1), N(2, 14, 1, 1)],
+    trees: [N(4, 0, 2, 2), N(2, 14, 1, 1), N(2, 16, 1, 1), H(0, 19, 1, 3), H(6, 19, 2, 2)], rocks: [E(4, 2), E(5, 2), E(3, 2), N(2, 15, 1, 1)], decor: [N(4, 9, 1, 1), N(5, 9, 1, 1)], scatter: 34,
+    build: [{ t: H(29, 20, 3, 3), x: 35, y: 4, posts: true }, { t: H(1, 19, 2, 3), x: 23, y: 46 }, { t: H(1, 19, 2, 3), x: 40, y: 46 }],
+    shrine: [27, 6], spawn: { village: [31, 9], shrine: [28, 9] }, exits: [{ to: 'village', x: 28, y: 0, w: 7, h: 1, at: 'star' }], portals: [{ to: 'sky', at: 'star', x: 31, y: 49, boss: 'dragon' }],
+    mobs: [['Dragon', 26, 0, 3], ['HeartGreen', 26, 1, 4], ['Cyclope2', 27, 1, 3], ['DemonRed', 27, 2, 4], ['LanternRed', 28, 3, 3], ['Dragon', 28, 2, 3], ['Beast2', 29, 4, 3], ['Cyclope2', 29, 5, 3], ['DemonRed', 30, 5, 3], ['HeartGreen', 27, 4, 4]],
+    herbs: 4, ores: 10, chests: [[10, 17, { w_dragon: 1 }], [52, 14, { g_void: 1, core: 6 }], [36, 44, { book_huyet: 1, coin: 2000 }]],
   },
   sky: {
     name: 'Cửu Thiên Môn', music: 'ruins', pin: [50, 7], lv: 'Cấp 28', seed: 97, w: 36, h: 30, sky: ['#2b4a7a', '#5b8fb8', '#9fcbd8'], weather: 'spark', mini: '#bfe0ea',

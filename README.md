@@ -1,6 +1,6 @@
 # game-apk
 
-- `game/`: **Bát Hoang Nông Trại**, game nông trại thế giới mở pixel nhìn từ trên xuống — trồng trọt, chăn nuôi (gà/bò/cừu/heo), cây ăn quả, máy tưới tự động, mở rộng ruộng và nhà kính, thu phục linh thú và yêu thú hoang dã (linh thú lên cấp, tiến hóa và học kỹ năng theo hệ), tự động đánh quái bằng phím G, ngày–đêm và thời tiết, cùng cốt truyện tu tiên sẵn có — màn hình tiêu đề có sẵn nút tạo tài khoản max cấp 45 đầy tài nguyên, chạy offline bằng HTML5. Không cần cài gì: `python3 -m http.server 8080 --directory game`.
+- `game/`: **Bát Hoang Nông Trại**, game nông trại thế giới mở pixel nhìn từ trên xuống — trồng trọt, chăn nuôi (gà/bò/cừu/heo), cây ăn quả, máy tưới tự động, mở rộng ruộng và nhà kính, thu phục linh thú và yêu thú hoang dã (linh thú lên cấp, tiến hóa và học kỹ năng theo hệ), quái dị biến mang tiềm năng riêng (Huyết Cuồng, Độc Vụ, Khổng Thể…) có thể rơi bí kíp tuyệt học và truyền dị tính cho linh thú, 3 tuyệt học bí kíp cho mọi nhân vật cùng đột phá công pháp tới tầng 7, bộ trang bị Tinh Hà và bản đồ endgame Tinh Sa Đảo, tự động đánh quái bằng phím G, ngày–đêm và thời tiết, cùng cốt truyện tu tiên sẵn có — màn hình tiêu đề có sẵn nút tạo tài khoản max cấp 45 đầy tài nguyên, chạy offline bằng HTML5. Không cần cài gì: `python3 -m http.server 8080 --directory game`.
 - `android/`: vỏ WebView và script đóng gói (`build.sh`) tạo ra `BatHoangLuc-Offline.apk`.
 - `BatHoangLuc.apk`: ứng dụng cũ, mở trang bathoangluc.online.
 
