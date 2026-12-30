@@ -59,7 +59,7 @@ class Player {
     this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; const fin = this.combo === 2; this.atkCd = w.cd * (fin ? 1.45 : 1); this.atkT = this.atkDur = Math.min(.24, w.cd); this.comboT = w.cd + .5; this.atkA = a;
     Sound.sfx(['slash', 'slash2', 'slash3'][this.combo], .55, rand(.95, 1.05)); const R = w.reach * (fin ? 1.2 : 1), px = this.x, py = this.y - 5;
     const el = w.el || 'none'; Vfx.arc(this, a, R + 5, el, this.combo === 1, fin ? .3 : .22, fin); if (fin) Vfx.ring(this.x, this.y, R + 12, ELEM[el][0], { w: 4, dur: .3 });
-    G.fx('pfx_sword-slash', px + Math.cos(a) * 10, py + Math.sin(a) * 8, { rot: a, s: fin ? 1.25 : 1, delay: .02 });
+    G.fx('pfx_sword-slash', px + Math.cos(a) * 10, py + Math.sin(a) * 8, { life: 0.8,  rot: a, s: fin ? 1.25 : 1, delay: .02});
     this.kx += Math.cos(a) * 70; this.ky += Math.sin(a) * 70; let hit = 0;
     for (const m of G.foes()) { const d = Math.hypot(m.x - this.x, (m.y - (m.cy || 4)) - py); if (d > R + (m.r || 7)) continue; if (!fin && d > 10 + (m.r || 7) * .5 && Math.abs(angDiff(Math.atan2(m.y - (m.cy || 4) - py, m.x - px), a)) > 1.25) continue; G.hit(m, fin ? 1.55 : 1, { kb: fin ? 190 : 90, ang: Math.atan2(m.y - this.y, m.x - this.x), el, melee: true }); hit++; }
     for (const p of G.W.pots) if (!p.broken && Math.hypot(p.x - px, p.y - 5 - py) < R + 5) { G.breakPot(p); }
