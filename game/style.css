@@ -157,3 +157,6 @@ button:focus-visible,.focus{outline:2px solid var(--moon);outline-offset:2px}
 .fseeds{display:grid;gap:6px;padding:2px 4px}
 .fseed{display:flex;align-items:center;gap:8px;text-align:left;justify-content:flex-start}
 .fseed img{width:28px;height:28px;image-rendering:pixelated}
+
+/* REBORN v15: nền màn hình tiêu đề mới */
+#title .bg,#title .bg:before{background-image:url(assets/art/reborn_bg.png);background-size:cover;background-position:center;image-rendering:auto}

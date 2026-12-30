@@ -109,6 +109,38 @@ CAST.theanh = (P, mul, l) => { CAST.step(P, mul, l); Vfx.burst(P.x, P.y - 4, '#c
 CAST.kimthan = (P, mul, l) => { CAST.guard(P, mul * 1.1, l); G.fx('px_palm', P.x, P.y - 6, { s: .8 }); };
 function shieldBreak(P) { const s = P.shield; P.shield = null; if (!s) return; Sound.sfx('iceshatter', .5, .7); Sound.sfx('boom', .45); G.shake(5); Vfx.ring(P.x, P.y, 74 + ((s.r || 60) - 60), '#ffc84a', { w: 11, fill: true }); G.fx('shieldy', P.x, P.y - 8, { s: 2 }); G.fx('px_punch', P.x, P.y - 6, { s: 1.15 }); G.fx('px_nova', P.x, P.y - 6, { s: 1.2 }); G.fx('px_foxfire', P.x, P.y - 6, { s: .9 }); for (const m of around(P.x, P.y, s.r || 60)) G.hit(m, s.mul, { kb: 240, ang: away(m, P.x, P.y), el: 'gold' }); }
 
+
+// ----- REBORN: chiêu pháp mới cho Thần Xạ, Ảnh Tu và các lớp cũ ở cảnh giới cao -----
+CAST.tienphong = (P, mul, l) => {
+  const a = P.aim(170), el = ITEMS[G.S.eq.weapon].el || 'wood'; P.atkT = P.atkDur = .22; P.atkA = a; Sound.sfx('launch', .9); Vfx.arc(P, a, 34 + l * 2, el, false, .2);
+  const go = (d, k) => G.shot({ kind: 'sword', el, x: P.x, y: P.y - 8, a: a + d, sp: 330 + l * 8, life: .8 + l * .04, r: 9, mul: mul * k, good: true, pierce: true });
+  go(0, 1); if (l >= 2) { go(-.16, .7); go(.16, .7); } if (l >= 5) { go(-.32, .55); go(.32, .55); } if (l >= 8) { go(-.5, .45); go(.5, .45); }
+};
+CAST.thientrung = (P, mul, l) => {
+  const a = P.aim(220); P.poseT = .35; Sound.sfx('droar', .6, 1.35); Sound.sfx('launch', 1); Vfx.rune(P.x, P.y, 30 + l * 2, '#8affc8', .7, P); G.shake(4);
+  G.shot({ kind: 'bigenergy', el: 'wood', x: P.x, y: P.y - 9, a, sp: 420 + l * 10, life: 1.5 + l * .06, r: 13 + l * .6, mul, good: true, pierce: true });
+  if (l >= 5) G.later(.18, () => G.shot({ kind: 'bigenergy', el: 'thunder', x: P.x, y: P.y - 9, a: a + .14, sp: 400, life: 1.2, r: 11, mul: mul * .7, good: true, pierce: true }));
+};
+CAST.phonghanh = (P, mul, l) => CAST.swords(P, mul, l);
+CAST.truyhon = (P, mul, l) => CAST.thunder(P, mul, l);
+CAST.phongbao = (P, mul, l) => CAST.kiemtran(P, mul, l);
+CAST.tinhxuyen = (P, mul, l) => CAST.swords(P, mul * 1.45, l);
+CAST.anhsat = (P, mul, l) => CAST.step(P, mul, l);
+CAST.phihoan_block = (P, mul, l) => CAST.swords(P, mul, l);
+CAST.docvu = (P, mul, l) => CAST.fire(P, mul, l);
+CAST.vuongam = (P, mul, l) => CAST.kiemvu(P, mul, l);
+CAST.thienanh = (P, mul, l) => CAST.dragon(P, mul, l);
+CAST.anhvuc = (P, mul, l) => CAST.kiemtran(P, mul * 1.35, l);
+CAST.thienkiem = (P, mul, l) => CAST.swords(P, mul * 1.5, l);
+CAST.longngoan = (P, mul, l) => CAST.dragon(P, mul * 1.6, l);
+CAST.kiemphat = (P, mul, l) => CAST.kiemtran(P, mul * 1.8, l);
+CAST.hoalien = (P, mul, l) => CAST.fire(P, mul, l);
+CAST.bachvi = (P, mul, l) => CAST.thunder(P, mul * 1.5, l);
+CAST.nguyetam = (P, mul, l) => CAST.miam(P, mul * 1.6, l);
+CAST.kimcangpha = (P, mul, l) => CAST.chandia(P, mul * 1.5, l);
+CAST.batkidai = (P, mul, l) => CAST.kimthan(P, mul * 1.5, l);
+CAST.thienthe = (P, mul, l) => CAST.batdiet(P, mul * 1.6, l);
+
 // ----- Tuyệt kỹ riêng của từng nhân vật, dùng khi nộ khí đầy -----
 const ULT = {
   SamuraiBlue(P) {
@@ -131,22 +163,42 @@ const ULT = {
       for (const m of around(x, y, 112)) G.hit(m, 7, { stun: 2.5, kb: 200, ang: away(m, x, y), el: 'gold', ult: true });
       const h = Math.round(G.st.hp * .2); G.S.hp = Math.min(G.st.hp, G.S.hp + h); G.text(P.x, P.y - 22, '+' + h, '#ffa06a'); Vfx.ring(P.x, P.y, 46, '#ffb36a', { w: 6 }); });
   },
+  Hunter(P) {
+    P.inv = Math.max(P.inv, 1.6); P.poseT = .8; Sound.sfx('droar', .8, 1.5); Vfx.rune(P.x, P.y, 42, '#8affc8', 1.2, P); G.flash = Math.max(G.flash || 0, .08);
+    for (let v = 0; v < 3; v++) G.later(v * .38, () => {
+      Sound.sfx('launch', .9); Sound.sfx('slash3', .5); G.shake(5); G.fx('px_star', P.x, P.y - 10, { s: 1.3 }); G.fx('px_streak', P.x, P.y - 14, { s: 1.1 });
+      const NV = 10 + v * 4; for (let i = 0; i < NV; i++) G.shot({ kind: 'sword', el: 'wood', x: P.x, y: P.y - 12, a: i / NV * TAU + v * .4, sp: 340, life: 1.6, r: 8, mul: 1.1, good: true, home: true, ult: true });
+      for (const m of around(P.x, P.y, 220)) G.hit(m, .9, { kb: 120, ang: away(m, P.x, P.y), el: 'wood', ult: true });
+    });
+    G.later(1.4, () => { Sound.sfx('droar', .6, 1.6); G.flash = Math.max(G.flash || 0, .1); G.fx('px_nova', P.x, P.y - 8, { s: 1.7 }); });
+  },
+  NinjaDark(P) {
+    P.inv = Math.max(P.inv, 2.2); P.poseT = .6; Sound.sfx('magic2', 1); Vfx.rune(P.x, P.y, 38, '#c08aff', 1, P);
+    for (let i = 0; i < 10; i++) G.later(.1 + i * .16, () => {
+      const foes = G.foes().filter(m => !m.dead); if (!foes.length) return; const m = pick(foes);
+      Sound.sfx('shing', .6, rand(1.1, 1.6)); Vfx.slashLine(m.x, m.y - 8, rand(0, Math.PI), 36, '#d9baff'); Vfx.burst(m.x, m.y - 6, '#c08aff', 8, 42);
+      G.fx('px_streak', m.x, m.y - 6, { s: .9 }); G.fx('px_vortex', m.x, m.y - 4, { s: .8 });
+      G.hit(m, 2.1, { kb: 80, ang: away(m, P.x, P.y), el: 'dark', ult: true });
+      if (Math.random() < .5) { const m2 = pick(foes); if (m2 !== m && !m2.dead) G.hit(m2, 1.2, { el: 'dark', ult: true }); }
+    });
+    G.later(1.9, () => { G.fx('px_nova', P.x, P.y - 6, { s: 1.4 }); Sound.sfx('power', .7); });
+  },
 };
 
 // ===== Vạn Yêu Tháp: từng tầng một, cứ 5 tầng gặp một trùm =====
 const Tower = {
-  on: false, f: 0, best() { return G.S.tower || 0; }, lvl(f) { return Math.min(60, 4 + Math.round(f * 1.15)); },
-  REWARD: { 5: 'o_fox', 10: 'b_phoenix', 15: 'g_red', 20: 'b_swords' },
+  on: false, f: 0, best() { return G.S.tower || 0; }, lvl(f) { return Math.min(200, 4 + Math.round(f * 1.95)); },
+  REWARD: { 5: 'o_fox', 10: 'b_phoenix', 15: 'g_red', 20: 'b_swords', 30: 'g_tien1', 40: 'a_tien1', 50: 'w_tien2', 60: 'g_tien2', 70: 'break_dan', 80: 'w_tien4', 90: 'g_tien3', 100: 'w_tien8' },
   enter() { this.on = true; this.f = Math.floor(this.best() / 5) * 5; this.wait = 1.6; this.state = 'rest'; },
   leave() { this.on = false; },
   spawn() {
     const f = ++this.f, l = this.lvl(f); this.state = 'fight'; G.portals = []; UI.banner('Tầng ' + f, f % 5 ? '' : 'Thủ hộ tháp xuất hiện'); Sound.sfx('alert', .5);
-    if (f % 5 === 0) { const id = ['slime', 'racoon', 'frog', 'flame'][(f / 5 - 1) % 4], b = G.boss = new Boss(id, l); G.fx('explosion', b.x, b.y - 14, { s: 2.4 }); Vfx.ring(b.x, b.y, 90, ELEM[b.b.el][0]); return; }
-    const pool = Object.keys(MOBS).slice(0, Math.min(Object.keys(MOBS).length, 8 + f * 2)), kinds = [pick(pool), pick(pool), pick(pool)], n = Math.min(12, 4 + Math.floor(f * .4)), R = G.W.def.rooms[0];
+    if (f % 5 === 0) { const id = ['slime', 'racoon', 'frog', 'flame', 'tengu', 'cyclop'][(f / 5 - 1) % 6], b = G.boss = new Boss(id, l); G.fx('explosion', b.x, b.y - 14, { s: 2.4 }); Vfx.ring(b.x, b.y, 90, ELEM[b.b.el][0]); return; }
+    const pool = Object.keys(MOBS).slice(0, Math.min(Object.keys(MOBS).length, 8 + f * 2)), kinds = [pick(pool), pick(pool), pick(pool)], n = Math.min(16, 4 + Math.floor(f * .5)), R = G.W.def.rooms[0];
     for (let i = 0; i < n; i++) { const m = new Mob(kinds[i % 3], l, R, i === 0 && f > 2); if (dist(m, G.P) < 60) { m.x = R[0] * TILE + (R[0] * TILE - G.P.x); m.y = R[1] * TILE + (R[1] * TILE - G.P.y); if (G.W.hitBox(m.x, m.y)) { m.x = R[0] * TILE; m.y = R[1] * TILE; } } m.angry = true; m.noRespawn = true; G.fx('smoke', m.x, m.y - 6); G.mobs.push(m); }
   },
   cleared() {
-    const f = this.f, S = G.S, first = f > this.best(); this.state = 'rest'; this.wait = 3; S.tower = Math.max(this.best(), f); const c = 20 + f * 14; G.give('coin', c); if (f % 3 === 0) G.give('ore', 1 + Math.floor(f / 6)); if (f % 5 === 0) G.give('exp', 1);
+    const f = this.f, S = G.S, first = f > this.best(); this.state = 'rest'; this.wait = 3; S.tower = Math.max(this.best(), f); const c = 20 + f * 14 + Math.round(Math.pow(f, 1.7) * 3); G.give('coin', c); if (f % 3 === 0) G.give('ore', 1 + Math.floor(f / 6)); if (f % 5 === 0) G.give('exp', 1); if (f >= 40 && f % 5 === 0) G.give('mat_vocuc', 1); if (f >= 60 && f % 10 === 0) G.give('break_dan', 1);
     if (first && this.REWARD[f]) G.give(this.REWARD[f], 1); UI.banner(`Vượt tầng ${f}`, first && this.REWARD[f] ? 'Nhận ' + ITEMS[this.REWARD[f]].name : 'Bước vào cổng để rời tháp'); Sound.sfx('success', .7); G.S.hp = Math.min(G.st.hp, G.S.hp + G.st.hp * .2); G.setPortals(); G.save(); UI.quest();
   },
   step(dt) { if (!this.on || G.P.dead || G.busy) return; if (this.state === 'rest') { this.wait -= dt; if (this.wait <= 0) this.spawn(); } else if (!G.mobs.length && !G.boss) this.cleared(); },

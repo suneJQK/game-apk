@@ -6,12 +6,25 @@ const HEROES = [
   { id: 'SamuraiBlue', name: 'Lý Trường Phong', title: 'Kiếm Tu', desc: 'Kiếm tu băng lãnh, phi kiếm như điện, chiêu thức cân bằng.', hp: 110, mp: 60, atk: 11, crit: 0.08, spd: 84 },
   { id: 'SorcererBlack', name: 'Huyền Mị', title: 'Yêu Nữ', desc: 'Hồ ly tu thành, mị hoặc cổ quái, hay ra đòn chí mạng.', hp: 90, mp: 85, atk: 10, crit: 0.16, spd: 88 },
   { id: 'Monk2', name: 'Thạch Hùng', title: 'Thể Tu', desc: 'Thể tu kiên cường, quyền cước phá địa, sinh lực phòng thủ cực cao, chiêu thức tốn linh lực thấp.', hp: 165, mp: 50, atk: 13, crit: 0.04, spd: 82, def: 6 },
+  { id: 'Hunter', name: 'Lâm Thanh Tùng', title: 'Thần Xạ', desc: 'Cung tu thanh lãnh, tiễn như sao băng truy hồn cách trăm trượng, chiêu thức tầm xa và chí mạng.', hp: 100, mp: 75, atk: 12, crit: 0.14, spd: 92 },
+  { id: 'NinjaDark', name: 'Dạ Vô Ngân', title: 'Ảnh Tu', desc: 'Sát tu vô thanh, thuấn thân sau lưng địch, đoản đao nhỏ máu trong bóng tối, chí mạng cực cao.', hp: 88, mp: 62, atk: 13, crit: 0.20, spd: 98 },
 ];
 
-const REALMS = [[1, 'Phàm Nhân'], [2, 'Luyện Khí'], [5, 'Trúc Cơ'], [9, 'Kim Đan'], [13, 'Nguyên Anh'], [17, 'Hoá Thần'], [22, 'Luyện Hư'], [27, 'Hợp Thể'], [32, 'Đại Thừa'], [38, 'Độ Kiếp']];
+const REALMS = [[1, 'Phàm Nhân'], [2, 'Luyện Khí'], [5, 'Trúc Cơ'], [9, 'Kim Đan'], [13, 'Nguyên Anh'], [17, 'Hoá Thần'], [22, 'Luyện Hư'], [27, 'Hợp Thể'], [32, 'Đại Thừa'], [38, 'Độ Kiếp'], [48, 'Chân Tiên'], [60, 'Thiên Tiên'], [74, 'Tiên Quân'], [90, 'Tiên Vương'], [108, 'Tiên Đế'], [128, 'Thánh Nhân'], [150, 'Thiên Tôn'], [172, 'Đạo Tổ'], [190, 'Vô Cực Cảnh']];
 const realmOf = l => REALMS.filter(r => l >= r[0]).pop()[1];
 const expNeed = l => Math.round(40 + 26 * Math.pow(l, 1.5));
-const MAX_LEVEL = 45;
+const MAX_LEVEL = 200;
+// Chỉ số cộng thêm sau mốc 45 (tăng trưởng lũy thừa, giữ nguyên độ cân bằng đầu game)
+const growth = (l, a, p) => l > 45 ? a * Math.pow(l - 45, p) : 0;
+// Đỉnh cảnh giới: cấp cuối của mỗi cảnh giới, không thể qua bằng tu vi thường — phải ĐỘT PHÁ
+const realmCap = l => { const n = REALMS.find(r => r[0] > l); return n ? n[0] - 1 : MAX_LEVEL; };
+const atCap = l => l < MAX_LEVEL && realmIdx(l) > 0 && l >= realmCap(l);
+const realmStage = l => { const i = realmIdx(l), lo = REALMS[i][0], span = Math.max(1, realmCap(l) - lo + 1), q = (l - lo) / span; return q < .25 ? 'Sơ Kỳ' : q < .5 ? 'Trung Kỳ' : q < .75 ? 'Hậu Kỳ' : 'Đỉnh Kỳ'; };
+const realmFull = l => realmOf(l) + ' · ' + realmStage(l);
+const skillCost = (s, lvl) => Math.round((s.mp || 0) * (1 + Math.max(0, (lvl || 1) - 1) * .045));
+// ----- Đột phá cảnh giới -----
+const BT_COST = ri => Math.round(400 * Math.pow(ri + 1, 2.1));
+const btChance = S => Math.min(.95, .5 + (S.btFail || 0) * .08 + ((S.pot || {}).the >= 20 ? .05 : 0) + (S.btDan > 0 ? .2 : 0));
 
 // type: weapon | armor | gem | outfit | back | use | mat | key.  el: nguyên tố của vũ khí
 const ITEMS = {
@@ -126,12 +139,50 @@ const ITEMS = {
   seal1: { name: 'Mộc Linh Ấn', type: 'key', icon: 'seal', desc: 'Ấn thứ nhất, trấn giữ Trúc Lâm.' },
   seal2: { name: 'Thuỷ Linh Ấn', type: 'key', icon: 'seal', desc: 'Ấn thứ hai, trấn giữ Hàn Băng Cốc.' },
   seal3: { name: 'Hoả Linh Ấn', type: 'key', icon: 'seal', desc: 'Ấn thứ ba, trấn giữ Xích Sa Mạc.' },
-};
-const ENHANCE_MAX = 10;
-const enhCost = n => ({ coin: Math.round(35 * Math.pow(n + 1, 1.8)), ore: 1 + Math.floor((n + 1) / 2) });
+  // ----- REBORN: trang bị tầng Tiên đến Tạo Hóa (cấp 45-200) -----
+  w_bow1: { name: 'Mộc Cung', type: 'weapon', atk: 4, reach: 40, cd: .32, el: 'wood', hand: 'lance2', price: 30, desc: 'Cung gỗ của Thần Xạ mới nhập môn. Tầm bắn xa, tổn thương ổn định.' },
+  w_dao1: { name: 'Bạch Ảnh Đao', type: 'weapon', atk: 5, reach: 24, cd: .22, el: 'dark', hand: 'sai', price: 30, desc: 'Đoản đao của Ảnh Tu mới nhập môn. Nhanh và sắc.' },
+  w_tien1: { name: 'Phá Thiên Kiếm', type: 'weapon', atk: 300, reach: 32, cd: .26, el: 'thunder', hand: 'tengu', critdmg: .3, set: 'thienkhung', req: 45, price: 60000, desc: 'Kiếm của Chân Tiên, một nhát xé toạc thiên lôi. Bộ Thiên Khung cùng Thiên Khung Pháp Y.' },
+  w_tien2: { name: 'Hạo Thiên Thương', type: 'weapon', atk: 540, reach: 40, cd: .34, el: 'fire', hand: 'lance2', burnc: .15, req: 60, price: 150000, desc: 'Thương dài như cột chống trời, đâm đâu lửa đốt đó.' },
+  w_tien3: { name: 'Thiên Khung Kiếm', type: 'weapon', atk: 850, reach: 32, cd: .27, el: 'ice', hand: 'ice', freezec: .18, set: 'thienkhung', req: 75, price: 320000, desc: 'Lưỡi kiếm đóng băng cả khung trời. Bộ Thiên Khung: công lực và sinh lực tăng mạnh.' },
+  w_tien4: { name: 'Chư Thần Đao', type: 'weapon', atk: 1280, reach: 31, cd: .26, el: 'dark', hand: 'katana', leech: .04, set: 'chuthan', req: 95, price: 750000, desc: 'Đao từng chém thần minh. Bộ Chư Thần: hút máu như suối.' },
+  w_tien5: { name: 'Hồng Hoang Chuỳ', type: 'weapon', atk: 1850, reach: 33, cd: .38, el: 'fire', hand: 'hammer', burnc: .2, req: 120, price: 1500000, desc: 'Chuỳ từ thời Hồng Hoang, một đòn động địa.' },
+  w_tien6: { name: 'Hỗn Nguyên Trượng', type: 'weapon', atk: 2550, reach: 34, cd: .25, el: 'dark', hand: 'wand', skillp: .3, cdred: .15, set: 'honnguyen', req: 145, price: 2800000, desc: 'Trượng Hỗn Nguyên, công pháp như nước lũ không nghỉ. Bộ Hỗn Nguyên tăng uy lực chiêu.' },
+  w_tien7: { name: 'Tạo Hóa Kiếm', type: 'weapon', atk: 3450, reach: 34, cd: .26, el: 'thunder', hand: 'tengu', chain: .25, critdmg: .5, req: 170, price: 4500000, desc: 'Kiếm tạo hoá vạn vật, lôi long vờn quanh lưỡi.' },
+  w_tien8: { name: 'Vô Cực Tạo Hóa Kiếm', type: 'weapon', atk: 4700, reach: 35, cd: .24, el: 'gold', hand: 'big', crit: .08, critdmg: .6, skillp: .2, set: 'vocuc', req: 190, price: 7000000, desc: 'Tối cao kiếm đạo, vô cực quy về một lưỡi. Bộ Vô Cực chỉ dành cho Đạo Tổ cảnh.' },
+  w_sam3: { name: 'Thiên Long Kiếm Vực', type: 'weapon', atk: 1380, reach: 33, cd: .26, el: 'thunder', hand: 'tengu', only: 'SamuraiBlue', chain: .2, critdmg: .4, req: 90, price: 900000, desc: 'Kiếm vực của Kiếm Tu cảnh Tiên Quân. Lôi long hóa kiếm trận.' },
+  w_sam4: { name: 'Vô Cực Long Kiếm', type: 'weapon', atk: 3700, reach: 34, cd: .25, el: 'gold', hand: 'big', only: 'SamuraiBlue', critdmg: .55, chain: .2, set: 'vocuc', req: 165, price: 4200000, desc: 'Long kiếm cuối cùng của Kiếm Tu, vô cực cảnh mới ngự được.' },
+  w_sor3: { name: 'Cửu Vĩ Thiên Hồ Trượng', type: 'weapon', atk: 1320, reach: 33, cd: .24, el: 'fire', hand: 'wand', only: 'SorcererBlack', burnc: .2, skillp: .25, req: 90, price: 900000, desc: 'Trượng chín đuôi của Yêu Nữ khi lên Tiên Quân. Hồ hỏa thành biển.' },
+  w_sor4: { name: 'Hỗn Nguyên Hồ Phiến', type: 'weapon', atk: 3550, reach: 33, cd: .23, el: 'dark', hand: 'wand', only: 'SorcererBlack', leech: .03, skillp: .35, cdred: .1, set: 'vocuc', req: 165, price: 4200000, desc: 'Phiến hồ hỗn nguyên, mỗi lần phe phẩy là một kiếp hỏa.' },
+  w_mon3: { name: 'Kim Cang Phá Thiên Quyền', type: 'weapon', atk: 1420, reach: 27, cd: .24, el: 'gold', hand: 'sai', only: 'Monk2', def2atk: .2, crit: .05, req: 90, price: 900000, desc: 'Quyền sáo phá thiên của Thể Tu. Phòng thủ càng dày, quyền càng nặng.' },
+  w_mon4: { name: 'Tạo Hóa Địa Chuỳ', type: 'weapon', atk: 3800, reach: 31, cd: .35, el: 'fire', hand: 'hammer', only: 'Monk2', burnc: .15, def2atk: .18, set: 'vocuc', req: 165, price: 4200000, desc: 'Địa chuỳ tạo hoá, một chùy nứt cả đại địa.' },
+  w_hun1: { name: 'Thanh Đằng Thần Cung', type: 'weapon', atk: 1250, reach: 44, cd: .30, el: 'wood', hand: 'lance2', only: 'Hunter', crit: .1, chain: .12, req: 90, price: 850000, desc: 'Thần cung của Thần Xạ cảnh Tiên Quân. Tiễn đi như thanh đằng quấn gió.' },
+  w_hun2: { name: 'Phá Thiên Tinh Cung', type: 'weapon', atk: 3400, reach: 46, cd: .28, el: 'thunder', hand: 'tengu', only: 'Hunter', critdmg: .45, crit: .08, set: 'vocuc', req: 165, price: 4000000, desc: 'Cung tinh phá thiên, tiễn chạm sao băng.' },
+  w_nin1: { name: 'Ảnh Nguyệt Đoản Đao', type: 'weapon', atk: 1300, reach: 25, cd: .18, el: 'dark', hand: 'sai', only: 'NinjaDark', crit: .12, leech: .02, req: 90, price: 850000, desc: 'Đoản đao nguyệt ảnh của Ảnh Tu. Nhanh đến mức địch chết trước khi thấy bóng.' },
+  w_nin2: { name: 'Vô Ảnh Thiên Nhận', type: 'weapon', atk: 3500, reach: 26, cd: .17, el: 'dark', hand: 'sai', only: 'NinjaDark', crit: .14, critdmg: .4, set: 'vocuc', req: 165, price: 4000000, desc: 'Thiên nhận vô ảnh, chỉ nghe tiếng gió đã biết mạng mình xong.' },
+  a_tien1: { name: 'Thiên Khung Pháp Y', type: 'armor', def: 95, hp: 350, mp: 200, set: 'thienkhung', req: 45, price: 180000, desc: 'Pháp y dệt từ khung trời. Bộ Thiên Khung cùng Phá Thiên Kiếm.' },
+  a_tien2: { name: 'Chư Thần Ma Giáp', type: 'armor', def: 150, hp: 520, mp: 260, set: 'chuthan', leech: .02, req: 75, price: 480000, desc: 'Ma giáp lột từ thần minh viễn cổ. Bộ Chư Thần cùng Chư Thần Đao.' },
+  a_tien3: { name: 'Hỗn Nguyên Thánh Y', type: 'armor', def: 230, hp: 900, mp: 500, set: 'honnguyen', skillp: .15, req: 120, price: 1600000, desc: 'Thánh y hỗn nguyên che thân, phân giải linh khí thành chiêu lực.' },
+  a_tien4: { name: 'Tạo Hóa Tiên Giáp', type: 'armor', def: 340, hp: 1400, mp: 700, set: 'vocuc', atk: 25, req: 160, price: 3500000, desc: 'Tiên giáp tạo hoá, cứng như thiên đạo. Bộ Vô Cực là đỉnh cao phòng ngự.' },
+  a_tien5: { name: 'Vô Cực Đạo Bào', type: 'armor', def: 470, hp: 2200, mp: 1000, set: 'vocuc', skillp: .25, crit: .06, req: 190, price: 6000000, desc: 'Đạo bào vô cực của Vô Cực Cảnh. Mặc vào như đứng ngoài luân hồi.' },
+  a_hun: { name: 'Thần Xạ Linh Y', type: 'armor', def: 120, hp: 400, mp: 300, crit: .08, spd: 8, only: 'Hunter', req: 90, price: 700000, desc: 'Linh y của Thần Xạ, nhẹ như lá, tiễn đi qua thân vẫn không vướng.' },
+  a_nin: { name: 'Vô Ảnh Ma Y', type: 'armor', def: 110, hp: 380, leech: .03, crit: .07, spd: 10, only: 'NinjaDark', req: 90, price: 700000, desc: 'Ma y vô ảnh, thân pháp như khói tan trong đêm.' },
+  g_tien1: { name: 'Thiên Linh Châu', type: 'gem', atk: 65, crit: .08, req: 55, price: 120000, desc: 'Châu ngưng tụ linh khí thiên giới.' },
+  g_tien2: { name: 'Hồng Hoang Châu', type: 'gem', atk: 150, hp: 450, leech: .03, req: 85, price: 400000, desc: 'Hồng hoang khí nén thành châu, bồi sinh lực vô tận.' },
+  g_tien3: { name: 'Hỗn Nguyên Châu', type: 'gem', atk: 240, skillp: .3, critdmg: .4, req: 125, price: 1200000, desc: 'Hỗn nguyên châu, chiêu pháp như có thần minh gia trì.' },
+  g_tien4: { name: 'Tạo Hóa Châu', type: 'gem', atk: 340, hp: 900, crit: .1, critdmg: .5, req: 165, price: 3000000, desc: 'Tạo Hóa châu, đỉnh cao linh châu tam giới.' },
+  hp3: { name: 'Hồi Thiên Đan', type: 'use', heal: .85, req: 40, price: 8000, desc: 'Hồi 85% sinh lực. Đan của tiên giới, cứu mạng trong gang tấc.' },
+  mp3: { name: 'Tụ Thiên Đan', type: 'use', mana: .85, req: 40, price: 8000, desc: 'Hồi 85% linh lực. Linh khí dồi dào như nước lũ.' },
+  break_dan: { name: 'Độ Kiếp Đan', type: 'use', bt: 1, req: 30, price: 25000, desc: 'Dùng để nhận 1 viên Độ Kiếp Đan dự trữ. Khi ĐỘT PHÁ sẽ tự dùng 1 viên, tỉ lệ thành công +20%.' },
+  exp2: { name: 'Thiên Tu Đan', type: 'use', exp: .5, req: 50, price: 30000, desc: 'Nhận nửa thanh tu vi cấp hiện tại. Không dùng được khi đang ở đỉnh cảnh giới.' },
+  mat_vocuc: { name: 'Hỗn Nguyên Tinh', type: 'mat', req: 90, price: 0, sell: 50000, desc: 'Tinh hoa hỗn nguyên rơi từ tinh anh tầng cao và đầu lĩnh hồi sinh. Luyện khí, giao dịch giá trị lớn.' },
 
-const SHOP_POTION = ['hp', 'mp', 'hp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'a_bingh', 'g_green', 'g_yellow', 'g_purple', 'g_thunder', 'beast_orb'];
-const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'w_frost2', 'w_sam1', 'w_sam2', 'w_mon1', 'w_mon2', 'a_earth', 'a_sam', 'a_mon', 'ore'];
+};
+const ENHANCE_MAX = 15;
+const enhCost = n => ({ coin: Math.round(35 * Math.pow(n + 1, 1.8) * (1 + n * n * .07)), ore: 1 + Math.floor((n + 1) / 2) + (n >= 10 ? 2 : 0) });
+
+const SHOP_POTION = ['hp', 'mp', 'hp2', 'hp3', 'mp3', 'break_dan', 'exp2', 'a_cloth', 'a_wood', 'a_ice', 'a_rock', 'a_bingh', 'g_green', 'g_yellow', 'g_purple', 'g_thunder', 'beast_orb'];
+const SHOP_SMITH = ['w_iron', 'w_lance', 'w_big', 'w_frost2', 'w_sam1', 'w_sam2', 'w_mon1', 'w_mon2', 'a_earth', 'a_sam', 'a_mon', 'ore', 'w_bow1', 'w_dao1', 'w_tien1', 'w_tien2', 'w_tien3', 'w_tien4', 'w_tien5', 'w_tien6', 'w_tien7', 'w_tien8', 'w_sam3', 'w_sam4', 'w_sor3', 'w_sor4', 'w_mon3', 'w_mon4', 'w_hun1', 'w_hun2', 'w_nin1', 'w_nin2', 'a_tien1', 'a_tien2', 'a_tien3', 'a_tien4', 'a_tien5', 'a_hun', 'a_nin', 'g_tien1', 'g_tien2', 'g_tien3', 'g_tien4'];
 const SHOP_SILK = ['o_bamboo', 'o_crane'];
 const SHOP_TRADE = ['w_axe', 'w_blood', 'w_flame2', 'w_sor1', 'w_sor2', 'hp', 'hp2', 'mp', 'ore', 'g_red', 'g_skill', 'a_fire', 'a_sor'];
 const SHOP_REQ = { a_ice: 'spirit', a_rock: 'samurai', g_yellow: 'spirit', g_purple: 'samurai', hp2: 'lord', w_lance: 'ret1', w_big: 'icesam', w_axe: 'spirit', g_red: 'flame', a_fire: 'ret3', w_frost2: 'tengu', a_bingh: 'tengu', a_earth: 'samurai', w_blood: 'flame', g_skill: 'flame', a_robe: 'cyclop', w_mystic: 'cyclop', g_thunder: 'tengu', w_sam2: 'cyclop', w_mon2: 'cyclop' };   // mốc cốt truyện để mở bán
@@ -148,7 +199,7 @@ const SHOP_FARM = ['seed_wheat', 'seed_carrot', 'seed_cabbage', 'seed_chili', 's
 const PLOT_CAPS = [44, 64, 80, 96], PLOT_COST = [800, 2000, 4500];
 const TREES = { peach: { name: 'Đào', fruit: 'peach' }, apple: { name: 'Táo', fruit: 'apple' } };
 // ----- Linh thú: lên cấp, tiến hóa theo loài, kỹ năng theo hệ -----
-const BEAST_SKILL_LVL = 10, BEAST_MAX_LVL = 50;
+const BEAST_SKILL_LVL = 10, BEAST_MAX_LVL = 150;
 const beastNeed = l => Math.round(26 + 20 * Math.pow(l, 1.35));
 const BEAST_EVO = { Slime2: { to: 'Slime3', lvl: 20 }, Bamboo: { to: 'BambooYellow', lvl: 20 }, Racoon: { to: 'GoldRacoon', lvl: 20 }, Mushroom: { to: 'Mushroom2', lvl: 20 }, Snake: { to: 'Snake3', lvl: 20 }, Larva: { to: 'Larva2', lvl: 20 }, Spirit: { to: 'Spirit2', lvl: 22 }, SkullBlue: { to: 'Skeleton', lvl: 22 }, Axolot: { to: 'AxolotBlue', lvl: 20 }, Mole: { to: 'Mole2', lvl: 20 }, MouseBlack: { to: 'Mole', lvl: 15 }, KappaGreen: { to: 'KappaRed', lvl: 22 }, GreenOctopus: { to: 'RedOctopus', lvl: 22 }, Lizard: { to: 'Lizard2', lvl: 20 }, SpiderYellow: { to: 'SpiderRed', lvl: 22 }, BlueBat: { to: 'YellowsBat', lvl: 20 }, Dragon: { to: 'DragonYellow', lvl: 25 }, Cyclope: { to: 'Cyclope2', lvl: 25 }, LanternGreen: { to: 'LanternRed', lvl: 22 } };
 const BEAST_SKILLS = {
@@ -208,28 +259,56 @@ const SKILLS = {
   huyetnguyen: { name: 'Huyết Nguyên Phệ', icon: 's_huyet', lvl: 20, book: true, mp: 30, cd: 14, mul: l => .7 + .14 * l, desc: 'Bí kíp thất truyền: hút nguyên khí quanh thân, sát thương hắc ám và hồi sinh lực.' },
   thuylenh: { name: 'Thủy Linh Hộ Thể', icon: 's_thuy', lvl: 18, book: true, mp: 26, cd: 16, mul: l => 1.2 + .18 * l, desc: 'Bí kíp thất truyền: hồi sinh lực, dựng khiên thủy linh và làm chậm địch quanh thân.' },
   mocdan: { name: 'Mộc Đan Thiên La', icon: 's_moc', lvl: 18, book: true, mp: 32, cd: 11, mul: l => .9 + .16 * l, desc: 'Bí kíp thất truyền: dây leo mộc đâm mọc nổ quanh địch, trói chân và gây sát thương.' },
+  // ----- REBORN: công pháp Thần Xạ -----
+  tienphong: { name: 'Xuyên Phong Tiễn', icon: 's_wave', lvl: 2, mp: 12, cd: 1.6, mul: l => 1.6 + .3 * l, desc: 'Bắn tên xuyên gió xé toạc hàng yêu quái, từ tầng 4 thêm hai mũi phụ.' },
+  phonghanh: { name: 'Phong Hành Liên Châu', icon: 's_swords', lvl: 8, mp: 20, cd: 5, mul: l => .8 + .15 * l, desc: 'Liên châu tiễn truy đuổi theo sau gáy địch. Mỗi tầng thêm nhiều mũi tên.' },
+  truyhon: { name: 'Truy Hồn Thần Xạ', icon: 's_thunder', lvl: 13, mp: 28, cd: 8, mul: l => 2.1 + .4 * l, desc: 'Điện tiễn giáng lên các mục tiêu gần nhất và làm choáng.' },
+  phongbao: { name: 'Phong Bạo Tiễn Trận', icon: 's_kiemtran', lvl: 17, mp: 38, cd: 12, mul: l => .85 + .16 * l, desc: 'Mưa tên bão tố giáng xuống trận địa trước mặt.' },
+  thientrung: { name: 'Thiên Trùng Nhất Tiễn', icon: 's_dragon', lvl: 22, mp: 46, cd: 15, mul: l => 2.6 + .45 * l, desc: 'Một tiễn xuyên trời, xuyên qua cả đám địch, uy lực kinh người.' },
+  tinhxuyen: { name: 'Tinh Xuyên Vạn Tiễn', icon: 's_saobang', lvl: 60, mp: 85, cd: 18, mul: l => 1.1 + .2 * l, desc: 'Vạn tiễn từ tinh không giáng xuống, truy hồn không sót một ai.' },
+  // ----- REBORN: công pháp Ảnh Tu -----
+  anhsat: { name: 'Ảnh Sát Thuấn Thân', icon: 's_step', lvl: 2, mp: 12, cd: 3.5, mul: l => 1.9 + .35 * l, desc: 'Thuấn thân xuyên qua địch như bóng ma, chém mọi kẻ trên đường đi. Bất tử khi lướt.' },
+  phihoan_block: { name: 'Phi Hoàn Truy Mệnh', icon: 's_swords', lvl: 9, mp: 22, cd: 7, mul: l => .8 + .15 * l, desc: 'Phi hoàn sắc bén tự truy đuổi, mỗi tầng thêm nhiều vòng xoáy.' },
+  docvu: { name: 'U Độc Vụ Trận', icon: 's_fire', lvl: 14, mp: 30, cd: 10, mul: l => 1.7 + .3 * l, desc: 'Độc vụ u ám nở quanh thân, thiêu đốt và đẩy lùi yêu quái.' },
+  vuongam: { name: 'Vô Ảnh Kiếm Vũ', icon: 's_kiemvu', lvl: 18, mp: 36, cd: 11, mul: l => .75 + .14 * l, desc: 'Kiếm vũ vô ảnh bắn ra bốn phía, tầng 3 thêm một đợt thứ hai.' },
+  thienanh: { name: 'Thiên Ảnh Phân Thân', icon: 's_dragon', lvl: 22, mp: 48, cd: 16, mul: l => .9 + .16 * l, desc: 'Phân thân hắc ảnh xé gió truy kích, xuyên qua cả đám địch.' },
+  anhvuc: { name: 'Vô Cực Ảnh Vực', icon: 's_saobang', lvl: 60, mp: 88, cd: 19, mul: l => 1.2 + .22 * l, desc: 'Ảnh vực giáng xuống đầu địch như mưa kiếm từ hư vô.' },
+  // ----- REBORN: tuyệt chiêu cảnh giới cao cho 3 lớp cũ -----
+  thienkiem: { name: 'Thiên Kiếm Vực', icon: 's_swords', lvl: 45, mp: 70, cd: 17, mul: l => 1.0 + .18 * l, desc: 'Kiếm vực của Chân Tiên: phi kiếm vô tận tự tìm địch, uy lực gấp rưỡi Vạn Kiếm Quy Tông.' },
+  longngoan: { name: 'Long Ngạo Cửu Thiên', icon: 's_dragon', lvl: 95, mp: 120, cd: 22, mul: l => 1.2 + .2 * l, desc: 'Thiên Long ngạo nghễ quét chín tầng trời, xuyên qua vạn địch.' },
+  kiemphat: { name: 'Kiếm Phá Hư Vô', icon: 's_kiemtran', lvl: 150, mp: 165, cd: 26, mul: l => 1.5 + .25 * l, desc: 'Kiếm ý phá hư vô giáng như mưa sao băng xuống trận địa.' },
+  hoalien: { name: 'Hồ Liên Nghiệp Hỏa', icon: 's_fire', lvl: 45, mp: 72, cd: 17, mul: l => 2.4 + .4 * l, desc: 'Hồ liên nghiệp hỏa nở rộ thiêu đốt cả một vùng, dư âm bỏng cháy dữ dội.' },
+  bachvi: { name: 'Bạch Vĩ Thiên Lôi', icon: 's_thunder', lvl: 95, mp: 118, cd: 21, mul: l => 2.8 + .45 * l, desc: 'Chín đuôi hóa thiên lôi, giáng xuống mọi mục tiêu gần nhất.' },
+  nguyetam: { name: 'Nguyệt Âm Phệ Hồn', icon: 's_miam', lvl: 150, mp: 160, cd: 25, mul: l => 2.2 + .35 * l, desc: 'Nguyệt âm chấn động thần hồn, sóng âm ăn mòn đến tận cùng.' },
+  kimcangpha: { name: 'Kim Cang Phá Thiên', icon: 's_chandia', lvl: 45, mp: 66, cd: 16, mul: l => 1.8 + .3 * l, desc: 'Một quyền phá thiên chấn địa, dư chấn lan khắp mặt đất.' },
+  batkidai: { name: 'Bất Kỷ Đại Địa', icon: 's_kimthan', lvl: 95, mp: 112, cd: 20, mul: l => 2.2 + .35 * l, desc: 'Kim thân bất kỷ, khiên hộ thể nổ tung như núi lửa phun trào.' },
+  thienthe: { name: 'Thiên Thể Bất Diệt', icon: 's_batdiet', lvl: 150, mp: 152, cd: 24, mul: l => 2.6 + .4 * l, desc: 'Thiên thể bất diệt hồi phục sinh lực và dựng khiên kim thân vĩnh cửu.' },
 };
 // Hệ công pháp riêng từng nhân vật: 6 chiêu chủ động + 3 nội công bị động
 const HERO_KIT = {
-  SamuraiBlue: ['wave', 'step', 'kiemvu', 'swords', 'kiemtran', 'dragon', 'blade', 'swift', 'linh', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
-  SorcererBlack: ['fire', 'hohon', 'guard', 'ice', 'thunder', 'miam', 'yeu', 'mi', 'huyen', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
-  Monk2: ['quyen', 'theanh', 'chandia', 'kimthan', 'cuongquyen', 'batdiet', 'body', 'kim', 'cuong', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan'],
+  SamuraiBlue: ['wave', 'step', 'kiemvu', 'swords', 'kiemtran', 'dragon', 'blade', 'swift', 'linh', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan', 'thienkiem', 'longngoan', 'kiemphat'],
+  SorcererBlack: ['fire', 'hohon', 'guard', 'ice', 'thunder', 'miam', 'yeu', 'mi', 'huyen', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan', 'hoalien', 'bachvi', 'nguyetam'],
+  Monk2: ['quyen', 'theanh', 'chandia', 'kimthan', 'cuongquyen', 'batdiet', 'body', 'kim', 'cuong', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan', 'kimcangpha', 'batkidai', 'thienthe'],
+  Hunter: ['tienphong', 'phonghanh', 'truyhon', 'phongbao', 'thientrung', 'swift', 'linh', 'cuong', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan', 'tinhxuyen'],
+  NinjaDark: ['anhsat', 'phihoan_block', 'docvu', 'vuongam', 'thienanh', 'yeu', 'mi', 'cuong', 'saobang', 'bangvu', 'huyetnguyen', 'thuylenh', 'mocdan', 'anhvuc'],
 };
-const SKILL_MAX = 7, SLOTS = 8, ULT_LVL = 5;
+const SKILL_MAX = 10, SLOTS = 8, ULT_LVL = 5;
 // Điểm tiềm năng: +3 mỗi cấp, +5 khi đột phá cảnh giới (kèm +1 điểm ngộ đạo). Mỗi chỉ số tối đa 40 điểm.
-const POT_PER_LEVEL = 3, POT_REALM_BONUS = 5, POT_MAX = 40;
+const POT_PER_LEVEL = 3, POT_REALM_BONUS = 5, POT_MAX = 140;
 const realmIdx = l => REALMS.filter(r => l >= r[0]).length - 1;
 const POT_STATS = [
   { k: 'luc', name: 'Lực', desc: '+2 công lực' },
   { k: 'the', name: 'Thể', desc: '+16 sinh lực, +0,5 phòng thủ' },
   { k: 'than', name: 'Thân', desc: '+1 tốc độ, +0,2% chí mạng' },
   { k: 'linh', name: 'Linh', desc: '+10 linh lực, +1% sát thương chiêu' },
-  { k: 'van', name: 'Vận', desc: '+0,3% chí mạng, +1% tu vi' },
+  { k: 'van', name: 'Vận', desc: '+0,2% chí mạng, +0,4% tu vi' },
 ];
 const ULTS = {
   SamuraiBlue: { name: 'Thanh Long Phá Thiên', desc: 'Rồng xanh quét ba lượt, chém mọi kẻ địch trong tầm mắt.' },
   SorcererBlack: { name: 'Huyền Mị Nghiệp Hoả', desc: 'Hồ ly hoả liên khổng lồ thiêu đốt liên tục quanh thân.' },
   Monk2: { name: 'Kim Cang Phá Địa', desc: 'Một quyền phá địa chấn nứt mặt đất, làm choáng kẻ địch và hồi sinh lực.' },
+  Hunter: { name: 'Thần Xạ Diệt Tinh', desc: 'Ba loạt vạn tiễn như sao băng truy hồn, quét sạch địch trong tầm mắt.' },
+  NinjaDark: { name: 'Thiên Ảnh Phân Thân', desc: 'Vạn ảnh phân thân chém xuyên qua mọi kẻ địch, vô tung vô ảnh.' },
 };
 
 // ai: melee | hop | shoot | charge | fly | bomb (tự nổ) | burrow (độn thổ) | mage (gọi vùng phép)
@@ -285,12 +364,16 @@ const MOBS = {
   KappaRed: { name: 'Huyết Đồng', ai: 'shoot', hp: 1.1, atk: .9, spd: 48, shot: 'energy', n: 3 },
   Dragon: { name: 'Minh Giao', ai: 'charge', hp: 1.6, atk: 1.25, spd: 54 },
   Cyclope2: { name: 'Lục Nhãn Quỷ', ai: 'melee', hp: 1.7, atk: 1.3, spd: 44, shell: true },
+  Slime: { name: 'Thủy Yêu', ai: 'hop', hp: .85, atk: .85, spd: 60 },
+  Beast: { name: 'Hắc Văn Thú', ai: 'melee', hp: 1.5, atk: 1.25, spd: 50 },
+  Mollusc2: { name: 'Nguyệt Giáp Loa', ai: 'melee', hp: 1.3, atk: 1.2, spd: 36, shell: true },
+  Samurai: { name: 'Ảnh Kiếm Vệ', ai: 'melee', hp: 1.4, atk: 1.3, spd: 62, char: true },
 };
-const mobStat = (t, l) => ({ hp: Math.round((22 + 12 * l + 1.15 * l * l) * MOBS[t].hp), atk: (7 + 4.6 * l) * MOBS[t].atk, exp: 6 + 4 * l, coin: 2 + l });
+const mobStat = (t, l) => { const e = Math.max(0, l - 55); return { hp: Math.round((22 + 12 * l + 1.15 * l * l) * MOBS[t].hp), atk: (7 + 4.6 * l + (l > 55 ? .11 * Math.pow(e, 2.1) : 0)) * MOBS[t].atk, exp: Math.round(6 + 4 * l + .35 * Math.pow(l, 1.7)), coin: Math.round((2 + l) * (1 + l / 18)) }; };
 // Tinh anh mang một dị năng ngẫu nhiên
-const AFFIX = { swift: ['Thần Tốc', '#7fe0ff'], stone: ['Kim Thân', '#ffd36a'], flame: ['Liệt Diễm', '#ff7a3a'], frost: ['Hàn Sương', '#8fd8ff'], twin: ['Phân Ảnh', '#d79aff'], blood: ['Huyết Cuồng', '#ff5a7a'], venom: ['Độc Vụ', '#8aff5a'], giant: ['Khổng Thể', '#ffb36a'] };
-const SETS = { star: { atk: 1.1, hp: 1.08, mp: 1.1 }, frost: { atk: 1.03 }, blood: { atk: 1.05, leech: .04 } };
-const HERO_WEAPONS = { SamuraiBlue: ['w_sam1', 'w_sam2'], SorcererBlack: ['w_sor1', 'w_sor2'], Monk2: ['w_mon1', 'w_mon2'] };
+const AFFIX = { swift: ['Thần Tốc', '#7fe0ff'], stone: ['Kim Thân', '#ffd36a'], flame: ['Liệt Diễm', '#ff7a3a'], frost: ['Hàn Sương', '#8fd8ff'], twin: ['Phân Ảnh', '#d79aff'], blood: ['Huyết Cuồng', '#ff5a7a'], venom: ['Độc Vụ', '#8aff5a'], giant: ['Khổng Thể', '#ffb36a'], thorn: ['Phản Chấn', '#ffe08a'], regen: ['Hồi Sinh', '#8affc8'] };
+const SETS = { star: { atk: 1.1, hp: 1.08, mp: 1.1 }, frost: { atk: 1.03 }, blood: { atk: 1.05, leech: .04 }, thienkhung: { atk: 1.06, hp: 1.05 }, chuthan: { atk: 1.08, leech: .03 }, honnguyen: { atk: 1.1, hp: 1.06, skillp: .15 }, vocuc: { atk: 1.15, hp: 1.12, mp: 1.12, critdmg: .3 } };
+const HERO_WEAPONS = { SamuraiBlue: ['w_sam1', 'w_sam2', 'w_sam3', 'w_sam4'], SorcererBlack: ['w_sor1', 'w_sor2', 'w_sor3', 'w_sor4'], Monk2: ['w_mon1', 'w_mon2', 'w_mon3', 'w_mon4'], Hunter: ['w_hun1', 'w_hun2'], NinjaDark: ['w_nin1', 'w_nin2'] };
 // Chuyên tu: từ cấp 20 chọn một hướng phát triển riêng cho nhân vật (đổi hướng tốn linh thạch)
 const SPECS = {
   SamuraiBlue: [
@@ -307,6 +390,16 @@ const SPECS = {
     { id: 'kimcang', name: 'Kim Cang', icon: 's_def', desc: 'Định hướng bất hoại: +15% sinh lực, +20% phòng thủ.', hpp: .15, defp: .2 },
     { id: 'theluc', name: 'Thể Lực', icon: 's_body', desc: 'Định hướng cương lực: 25% phòng thủ chuyển thành công lực.', def2atk: .25 },
     { id: 'thtan', name: 'Thể Tấn', icon: 's_step', desc: 'Định hướng thần tốc: +12% tốc độ, hồi chiêu -18%, +8% công lực.', spd: .12, cdred: .18, atkp: .08 },
+  ],
+  Hunter: [
+    { id: 'tinhbao', name: 'Tinh Bạo', icon: 's_blade', desc: 'Định hướng bạo kích: +50% sát thương chí mạng, +7% tỉ lệ chí mạng.', critdmg: .5, crit: .07 },
+    { id: 'phongtoc', name: 'Phong Tốc', icon: 's_swift', desc: 'Định hướng thần tốc: +12% tốc độ, hồi chiêu -18%.', spd: .12, cdred: .18 },
+    { id: 'thienxuyen', name: 'Thiên Xuyên', icon: 's_swords', desc: 'Định hướng uy lực: +12% công lực, +15% sát thương chiêu.', atkp: .12, skillp: .15 },
+  ],
+  NinjaDark: [
+    { id: 'anhbao', name: 'Ảnh Bạo', icon: 's_blade', desc: 'Định hướng bạo kích: +55% sát thương chí mạng, +8% tỉ lệ chí mạng.', critdmg: .55, crit: .08 },
+    { id: 'anhky', name: 'Ảnh Kỷ', icon: 's_swift', desc: 'Định hướng linh hoạt: +14% tốc độ, hồi chiêu -15%, hút máu 2%.', spd: .14, cdred: .15, leech: .02 },
+    { id: 'anhvuong', name: 'Ảnh Vương', icon: 's_swords', desc: 'Định hướng tử vong: +13% công lực, +12% sát thương chiêu.', atkp: .13, skillp: .12 },
   ],
 };
 

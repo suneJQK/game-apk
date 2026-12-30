@@ -2,8 +2,8 @@
 'use strict';
 class Boss {
   constructor(id, lvl) {
-    const b = this.b = BOSSES[id], d = G.W.def.boss, k = !lvl && G.free() ? 1.7 : 1; this.id = id; this.boss = true; this.lvl = lvl || b.lvl; this.hpMax = this.hp = Math.round(b.hp * k); this.atk = b.atk * (k > 1 ? 1.4 : 1); this.exp = b.exp; this.coin = b.coin; this.hpv = 1;
-    if (lvl) { this.hpMax = this.hp = Math.round(120 * Math.pow(lvl, 1.75)); this.atk = 12 + 4.6 * lvl; this.exp = 30 * lvl + lvl * lvl * 4; this.coin = 20 + lvl * 20; }
+    const b = this.b = BOSSES[id], d = G.W.def.boss, pl = G.S ? G.S.lvl : 28, k = !lvl && G.free() ? Math.max(1.7, Math.pow(Math.max(1, pl) / 28, 1.35)) : 1; this.id = id; this.boss = true; this.lvl = lvl || b.lvl; this.hpMax = this.hp = Math.round(b.hp * k); this.atk = b.atk * (k > 1 ? 1 + (k - 1) * .4 : 1); this.exp = Math.round(b.exp * k); this.coin = Math.round(b.coin * k); this.hpv = 1;
+    if (lvl) { this.hpMax = this.hp = Math.round(120 * Math.pow(lvl, 1.75)); this.atk = 12 + 4.6 * lvl + (lvl > 55 ? .2 * Math.pow(lvl - 55, 2.1) : 0); this.exp = Math.round(30 * lvl + lvl * lvl * 4); this.coin = Math.round((20 + lvl * 20) * (1 + lvl / 25)); }
     this.cx = (d[1] + .5) * TILE; this.cyy = (d[2] + .5) * TILE; this.x = this.cx; this.y = this.cyy; this.r = b.r; this.cy = 14; this.t = 0; this.flash = 0; this.stun = 0; this.anim = 'Idle'; this.at = 0; this.awake = false; this.last = ''; this.alpha = 1; this.kx = this.ky = 0; this.z = 0; this.trail = [];
     if (id === 'dragon') { this.y = this.cyy - 60; this.cy = 10; for (let i = 0; i < 220; i++) this.trail.push([this.x - i * 1.2, this.y - i * .3]); }
   }

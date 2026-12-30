@@ -253,7 +253,7 @@ const MAPS = {
     herbs: 4, ores: 9, chests: [[10, 17, { coin: 1200, exp: 1 }], [56, 13, { hp2: 4, core: 6 }], [36, 41, { ore: 8 }]],
   },
   star: {
-    name: 'Tinh Sa Đảo', seal: 26, music: 'nether', pin: [84, 48], lv: 'Cấp 26-30', oreT: [4, 18], seed: 313, w: 62, h: 54, tex: 'tile/floorx', nat: 'tile/nature_n', floor: [0, 7], water: [11, 7, 'tile/floorx'], lava: '#c09aff', weather: 'spark', dark: .42, flies: '#d9baff', grade: ['#6a3aa0', .16], mini: '#9a86d9',
+    name: 'Tinh Sa Đảo', seal: 26, music: 'nether', pin: [84, 48], lv: 'Cấp 26+ · Mạnh dần theo cảnh giới', oreT: [4, 18], seed: 313, w: 62, h: 54, tex: 'tile/floorx', nat: 'tile/nature_n', floor: [0, 7], water: [11, 7, 'tile/floorx'], lava: '#c09aff', weather: 'spark', dark: .42, flies: '#d9baff', grade: ['#6a3aa0', .16], mini: '#9a86d9',
     rooms: [[31, 7, 8, 5], [13, 16, 8, 5], [42, 16, 8, 5], [21, 29, 8, 5], [40, 29, 8, 5], [31, 42, 9, 5]], boss: ['dragon', 31, 48, 10, 5],
     links: [[31, 7, 13, 16], [31, 7, 42, 16], [13, 16, 21, 29], [42, 16, 40, 29], [21, 29, 40, 29], [21, 29, 31, 42], [40, 29, 31, 42], [31, 42, 31, 48]],
     ponds: [[11, 13, 3, 1.8], [51, 18, 3, 1.8], [24, 32, 2.4, 1.6], [45, 32, 2.4, 1.6], [31, 34, 2.6, 1.6]],
@@ -291,6 +291,10 @@ const MAIN = [
   { id: 'tengu', title: 'Phế Thành', text: 'Xuống Phế Thành phía nam, hạ Thiên Cẩu Ma Tôn.', boss: 'tengu', map: 'ruins' },
   { id: 'cyclop', title: 'U Minh Giới', text: 'Theo khe nứt ở Phế Thành xuống cõi chết, hạ U Minh Quỷ Vương.', boss: 'cyclop', map: 'nether' },
   { id: 'dragon', title: 'Cửu Thiên Môn', text: 'Bước qua cổng trời ở U Minh Giới, chặn Cửu U Ma Long.', boss: 'dragon', map: 'sky' },
+  { id: 'tienlo', title: 'Thiên Môn Mở', text: 'Ma Long tan biến nhưng Cửu Thiên Môn hé mở. Trở về gặp Bạch Lão.', npc: 'elder', map: 'village' },
+  { id: 'tienyeu', title: 'Yêu Khí Cửu Thiên', text: 'Diệt Minh Giao ở Tinh Sa Đảo để tịnh hoá yêu khí trời giáng.', kill: 'Dragon', n: 5, map: 'star' },
+  { id: 'thiensu', title: 'Thiên Sứ Giáng Lâm', text: 'Lên Hồng Diệp Thành yết kiến Thiên Sứ Mộ Dung Khánh.', npc: 'lord', map: 'maple' },
+  { id: 'ret4', title: 'Đường Lên Tiên Đồ', text: 'Về Thanh Vân Thôn gặp Bạch Lão lần cuối trước khi đạp lên tiên đồ.', npc: 'elder', map: 'village' },
   { id: 'end', title: 'Bát Hoang bình định', text: 'Trở về Thanh Vân Thôn gặp Bạch Lão.', npc: 'elder', map: 'village' },
   { id: 'free', title: 'Hành hiệp trượng nghĩa', text: 'Bát Hoang đã yên. Yêu vương hồi sinh mạnh hơn, Vạn Yêu Tháp vẫn chờ người leo.' },
 ];
@@ -306,4 +310,6 @@ const SIDE = {
   racoon: { title: 'Hồ ly trộm vặt', npc: 'captain', req: 'frog', text: 'Diệt Kim Hồ ở rừng phong ngoài thành', kill: 'GoldRacoon', n: 8, reward: { coin: 180, hp2: 2 }, say: ['Đám Kim Hồ ngoài rừng phong trộm sạch lương khô của quân ta. Dẹp tám con giúp ta, có thưởng.', 'Rừng phong ở phía đông thành. Kim Hồ hay lao tới, né sang bên là được.', 'Quân sĩ được ăn no rồi! Đây, phần của ngươi.'] },
   ore: { title: 'Lò rèn đói sắt', npc: 'smith', req: 'spirit', text: 'Mang Huyền Thiết cho Thiết Ngưu', item: 'ore', n: 12, reward: { coin: 320, exp: 1 }, say: ['Hồng Diệp Thành đặt ta hai chục thanh kiếm mà hết sạch Huyền Thiết. Kiếm cho ta mười hai khối nhé?', '', 'Hảo hán! Đợt này xong ta khao rượu cả thôn.'] },
   bones: { title: 'Người lính cũ', npc: 'guard', req: 'tengu', text: 'Cho Cốt Binh ở Phế Thành được yên nghỉ', kill: 'Skeleton', n: 10, reward: { coin: 600, ore: 8, exp: 1 }, say: ['Cốt Binh trong Phế Thành... từng là đồng đội của ta. Xin cho mười người trong số họ được yên nghỉ.', 'Họ vẫn đứng gác, như ngày thành chưa đổ.', 'Cảm tạ. Đêm nay ta sẽ rót cho họ một chén.'] },
+  tienk: { title: 'Thiên Kiếp Dư Âm', npc: 'captain', req: 'tienlo', text: 'Diệt Xích Quỷ Binh ở Tinh Sa Đảo', kill: 'DemonRed', n: 12, reward: { coin: 50000, break_dan: 1, exp: 1 }, say: ['Yêu khí từ Cửu Thiên Môn tràn xuống Tinh Sa Đảo. Đám Xích Quỷ Binh đội lốt thiên binh đang quấy nhiễu. Diệt mười hai tên giúp quân ta giữ đảo.', 'Xích Quỷ Binh ở Tinh Sa Đảo, sau khi phong ấn mở. Chúng mạnh hơn xưa nhiều, cẩn thận.', 'Đảo yên rồi! Viên Độ Kiếp Đan này là quân thưởng, mong thiếu hiệp sớm ngày đột phá tiên cảnh.'] },
+  tinh: { title: 'Lò Rèn Hỗn Nguyên', npc: 'smith', req: 'tienyeu', text: 'Mang Hỗn Nguyên Tinh cho Thiết Ngưu', item: 'mat_vocuc', n: 8, reward: { coin: 80000, g_tien2: 1 }, say: ['Nghe nói tinh anh tầng cao rơi Hỗn Nguyên Tinh, thứ này rèn được thần binh tiên giới. Kiếm cho ta tám khối, ta rèn lại lò cho thiếu hiệp dùng.', 'Hỗn Nguyên Tinh rơi từ tinh anh cấp cao, Vạn Yêu Tháp tầng 40 trở lên và đầu lĩnh hồi sinh.', 'Tám khối đủ rồi! Lò này từ nay rèn cả trang bị tiên giới. Hồng Hoang Châu này tặng thiếu hiệp.'] },
 };

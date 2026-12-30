@@ -14,7 +14,7 @@ const G = {
   time: 0, stop: 0, shk: 0, flash: 0, mouseAim: 0, mouseAng: 0, near: null, fade: 0, busy: false, portals: [], beams: [], combo: 0, comboT: 0,
   get portal() { return this.portals[0] || null; },
   free() { return this.S.main >= STEP.free; }, reached(id) { return !id || this.S.main >= STEP[id]; },
-  look() { const o = this.S.eq.outfit; return 'char/' + this.S.hero + (o ? '_' + ITEMS[o].look : ''); },
+  look() { const o = this.S.eq.outfit; return 'char/' + this.S.hero + (o && IMG['char/' + this.S.hero + '_' + ITEMS[o].look] ? '_' + ITEMS[o].look : ''); },
   faceKey() { return this.look().slice(5); },
   low() { const g = UI.set.gfx || 'auto'; return g === 'low' || (g === 'auto' && this.slowGpu); },
   playing() { return this.mode === 'play' && !UI.open && !this.busy; },
@@ -24,13 +24,13 @@ const G = {
   // ----- Trạng thái nhân vật -----
   maxState(hero) {   // tài khoản max cấp đầy đủ tài nguyên (nút ở màn hình tiêu đề)
     const S = this.newState(hero);
-    S.lvl = MAX_LEVEL; S.exp = 0; S.sp = 99;
+    S.lvl = MAX_LEVEL; S.exp = 0; S.sp = 300;
     const kit = HERO_KIT[hero] || [];
     for (const k of kit) S.skills[k] = SKILL_MAX;
     S.slots = kit.filter(k => !SKILLS[k].passive).slice(0, SLOTS);
     while (S.slots.length < SLOTS) S.slots.push(null);
     S.pot = { luc: POT_MAX, the: POT_MAX, than: POT_MAX, linh: POT_MAX, van: POT_MAX }; S.potPts = 0;
-    S.coin = 1000000; S.fury = 100;
+    S.coin = 50000000; S.fury = 100; S.btDan = 10; S.btFail = 0;
     for (const id in ITEMS) { const it = ITEMS[id]; if (it.type === 'key') continue; S.inv[id] = ['weapon', 'armor', 'gem', 'outfit', 'back'].includes(it.type) ? 1 : 99; }
     S.inv.ore = 999; S.inv.herb = 999; S.inv.core = 999; S.inv.silk = 999;
     const bestOf = (type, f) => { let b = null, bv = -1; for (const id in ITEMS) { const it = ITEMS[id]; if (it.type !== type || (it.only && it.only !== hero)) continue; const v = f(it); if (v > bv) { bv = v; b = id; } } return b; };
@@ -44,10 +44,10 @@ const G = {
     for (const r of REGIONS) { S.shrines[r] = 1; S.been[r] = 1; }
     S.main = Math.max(...Object.values(STEP)); S.mainN = 0;
     for (const m in MAPS) { const d = MAPS[m]; if (d.boss) S.bosses[d.boss[0]] = 1; S.clear[m] = 99; }
-    S.tower = 50;
+    S.tower = 80;
     S.flags.intro = 1; S.flags.end = 1;
     S.day = 30; S.clock = 480; S.wx = 'sunny';
-    S.beasts = Object.keys(MOBS).map(k => ({ kind: k, lvl: 30, exp: 0, elite: Object.values(BEAST_EVO).some(e => e.to === k) ? 1 : 0, affix: null }));
+    S.beasts = Object.keys(MOBS).map(k => ({ kind: k, lvl: 120, exp: 0, elite: Object.values(BEAST_EVO).some(e => e.to === k) ? 1 : 0, affix: null }));
     S.beastActive = 0; S.farmLvl = 3; S.greenhouse = 1;
     const sp = getWorld('village').farmSpots;
     sp.slice(0, 3).forEach((p, i) => S.farm[p.key] = { s: 'planted', c: ['wheat', 'carrot', 'pumpkin'][i], g: 99, wet: 1 });
@@ -55,19 +55,20 @@ const G = {
     S.hp = 99999; S.mp = 99999;
     return S;
   },
-  newState(hero) { const h = HEROES.find(q => q.id === hero); return { v: 2, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { w_stick: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2, beast_orb: 2, sprinkler: 1, sapling_peach: 1 }, eq: { weapon: 'w_stick', armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: Array(SLOTS).fill(null), fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0, beasts: [], beastActive: -1, spec: null, stock: {}, farmLvl: 0, greenhouse: 0, trees: {} }; },
+  newState(hero) { const h = HEROES.find(q => q.id === hero); const w0 = hero === 'Hunter' ? 'w_bow1' : hero === 'NinjaDark' ? 'w_dao1' : 'w_stick'; return { v: 3, hero, lvl: 1, exp: 0, sp: 0, pot: {}, potPts: 0, coin: 30, hp: h.hp, mp: h.mp, inv: { [w0]: 1, hp: 3, mp: 1, seed_wheat: 3, seed_carrot: 2, beast_orb: 2, sprinkler: 1, sapling_peach: 1 }, eq: { weapon: w0, armor: null, gem: null, outfit: null, back: null }, enh: {}, skills: {}, slots: Array(SLOTS).fill(null), fury: 0, tower: 0, seen: {}, main: 0, mainN: 0, side: {}, flags: {}, clear: {}, chests: {}, bosses: {}, shrines: { village: 1 }, map: 'village', at: 'start', time: 0, kills: 0, deaths: 0, farm: {}, day: 1, clock: 480, wx: 'sunny', wxT: 0, beasts: [], beastActive: -1, spec: null, stock: {}, farmLvl: 0, greenhouse: 0, trees: {}, btFail: 0, btDan: 0 }; },
   // Lưu của bản 1: đổi mốc cốt truyện sang thứ tự mới, thêm các trường còn thiếu
   migrate(S) {
     if (!S || !MAPS[S.map]) return null; if (S.v === 1) { const old = ['start', 'scout', 'bamboo', 'ret1', 'spirit', 'ret2', 'samurai', 'ret3', 'tengu', 'cyclop', 'end', 'free']; S.main = STEP[old[S.main]] ?? 0; if (S.map === 'sky') { S.map = 'ruins'; } S.v = 2; }
-    if (S.v !== 2) return null; const d = this.newState(S.hero); for (const k in d) if (S[k] === undefined) S[k] = d[k]; S.eq = { ...d.eq, ...S.eq }; if (!Object.values(S.pot || {}).some(v => v > 0) && !(S.potPts > 0)) S.potPts = (S.lvl - 1) * POT_PER_LEVEL + realmIdx(S.lvl) * POT_REALM_BONUS; const kit = HERO_KIT[S.hero] || []; for (const k in S.skills) if (!kit.includes(k)) { S.sp = (S.sp || 0) + S.skills[k]; delete S.skills[k]; } for (const k of kit) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) S.skills[k] = 1; S.slots = (S.slots || []).map((k, i, arr) => k && kit.includes(k) && S.skills[k] && arr.indexOf(k) === i ? k : null); while (S.slots.length < SLOTS) S.slots.push(null); { const ownedA = kit.filter(k => !SKILLS[k].passive && S.skills[k]); for (let i = 0; i < SLOTS; i++) if (!S.slots[i]) { const q2 = ownedA.find(q => !S.slots.includes(q)); if (q2) S.slots[i] = q2; } } return S;
+    if (S.v === 2) { if (S.main >= 15) S.main += 4; S.v = 3; }
+    if (S.v !== 3) return null; const d = this.newState(S.hero); for (const k in d) if (S[k] === undefined) S[k] = d[k]; S.eq = { ...d.eq, ...S.eq }; if (!Object.values(S.pot || {}).some(v => v > 0) && !(S.potPts > 0)) S.potPts = (S.lvl - 1) * POT_PER_LEVEL + realmIdx(S.lvl) * POT_REALM_BONUS; const kit = HERO_KIT[S.hero] || []; for (const k in S.skills) if (!kit.includes(k)) { S.sp = (S.sp || 0) + S.skills[k]; delete S.skills[k]; } for (const k of kit) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) S.skills[k] = 1; S.slots = (S.slots || []).map((k, i, arr) => k && kit.includes(k) && S.skills[k] && arr.indexOf(k) === i ? k : null); while (S.slots.length < SLOTS) S.slots.push(null); { const ownedA = kit.filter(k => !SKILLS[k].passive && S.skills[k]); for (let i = 0; i < SLOTS; i++) if (!S.slots[i]) { const q2 = ownedA.find(q => !S.slots.includes(q)); if (q2) S.slots[i] = q2; } } return S;
   },
   learn(k) { const S = this.S; if (!(HERO_KIT[S.hero] || []).includes(k)) { this.gainExp(250); return; } if (S.skills[k]) return; S.skills[k] = 1; const i = S.slots.indexOf(null); if (i >= 0) S.slots[i] = k; },
   calc() {
     const S = this.S, h = HEROES.find(q => q.id === S.hero), w = ITEMS[S.eq.weapon], a = S.eq.armor ? ITEMS[S.eq.armor] : {}, g = S.eq.gem ? ITEMS[S.eq.gem] : {}, e = S.enh[S.eq.weapon] || 0, ea = S.enh[S.eq.armor] || 0, up = 1 + (S.skills.blade || 0) * .06 + (S.skills.cuong || 0) * .05 + (S.skills.yeu || 0) * .06, sw = S.skills.swift || 0, X = [S.eq.outfit, S.eq.back].filter(Boolean).map(i => ITEMS[i]), sum = k => X.reduce((n, i) => n + (i[k] || 0), 0);
     const pot = S.pot || {}, kim = S.skills.kim || 0, linh = S.skills.linh || 0;
-    this.st = { hp: Math.round((h.hp + (S.lvl - 1) * 14 + (a.hp || 0) + (g.hp || 0) + (pot.the || 0) * 16) * (1 + (S.skills.body || 0) * .07 + sum('hpp'))), mp: Math.round(h.mp + (S.lvl - 1) * 4 + (a.mp || 0) + (g.mp || 0) + (pot.linh || 0) * 10 + sum('mp')), atk: (h.atk + (S.lvl - 1) * 2.2 + (pot.luc || 0) * 2 + this.wAtk(S.eq.weapon) + (g.atk || 0) + (a.atk || 0)) * (up + sum('atkp')), def: Math.round(((h.def || 0) + (a.def || 0) * (1 + .12 * ea) + (g.def || 0) + S.lvl * .5 + (pot.the || 0) * .5) * (1 + kim * .07)), crit: h.crit + (g.crit || 0) + (w.crit || 0) + (a.crit || 0) + sum('crit') + sw * .01 + (S.skills.yeu || 0) * .01 + (S.skills.cuong || 0) * .01 + (pot.than || 0) * .002 + (pot.van || 0) * .003, spd: (h.spd + sum('spd') + (pot.than || 0)) * (1 + sw * .02 + (S.skills.mi || 0) * .02), regen: (g.regen || 0) + sum('regen') + (pot.linh || 0) * .04 + linh * .3 + (S.skills.mi || 0) * .4, leech: sum('leech') + (w.leech || 0) + (a.leech || 0) + (g.leech || 0), skillp: linh * .1 + (S.skills.huyen || 0) * .1 + (pot.linh || 0) * .01 + (w.skillp || 0) + (a.skillp || 0) + (g.skillp || 0), critdmg: 1.8 + (w.critdmg || 0) + (a.critdmg || 0) + (g.critdmg || 0) + sum('critdmg'), cdred: Math.min(.35, (w.cdred || 0) + (a.cdred || 0) + (g.cdred || 0)), chain: (w.chain || 0) + (a.chain || 0) + (g.chain || 0), burnc: (w.burnc || 0) + (a.burnc || 0) + (g.burnc || 0), freezec: (w.freezec || 0) + (a.freezec || 0) + (g.freezec || 0), def2atk: (w.def2atk || 0) + (a.def2atk || 0) + (g.def2atk || 0) };
+    this.st = { hp: Math.round((h.hp + (S.lvl - 1) * 14 + growth(S.lvl, 7, 1.7) + (a.hp || 0) + (g.hp || 0) + (pot.the || 0) * 16) * (1 + (S.skills.body || 0) * .07 + sum('hpp'))), mp: Math.round(h.mp + (S.lvl - 1) * 4 + growth(S.lvl, 2.2, 1.7) + (a.mp || 0) + (g.mp || 0) + (pot.linh || 0) * 10 + sum('mp')), atk: (h.atk + (S.lvl - 1) * 2.2 + growth(S.lvl, .4, 1.55) + (pot.luc || 0) * 2 + this.wAtk(S.eq.weapon) + (g.atk || 0) + (a.atk || 0)) * (up + sum('atkp')), def: Math.round(((h.def || 0) + (a.def || 0) * (1 + .12 * ea) + (g.def || 0) + S.lvl * .5 + (pot.the || 0) * .5) * (1 + kim * .07)), crit: h.crit + (g.crit || 0) + (w.crit || 0) + (a.crit || 0) + sum('crit') + sw * .01 + (S.skills.yeu || 0) * .01 + (S.skills.cuong || 0) * .01 + (pot.than || 0) * .002 + (pot.van || 0) * .002, spd: Math.min(215, (h.spd + sum('spd') + (pot.than || 0)) * (1 + sw * .02 + (S.skills.mi || 0) * .02)), regen: (g.regen || 0) + sum('regen') + (pot.linh || 0) * .04 + linh * .3 + (S.skills.mi || 0) * .4, leech: sum('leech') + (w.leech || 0) + (a.leech || 0) + (g.leech || 0), skillp: linh * .1 + (S.skills.huyen || 0) * .1 + (pot.linh || 0) * .01 + (w.skillp || 0) + (a.skillp || 0) + (g.skillp || 0), critdmg: 1.8 + (w.critdmg || 0) + (a.critdmg || 0) + (g.critdmg || 0) + sum('critdmg'), cdred: Math.min(.35, (w.cdred || 0) + (a.cdred || 0) + (g.cdred || 0)), chain: (w.chain || 0) + (a.chain || 0) + (g.chain || 0), burnc: (w.burnc || 0) + (a.burnc || 0) + (g.burnc || 0), freezec: (w.freezec || 0) + (a.freezec || 0) + (g.freezec || 0), def2atk: (w.def2atk || 0) + (a.def2atk || 0) + (g.def2atk || 0) };
     this.st.setStar = (w.set === 'star' && a.set === 'star') ? 1 : 0;
-    if (w.set && w.set === a.set && SETS[w.set]) { const sb = SETS[w.set]; this.st['set_' + w.set] = 1; if (sb.atk) this.st.atk = Math.round(this.st.atk * sb.atk); if (sb.hp) this.st.hp = Math.round(this.st.hp * sb.hp); if (sb.mp) this.st.mp = Math.round(this.st.mp * sb.mp); if (sb.leech) this.st.leech += sb.leech; }
+    if (w.set && w.set === a.set && SETS[w.set]) { const sb = SETS[w.set]; this.st['set_' + w.set] = 1; if (sb.atk) this.st.atk = Math.round(this.st.atk * sb.atk); if (sb.hp) this.st.hp = Math.round(this.st.hp * sb.hp); if (sb.mp) this.st.mp = Math.round(this.st.mp * sb.mp); if (sb.leech) this.st.leech += sb.leech; if (sb.skillp) this.st.skillp += sb.skillp; if (sb.critdmg) this.st.critdmg += sb.critdmg; if (sb.crit) this.st.crit += sb.crit; }
     const spc = S.spec ? (SPECS[S.hero] || []).find(q => q.id === S.spec) : null;
     if (spc && S.lvl >= 20) { this.st.spec = S.spec; if (spc.atkp) this.st.atk = Math.round(this.st.atk * (1 + spc.atkp)); if (spc.hpp) this.st.hp = Math.round(this.st.hp * (1 + spc.hpp)); if (spc.defp) this.st.def = Math.round(this.st.def * (1 + spc.defp)); if (spc.crit) this.st.crit += spc.crit; if (spc.critdmg) this.st.critdmg += spc.critdmg; if (spc.skillp) this.st.skillp += spc.skillp; if (spc.leech) this.st.leech += spc.leech; if (spc.cdred) this.st.cdred = Math.min(.35, this.st.cdred + spc.cdred); if (spc.def2atk) this.st.def2atk += spc.def2atk; if (spc.spd) this.st.spd = Math.round(this.st.spd * (1 + spc.spd)); }
     if (this.st.def2atk) this.st.atk = Math.round(this.st.atk + this.st.def * this.st.def2atk);
@@ -79,23 +80,70 @@ const G = {
     const S = this.S; if (id === 'coin') { S.coin += n; if (!quiet) UI.toast(`+${n} linh thạch`, 'item/coin'); Sound.sfx('gold', .6); return; }
     S.inv[id] = (S.inv[id] || 0) + n; const it = ITEMS[id]; if (!quiet) UI.toast(`${it.name}${n > 1 ? ' ×' + n : ''}`, ['outfit', 'back'].includes(it.type) ? null : 'item/' + (it.icon || id));
     if (['outfit', 'back'].includes(it.type) && !S.eq[it.type]) { S.eq[it.type] = id; this.calc(); }
-    if (it.only && it.only !== S.hero) { if (!quiet) UI.toast(it.name + ' chỉ dành cho ' + HEROES.find(q => q.id === it.only).name); } else if (['weapon', 'armor', 'gem'].includes(it.type)) { const cur = S.eq[it.type], v = i => i ? (ITEMS[i].atk || 0) + (ITEMS[i].def || 0) : -1; if (it.type === 'gem' ? !cur : v(id) > v(cur) && !(S.enh[cur] >= 4)) { S.eq[it.type] = id; this.calc(); if (!quiet) UI.toast('Đã trang bị ' + it.name); } }
+    if (S.lvl < (it.req || 0)) { if (!quiet) UI.toast(it.name + ' cần cấp ' + it.req); } else if (it.only && it.only !== S.hero) { if (!quiet) UI.toast(it.name + ' chỉ dành cho ' + HEROES.find(q => q.id === it.only).name); } else if (['weapon', 'armor', 'gem'].includes(it.type)) { const cur = S.eq[it.type], v = i => i ? (ITEMS[i].atk || 0) + (ITEMS[i].def || 0) : -1; if (it.type === 'gem' ? !cur : v(id) > v(cur) && !(S.enh[cur] >= 4)) { S.eq[it.type] = id; this.calc(); if (!quiet) UI.toast('Đã trang bị ' + it.name); } }
     if (it.type === 'mat' || it.type === 'key') this.checkSide();
   },
   take(id, n = 1) { const S = this.S; if ((S.inv[id] || 0) < n) return false; S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; return true; },
   use(id) {
     const S = this.S, it = ITEMS[id]; if (!S.inv[id]) return false;
+    if (it.bt) { this.take(id); S.btDan = (S.btDan || 0) + 1; UI.toast('Độ Kiếp Đan dự trữ: ' + S.btDan + ' viên (đột phá sẽ tự dùng, +20% tỉ lệ)', 'item/exp'); Sound.sfx('magic'); return true; }
     if (it.heal) { if (S.hp >= this.st.hp) { UI.toast('Sinh lực đang đầy'); return false; } this.take(id); const v = Math.round(this.st.hp * it.heal); S.hp = Math.min(this.st.hp, S.hp + v); Sound.sfx('heal'); this.text(this.P.x, this.P.y - 20, '+' + v, '#8ff0a0'); this.fx('spark', this.P.x, this.P.y - 8, { follow: this.P }); }
     if (it.mana) { if (S.mp >= this.st.mp) { UI.toast('Linh lực đang đầy'); return false; } this.take(id); const v = Math.round(this.st.mp * it.mana); S.mp = Math.min(this.st.mp, S.mp + v); Sound.sfx('magic'); this.text(this.P.x, this.P.y - 20, '+' + v, '#8fd8ff'); this.fx('spark', this.P.x, this.P.y - 8, { follow: this.P }); }
     if (it.teach) { if (S.skills[it.teach]) { UI.toast('Đã lĩnh ngộ ' + SKILLS[it.teach].name + ' rồi'); return false; } this.take(id); this.learn(it.teach); UI.toast('Lĩnh ngộ tuyệt học: ' + SKILLS[it.teach].name, 'ui/' + SKILLS[it.teach].icon); Sound.sfx('power', .9); Vfx.ring(this.P.x, this.P.y, 40, '#ffd36a', { w: 6 }); return true; }
-    if (it.exp) { if (S.lvl >= MAX_LEVEL) { UI.toast('Đã đạt cảnh giới tối cao'); return false; } this.take(id); this.gainExp(Math.round(expNeed(S.lvl) * it.exp)); }
+    if (it.exp) { if (S.lvl >= MAX_LEVEL) { UI.toast('Đã đạt cảnh giới tối cao'); return false; } if (atCap(S.lvl)) { UI.toast('Đang ở đỉnh ' + realmOf(S.lvl) + ' — phải ĐỘT PHÁ mới lên cấp được'); return false; } this.take(id); this.gainExp(Math.round(expNeed(S.lvl) * it.exp)); }
     return true;
   },
-  quickUse(k) { const now = this.time; if (now < (this.potT || 0)) { UI.toast('Đan dược chưa hồi'); return; } const S = this.S, id = k === 'hp' ? (S.inv.hp2 && (S.hp < this.st.hp * .35 || !S.inv.hp) ? 'hp2' : 'hp') : 'mp'; if (!S.inv[id]) { UI.toast(`Hết ${ITEMS[id].name}`); Sound.sfx('cancel', .5); return; } if (this.use(id)) this.potT = now + 5; },
+  quickUse(k) { const now = this.time; if (now < (this.potT || 0)) { UI.toast('Đan dược chưa hồi'); return; } const S = this.S, id = k === 'hp' ? (S.inv.hp3 && (S.hp < this.st.hp * .3 || !S.inv.hp2 && !S.inv.hp) ? 'hp3' : S.inv.hp2 && (S.hp < this.st.hp * .35 || !S.inv.hp) ? 'hp2' : 'hp') : (S.inv.mp3 && (S.mp < this.st.mp * .3 || !S.inv.mp) ? 'mp3' : 'mp'); if (!S.inv[id]) { UI.toast(`Hết ${ITEMS[id].name}`); Sound.sfx('cancel', .5); return; } if (this.use(id)) this.potT = now + 5; },
   gainExp(n) {
     const S = this.S; n = Math.round(n * (1 + ((S.pot || {}).van || 0) * .01)); if (S.lvl >= MAX_LEVEL) return; S.exp += n; let up = false; const r0 = realmOf(S.lvl), ri0 = realmIdx(S.lvl);
-    while (S.lvl < MAX_LEVEL && S.exp >= expNeed(S.lvl)) { S.exp -= expNeed(S.lvl); S.lvl++; S.sp++; S.potPts = (S.potPts || 0) + POT_PER_LEVEL; up = true; for (const k of (HERO_KIT[S.hero] || [])) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) { this.learn(k); this.later(1, () => UI.toast('Lĩnh ngộ ' + SKILLS[k].name, 'ui/' + SKILLS[k].icon)); } }
+    while (S.lvl < MAX_LEVEL && S.exp >= expNeed(S.lvl)) { if (atCap(S.lvl)) { S.exp = expNeed(S.lvl); if (!this._capWarn || this.time - this._capWarn > 8) { this._capWarn = this.time; UI.toast('Đã viên mãn ' + realmOf(S.lvl) + ' — vào tab Nhân vật để ĐỘT PHÁ cảnh giới', 'ui/s_spirit'); Sound.sfx('alert', .6); } break; } S.exp -= expNeed(S.lvl); S.lvl++; S.sp++; S.potPts = (S.potPts || 0) + POT_PER_LEVEL; up = true; for (const k of (HERO_KIT[S.hero] || [])) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) { this.learn(k); this.later(1, () => UI.toast('Lĩnh ngộ ' + SKILLS[k].name, 'ui/' + SKILLS[k].icon)); } }
     if (up) { const rd = realmIdx(S.lvl) - ri0; if (rd > 0) { S.potPts = (S.potPts || 0) + rd * POT_REALM_BONUS; S.sp += rd; this.later(1.2, () => UI.toast(`Đột phá: +${rd * POT_REALM_BONUS} điểm tiềm năng, +${rd} điểm ngộ đạo`, 'ui/s_spirit')); } this.calc(); S.hp = this.st.hp; S.mp = this.st.mp; const r = realmOf(S.lvl); UI.banner(r !== r0 ? `Đột phá: ${r}` : `Lên cấp ${S.lvl}`, r !== r0 ? 'Cảnh giới mới đã mở' : ''); if (S.lvl === ULT_LVL) this.later(2.2, () => UI.banner('Lĩnh ngộ tuyệt kỹ', ULTS[S.hero].name)); Sound.sfx('levelup', .8); for (let i = 0; i < 3; i++) Vfx.ring(this.P.x, this.P.y, 50 + i * 26, '#ffd36a', { delay: i * .1, w: 8 }); Vfx.add(.9, (g, k) => { g.globalCompositeOperation = 'lighter'; const w = 26 * (1 - k), P = G.P, q = g.createLinearGradient(P.x - w, 0, P.x + w, 0); q.addColorStop(0, 'rgba(255,210,110,0)'); q.addColorStop(.5, `rgba(255,240,190,${.75 * (1 - k)})`); q.addColorStop(1, 'rgba(255,210,110,0)'); g.fillStyle = q; g.fillRect(P.x - w, P.y - 220, w * 2, 220); }); this.fx('pillar', this.P.x, this.P.y - 18, { s: 1.6, follow: this.P }); this.fx('aura', this.P.x, this.P.y - 8, { s: 1.6, follow: this.P }); this.save(); }
+  },
+
+  // ----- ĐỘT PHÁ: qua đỉnh cảnh giới bằng thiên kiếp (tỉ lệ) hoặc Tâm Ma chiến -----
+  btTry() {
+    const S = this.S; if (!atCap(S.lvl) || this.trial) return false;
+    if (S.exp < expNeed(S.lvl)) { UI.toast('Tu vi chưa viên mãn (' + fmt(S.exp) + '/' + fmt(expNeed(S.lvl)) + '), đánh quái ở đỉnh cảnh giới đã'); Sound.sfx('cancel', .5); return false; }
+    const ri = realmIdx(S.lvl), cost = BT_COST(ri);
+    if (S.coin < cost) { UI.toast('Độ kiếp cần ' + fmt(cost) + ' linh thạch'); Sound.sfx('cancel', .5); return false; }
+    const ch = btChance(S); S.coin -= cost; if (S.btDan > 0) { S.btDan--; UI.toast('Đã dùng 1 Độ Kiếp Đan (+20% tỉ lệ)'); }
+    if (Math.random() < ch) { this.btSuccess(); return true; }
+    S.btFail = (S.btFail || 0) + 1; this.shake(10); Sound.sfx('boom'); S.hp = 1; S.mp = 0;
+    UI.banner('Độ kiếp thất bại', 'Trọng thương! Tỉ lệ lần sau +8%'); this.text(this.P.x, this.P.y - 24, 'Thất bại...', '#ff8a7a', 1.4); this.save(); return false;
+  },
+  btSuccess() {
+    const S = this.S, r0 = realmOf(S.lvl); S.lvl++; S.exp = 0; S.btFail = 0;
+    S.sp += 2; S.potPts = (S.potPts || 0) + POT_PER_LEVEL + POT_REALM_BONUS;
+    for (const k of (HERO_KIT[S.hero] || [])) if (!SKILLS[k].passive && !SKILLS[k].book && S.lvl >= SKILLS[k].lvl && !S.skills[k]) { this.learn(k); this.later(1, () => UI.toast('Lĩnh ngộ ' + SKILLS[k].name, 'ui/' + SKILLS[k].icon)); }
+    this.calc(); S.hp = this.st.hp; S.mp = this.st.mp;
+    UI.banner('ĐỘT PHÁ: ' + realmOf(S.lvl), r0 + ' → ' + realmStage(S.lvl) + ' · +1 điểm ngộ đạo, +' + (POT_PER_LEVEL + POT_REALM_BONUS) + ' điểm tiềm năng');
+    Sound.sfx('levelup', 1); Sound.sfx('power', .8); this.shake(6); this.flash = .18;
+    for (let i = 0; i < 4; i++) Vfx.ring(this.P.x, this.P.y, 60 + i * 34, '#ffd36a', { delay: i * .12, w: 9 });
+    this.fx('pillar', this.P.x, this.P.y - 18, { s: 2.2, follow: this.P }); this.fx('aura', this.P.x, this.P.y - 8, { s: 2, follow: this.P });
+    Vfx.burst(this.P.x, this.P.y - 10, '#ffd36a', 16, 80); this.save(); UI.quest();
+  },
+  startTrial() {
+    const S = this.S; if (this.trial || !atCap(S.lvl) || !this.P || this.P.dead || this.busy) return;
+    if (S.exp < expNeed(S.lvl)) { UI.toast('Tu vi chưa viên mãn — hãy tích đủ tu vi ở đỉnh cảnh giới đã'); return; }
+    const total = 8 + realmIdx(S.lvl) * 2;
+    this.trial = { left: total, spawned: 0, total, t: .2, strike: 3.5 };
+    UI.banner('TÂM MA KIẾP', 'Diệt ' + total + ' ma ảnh để đột phá! Chết là thất bại');
+    Sound.sfx('alert'); G.shake(5); this.save();
+  },
+  trialStep(dt) {
+    const T = this.trial; if (!T) return; const S = this.S, P = this.P;
+    if (!P || P.dead || this.busy) { this.trial = null; return; }
+    T.t -= dt; T.strike -= dt;
+    if (T.strike <= 0) { T.strike = 4.5; const x = P.x + rand(-50, 50), y = P.y + rand(-30, 30); Vfx.lightning(P.x, P.y - 60, x, y, '#c9a8ff', .4, 4); this.zone({ x, y, r: 34, dur: .9, dmg: Math.round(20 + S.lvl * 5 + (S.lvl > 55 ? .14 * Math.pow(S.lvl - 55, 2) : 0)), fx: 'thunder', col: '#c9a8ff' }); Sound.sfx('boom2', .6); }
+    if (T.t > 0) return; T.t = 1.4;
+    const alive = this.mobs.filter(m => !m.dead).length;
+    if (alive >= 5 || T.spawned >= T.total) return;
+    const keys = Object.keys(MOBS), kind = pick(keys.slice(0, Math.max(8, keys.length - 18))), tx = Math.floor(P.x / TILE), ty = Math.floor(P.y / TILE);
+    const m = new Mob(kind, S.lvl + 2, [tx - 6, ty - 6, 13, 13], T.spawned % 4 === 3);
+    const a = rand(0, TAU), d = rand(80, 130); m.x = P.x + Math.cos(a) * d; m.y = P.y + Math.sin(a) * d * .8;
+    if (this.W.hitBox(m.x, m.y)) { m.x = P.x + 70; m.y = P.y; } if (this.W.hitBox(m.x, m.y)) { m.x = P.x; m.y = P.y - 50; }
+    m.hx = m.x; m.hy = m.y; m.angry = true; m.noRespawn = true; m.summoned = true; T.spawned++;
+    this.fx('smoke', m.x, m.y - 6); this.mobs.push(m);
   },
 
   // ----- Nhiệm vụ -----
@@ -120,7 +168,7 @@ const G = {
     let [x, y] = d.spawn[at] || Object.values(d.spawn)[0]; const P = this.P = new Player(x * TILE + 8, y * TILE + 10); if (W.hitBox(P.x, P.y, 4, 3)) { const f = W.nearFree(x, y); P.x = f[0] * TILE + 8; P.y = f[1] * TILE + 10; }
     const ex = d.exits.find(e => e.to === at); P.dir = !ex ? 0 : ex.w === 1 ? (ex.x ? 2 : 3) : (ex.y ? 1 : 0); P.ang = Math.atan2(DIRV[P.dir][1], DIRV[P.dir][0]);
     for (const p of W.pots) p.broken = false; for (const n of W.nodes) { n.gone = false; n.hp = 3; }
-    for (const [t, l, r, c] of d.mobs || []) for (let i = 0; i < c; i++) this.mobs.push(new Mob(t, l + (this.free() ? 6 : 0), d.rooms[r], i === 0 && c > 2 && Math.random() < .5));
+    for (const [t, l, r, c] of d.mobs || []) for (let i = 0; i < c; i++) this.mobs.push(new Mob(t, Math.min(205, l + (this.free() ? Math.max(6, Math.round((S.lvl - 28) * .85)) : 0)), d.rooms[r], i === 0 && c > 2 && Math.random() < .5));
     for (const m of this.mobs) if (dist(m, P) < 90) { const f = W.randIn(m.room); if (Math.hypot(f[0] - P.x, f[1] - P.y) > 90) { m.x = m.hx = f[0]; m.y = m.hy = f[1]; } }
     this.npcs = (d.npcs || []).map(n => ({ ...n, x: n.x * TILE + 8, y: n.y * TILE + 12, hx: n.x * TILE + 8, hy: n.y * TILE + 12, dir: 0, t: Math.random() * 9 })); this.pets = (d.animals || []).map(a => ({ kind: a[0], x: a[1] * TILE, y: a[2] * TILE, hx: a[1] * TILE, hy: a[2] * TILE, t: 0, a: 0, mv: 0 }));
     if (d.cat && S.side.cat && S.side.cat.s === 1) this.pets.push({ kind: 'cat', x: d.cat[0] * TILE, y: d.cat[1] * TILE, hx: d.cat[0] * TILE, hy: d.cat[1] * TILE, t: 0, a: 0, mv: 0, lost: true });
@@ -141,8 +189,8 @@ const G = {
 
   // ----- Đánh, trúng đòn, rơi đồ -----
   hit(m, mul, o = {}) {
-    if (m.dead) return; const st = this.st, S = this.S, P = this.P, cr = !o.dot && Math.random() < st.crit; let v = st.atk * mul * rand(.9, 1.1) * (cr ? (st.critdmg || 1.8) : 1), guard = false;
-    if (!m.boss) { if (m.d.shell && m.open <= 0 && m.st !== 'strike' && m.st !== 'idle' && !m.frozen && !o.ult && !o.dot) { v *= .3; guard = true; } if (m.affix === 'stone') v *= .6; }
+    if (m.dead) return; const st = this.st, S = this.S, P = this.P, cr = !o.dot && Math.random() < st.crit; let v = st.atk * mul * rand(.9, 1.1) * (cr ? (st.critdmg || 1.8) : 1), guard = false; if (o.ult) v *= 1 + realmIdx(S.lvl) * .12;
+    if (!m.boss) { if (m.d.shell && m.open <= 0 && m.st !== 'strike' && m.st !== 'idle' && !m.frozen && !o.ult && !o.dot) { v *= .3; guard = true; } if (m.affix === 'stone') v *= .6; if (m.affix === 'thorn' && !o.dot && Math.random() < .3) this.later(.01, () => this.hurt(Math.max(1, Math.round(v * .05)), m)); }
     v = Math.max(1, Math.round(v)); m.hp -= v; m.flash = .1; m.angry = true; if (m.st === 'idle') m.st = 'chase'; const el = o.el || 'none', c = ELEM[el] || ELEM.none, hy = m.y - (m.boss ? 14 : 7);
     this.text(m.x + rand(-6, 6), m.y - (m.boss ? 34 : 16), v, guard ? '#a9bccb' : o.dot ? '#ffb26b' : cr ? '#ffd84d' : c[0], o.ult ? 1.3 : cr ? 1.45 : 1);
     if (!o.dot) {
@@ -155,23 +203,23 @@ const G = {
     if (m.hp <= 0) this.kill(m, o);
   },
   kill(m, o = {}) {
-    m.dead = true; if (m.boss) { this.bossDown(m); return; } const i = this.mobs.indexOf(m); if (i >= 0) this.mobs.splice(i, 1);
+    m.dead = true; if (m.boss) { this.bossDown(m); return; } if (this.trial && !m.small && m.summoned) { this.trial.left--; if (this.trial.left <= 0) { this.trial = null; UI.banner('Tâm Ma tan biến', 'Ngươi đã thắng chính mình — đột phá!'); Sound.sfx('success'); this.later(.4, () => this.btSuccess()); } else this.text(this.P.x, this.P.y - 26, 'Ma ảnh còn ' + this.trial.left, '#d9baff', .9); } const i = this.mobs.indexOf(m); if (i >= 0) this.mobs.splice(i, 1);
     const im = IMG[(m.d.char ? 'char/' : 'mon/') + m.type], col = m.frozen ? '#8fe0ff' : (ELEM[o.el] || ELEM.none)[0]; Vfx.shatter(im, m.dir * 16, 0, 16, 16, m.x, m.y + 3 - m.z, m.s, col, o.ang); Vfx.ring(m.x, m.y - 4, 20 * m.s, col, { w: 4, dur: .3 }); Vfx.soul(m.x, m.y, '#9fe0ff', m.elite ? 7 : 3); Sound.sfx('hurt', .4, 1.3);
     if (m.affix === 'frost') for (let i = 0; i < 8; i++) this.shot({ kind: 'icespike', x: m.x, y: m.y - 5, a: i / 8 * TAU, sp: 90, life: 1.5, r: 5, dmg: m.atk * .7, slow: true });
     if ((m.d.split && !m.small) || m.affix === 'twin') for (const s of [-1, 1]) { const q = new Mob(m.type, m.lvl, m.room, false, true); q.x = m.x + s * 8; q.y = m.y; if (this.W.hitBox(q.x, q.y)) q.x = m.x; q.hx = m.hx; q.hy = m.hy; q.angry = true; q.summoned = true; q.kx = s * 90; q.cd = .8; this.mobs.push(q); }
     if (m.d.drop && !m.small && Math.random() < .6) this.drop(m.d.drop, m.x, m.y); this.gainExp(m.exp); this.text(m.x, m.y - 24, `+${Math.round(m.exp)} tu vi`, '#b9e4ff', .75); const ab = this.S.beasts && this.S.beasts[this.S.beastActive]; if (ab) this.gainBeastExp(Math.max(1, Math.round(m.exp * .35)));
     const n = Math.min(4, 1 + (m.coin / 6 | 0)); for (let k = 0; k < n; k++) this.drop('coin', m.x, m.y, Math.max(1, Math.round(m.coin / n * rand(.7, 1.3)))); if (Math.random() < .14) this.drop('heart', m.x, m.y); if (Math.random() < .22 || m.elite) this.drop('core', m.x, m.y); if (m.elite) { this.drop('ore', m.x, m.y, 2); if (Math.random() < .5) this.drop('hp', m.x, m.y); }
-    if (m.affix && !m.small) { const bk = ['book_sao', 'book_bang', 'book_huyet', 'book_thuy', 'book_moc'].filter(q => !this.S.skills[ITEMS[q].teach]); if (bk.length && Math.random() < (m.elite ? .35 : .2)) { const bq = pick(bk); this.drop(bq, m.x, m.y); UI.toast('Dị biến ' + AFFIX[m.affix][0] + ' rơi ' + ITEMS[bq].name + '!', 'item/' + bq); } else if (Math.random() < .28) this.drop(pick(['g_void', 'g_star', 'g_red', 'g_bao', 'g_blood', 'g_thunder', 'g_skill', 'g_earth']), m.x, m.y); if (Math.random() < .07) { const hw = HERO_WEAPONS[this.S.hero] || []; if (hw.length) this.drop(pick(hw), m.x, m.y); } }
+    if (m.affix && !m.small) { const bk = ['book_sao', 'book_bang', 'book_huyet', 'book_thuy', 'book_moc'].filter(q => !this.S.skills[ITEMS[q].teach]); if (bk.length && Math.random() < (m.elite ? .35 : .2)) { const bq = pick(bk); this.drop(bq, m.x, m.y); UI.toast('Dị biến ' + AFFIX[m.affix][0] + ' rơi ' + ITEMS[bq].name + '!', 'item/' + bq); } else if (Math.random() < .28) this.drop(pick(['g_void', 'g_star', 'g_red', 'g_bao', 'g_blood', 'g_thunder', 'g_skill', 'g_earth']), m.x, m.y); if (Math.random() < .07) { const hw = HERO_WEAPONS[this.S.hero] || []; if (hw.length) this.drop(pick(hw), m.x, m.y); } } if (m.lvl >= 55 && Math.random() < .09) { const pool = m.lvl >= 165 ? ['g_tien4', 'mat_vocuc', 'g_tien3'] : m.lvl >= 125 ? ['g_tien3', 'g_tien2', 'mat_vocuc'] : m.lvl >= 85 ? ['g_tien2', 'break_dan', 'g_tien1'] : ['g_tien1', 'break_dan']; this.drop(pick(pool), m.x, m.y); }
     if (!m.summoned && !m.noRespawn) this.dead.push({ m, t: 45 }); if (!m.small) this.onKill(m.type);
   },
   bossDown(b) {
     const S = this.S, id = b.id, first = !S.bosses[id]; this.stop = .35; this.slowmo = 1.1; this.beams = []; this.flash = .2; this.shake(12); for (let i = 0; i < 4; i++) Vfx.ring(b.x, b.y - 8, 80 + i * 40, ELEM[b.b.el][0], { delay: i * .14, w: 14, dur: .6 }); this.shots = this.shots.filter(s => s.good); this.zones = []; for (const m of [...this.mobs]) if (m.summoned) { m.dead = true; this.fx('smoke', m.x, m.y - 6); this.mobs.splice(this.mobs.indexOf(m), 1); }
     this.P.inv = 5; for (let i = 0; i < 9; i++) this.later(i * .16, () => { this.fx('explosion', b.x + rand(-26, 26), b.y - 14 + rand(-24, 20), { s: rand(.8, 1.5) }); Sound.sfx('boom', .5); this.shake(4); }); if (!Tower.on) S.bosses[id] = 1; S.seen[id] = (S.seen[id] || 0) + 1; b.awake = false; b.dying = 1.5;
-    this.later(1.5, () => { this.boss = null; this.fighting = false; this.W.setGate(false); UI.boss(null); Sound.play(this.W.def.music); Sound.sfx('success'); this.gainExp(b.exp); let k = Math.round(b.coin / 10); for (let i = 0; i < 10; i++) this.drop('coin', b.x, b.y, k); if (Tower.on) { this.drop('ore', b.x, b.y, 3); this.drop('core', b.x, b.y, 3); } else if (first) for (const q in b.b.drops) this.drop(q, b.x, b.y, b.b.drops[q]); else { this.drop('ore', b.x, b.y, 4); this.drop('exp', b.x, b.y, 1); } UI.banner('Đã hạ ' + b.b.name); });
+    this.later(1.5, () => { this.boss = null; this.fighting = false; this.W.setGate(false); UI.boss(null); Sound.play(this.W.def.music); Sound.sfx('success'); this.gainExp(b.exp); let k = Math.round(b.coin / 10); for (let i = 0; i < 10; i++) this.drop('coin', b.x, b.y, k); if (Tower.on) { this.drop('ore', b.x, b.y, 3); this.drop('core', b.x, b.y, 3); } else if (first) for (const q in b.b.drops) this.drop(q, b.x, b.y, b.b.drops[q]); else { this.drop('ore', b.x, b.y, 4); this.drop('exp', b.x, b.y, 1); if (S.lvl >= 45 && Math.random() < .7) this.drop(pick(S.lvl >= 150 ? ['g_tien3', 'g_tien4', 'mat_vocuc', 'w_tien6'] : S.lvl >= 100 ? ['g_tien2', 'w_tien4', 'break_dan'] : ['g_tien1', 'w_tien1', 'break_dan']), b.x, b.y); } UI.banner('Đã hạ ' + b.b.name); });
     this.later(3.2, () => { while (this.drops.length) this.pickup(this.drops[0], true); if (first && !Tower.on) { if (MAIN[S.main].boss === id) this.advance(); Story.after(id); } if (!Tower.on) this.setPortals(); this.save(); });
   },
   hurt(raw, src) {
-    const P = this.P, S = this.S; if (P.dead || P.inv > 0 || this.busy || (this.boss && this.boss.dying)) return false; let v = Math.max(1, Math.round(raw * rand(.92, 1.08) * 100 / (100 + this.st.def * 2))); this.combo = 0;
+    const P = this.P, S = this.S; if (P.dead || P.inv > 0 || this.busy || (this.boss && this.boss.dying)) return false; const defE = this.st.def > 600 ? 600 + (this.st.def - 600) * .25 : this.st.def; let v = Math.max(1, Math.round(raw * rand(.92, 1.08) * 100 / (100 + defE * 2))); this.combo = 0;
     if (P.shield) { const q = Math.min(P.shield.hp, v); P.shield.hp -= q; v -= q; Vfx.burst(P.x, P.y - 7, '#ffd36a', 8, 18); Sound.sfx('impact', .5, 1.4); if (P.shield.hp <= 0) shieldBreak(P); if (v <= 0) { P.inv = .4; this.text(P.x, P.y - 20, 'Chặn', '#ffd36a'); return true; } }
     S.fury = Math.min(100, (S.fury || 0) + 3); Vfx.burst(P.x, P.y - 7, '#ff5a4a', 7, 16); S.hp -= v; P.inv = .75; this.text(P.x, P.y - 20, '-' + v, '#ff7a6b', 1.1); Sound.sfx('hurt', .8); this.shake(4); this.stop = Math.max(this.stop, .05); this.red = .3;
     if (src) { const a = Math.atan2(P.y - src.y, P.x - src.x); P.kx += Math.cos(a) * 150; P.ky += Math.sin(a) * 150; }
@@ -451,7 +499,7 @@ const G = {
     if (this.mode !== 'play') return; if (UI.open) { return; } this.time += dt; if (this.shk > 0) this.shk = Math.max(0, this.shk - dt * 22); if (this.flash > 0) this.flash -= dt; if (this.red > 0) this.red -= dt; if (this.mouseAim > 0) this.mouseAim -= dt;
     if (this.stop > 0) { this.stop -= dt; return; } if (this.slowmo > 0) { this.slowmo -= dt; dt *= .35; } this.S.time += dt; Vfx.step(dt); this.farmStep(dt);
     const W = this.W, P = this.P, S = this.S; for (const t of [...this.timers]) { t.t -= dt; if (t.t <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); if (W !== this.W) return; } }
-    this.autoStep(dt); if (!this.busy) P.update(dt); else Input.queue.length = 0; if (!this.busy) for (const m of [...this.mobs]) if (!m.dead) m.update(dt); if (this.boss && !this.busy) { if (this.boss.dying > 0) { this.boss.dying -= dt; this.boss.flash = Math.floor(this.boss.dying * 12) % 2 ? .1 : 0; } else this.boss.update(dt); } Tower.step(dt);
+    this.autoStep(dt); if (!this.busy) P.update(dt); else Input.queue.length = 0; if (!this.busy) for (const m of [...this.mobs]) if (!m.dead) m.update(dt); if (this.boss && !this.busy) { if (this.boss.dying > 0) { this.boss.dying -= dt; this.boss.flash = Math.floor(this.boss.dying * 12) % 2 ? .1 : 0; } else this.boss.update(dt); } Tower.step(dt); this.trialStep(dt);
     for (const s of [...this.shots]) if (!this.busy) s.update(dt); this.shots = this.shots.filter(s => s.life > 0);
     for (const z of [...this.zones]) { z.t += dt; if (z.t >= z.dur && !z.done) { z.done = true; if (!z.line) { if (z.fx) this.fx(z.fx, z.x, z.y - (z.fx === 'dust' ? 0 : 8), { s: z.s || 1 }); if (z.dur > .05) Vfx.ring(z.x, z.y, z.r * 1.25, z.col || '#ff8a4a', { w: 5, dur: .3 }); if (z.snd) Sound.sfx(z.snd, .6); if (z.shake) this.shake(z.shake); if (z.cb) z.cb(); if (Math.hypot(P.x - z.x, (P.y - z.y) * 1.25) < z.r + 2 && this.hurt(z.dmg, z) && z.slow) P.slow = 1.8; } } } this.zones = this.zones.filter(z => !z.done);
     for (const f of this.fxs) { f.t += dt; if (f.follow) { f.x = f.follow.x + f.ox; f.y = f.follow.y + f.oy; } } this.fxs = this.fxs.filter(f => f.t * FX[f.k][2] < FX[f.k][1]);
@@ -469,7 +517,7 @@ const G = {
   checkExit() { const W = this.W, tx = this.P.x / TILE, ty = this.P.y / TILE; for (const e of W.def.exits) { const px = e.w === 1 ? 1 : .15, py = e.h === 1 ? 1.1 : .15; if (tx > e.x - px + .2 && tx < e.x + e.w + px - .2 && ty > e.y - py + .2 && ty < e.y + e.h + py - .2) { if (this.S.main < 1 || !this.reached(e.need)) { const cx = W.w * TILE / 2, cy = W.h * TILE / 2, a = Math.atan2(cy - this.P.y, cx - this.P.x); this.P.kx = Math.cos(a) * 170; this.P.ky = Math.sin(a) * 170; if (this.time > (this.warnT || 0)) { this.warnT = this.time + 2; UI.toast(this.S.main < 1 ? 'Hãy gặp trưởng thôn Bạch Lão trước' : `${MAPS[e.to].name} còn bị phong ấn`); Sound.sfx('cancel', .5); } } else this.go(e.to, e.at); return; } } },
   // ----- Dựng hình -----
   resize() {
-    const cv = this.cv = $('#game'), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); cv.width = W; cv.height = H; const land = W >= H; const k = Math.min(W / (land ? 370 : 225), H / (land ? 196 : 340)); this.sc = k < 1.2 ? 1 : k < 2 ? 2 : Math.floor(k + .12); this.vw = Math.ceil(W / this.sc); this.vh = Math.ceil(H / this.sc); this.lo = this.lo || document.createElement('canvas'); this.lo.width = this.vw; this.lo.height = this.vh; this.g = this.lo.getContext('2d'); this.g.imageSmoothingEnabled = false; this.m = cv.getContext('2d'); this.m.imageSmoothingEnabled = false; this.dk = this.dk || document.createElement('canvas'); this.dk.width = this.vw; this.dk.height = this.vh; document.body.classList.toggle('port', !land);
+    const cv = this.cv = $('#game'), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); cv.width = W; cv.height = H; const land = W >= H; const k = Math.min(W / (land ? 370 : 225), H / (land ? 196 : 340)); this.hd = typeof UI !== 'undefined' && UI.set && UI.set.gfx === 'high'; this.sc = this.hd ? clamp(k, 1, 3) : k < 1.2 ? 1 : k < 2 ? 2 : Math.floor(k + .12); this.vw = Math.ceil(W / this.sc); this.vh = Math.ceil(H / this.sc); this.lo = this.lo || document.createElement('canvas'); this.lo.width = this.vw; this.lo.height = this.vh; this.g = this.lo.getContext('2d'); this.g.imageSmoothingEnabled = false; this.m = cv.getContext('2d'); this.m.imageSmoothingEnabled = false; this.dk = this.dk || document.createElement('canvas'); this.dk.width = this.vw; this.dk.height = this.vh; document.body.classList.toggle('port', !land);
   },
   render() {
     if (this.mode !== 'play' || !this.W) return; const g = this.g, W = this.W, P = this.P, vw = this.vw, vh = this.vh, mw = W.w * TILE, mh = W.h * TILE, T = performance.now() / 1000;
@@ -505,7 +553,7 @@ const G = {
     for (const e of this.emotes) g.drawImage(IMG['ui/' + e.k], Math.round(e.e.x - 7), Math.round(e.e.y - 28 * (e.e.s || 1) - Math.min(4, e.t * 30))); if (this.near) { const n = this.near.o, y = n.y - (this.near.kind === 'npc' ? 34 : 24) + Math.sin(T * 6) * 1.5; if (this.near.kind !== 'npc' || !n.mark) { g.fillStyle = '#0b1a1f'; g.beginPath(); g.moveTo(n.x - 5, y - 1); g.lineTo(n.x + 5, y - 1); g.lineTo(n.x, y + 6); g.fill(); g.fillStyle = '#ffe08a'; g.beginPath(); g.moveTo(n.x - 3, y); g.lineTo(n.x + 3, y); g.lineTo(n.x, y + 4); g.fill(); } }
     g.setTransform(1, 0, 0, 1, 0, 0); Ambient.screen(g, cx, cy, vw, vh, T);
     if (this.flash > 0) { g.globalAlpha = Math.min(.4, this.flash * 3); g.fillStyle = '#fff'; g.fillRect(0, 0, vw, vh); g.globalAlpha = 1; } if (this.red > 0 || this.S.hp < this.st.hp * .25) { const a = Math.max(this.red || 0, .16 + Math.sin(T * 6) * .06), q = g.createRadialGradient(vw / 2, vh / 2, vh * .35, vw / 2, vh / 2, vw * .62); q.addColorStop(0, 'rgba(200,30,30,0)'); q.addColorStop(1, `rgba(200,30,30,${a * 1.1})`); g.fillStyle = q; g.fillRect(0, 0, vw, vh); }
-    const m = this.m, s = this.sc; m.imageSmoothingEnabled = false; m.drawImage(this.lo, 0, 0, vw * s, vh * s);
+    const m = this.m, s = this.sc; m.imageSmoothingEnabled = !!this.hd; try { m.filter = this.hd ? 'saturate(1.16) contrast(1.06) brightness(1.03)' : 'none'; } catch (_) {} m.drawImage(this.lo, 0, 0, vw * s, vh * s); try { m.filter = 'none'; } catch (_) {}
     m.textAlign = 'center'; m.lineJoin = 'round'; const put = (t, x, y, c, z, a = 1) => { m.globalAlpha = a; m.font = `700 ${Math.round(z * s)}px Handjet`; m.lineWidth = Math.max(2, s * 1.6); m.strokeStyle = '#0b1a1f'; m.strokeText(t, x, y); m.fillStyle = c; m.fillText(t, x, y); m.globalAlpha = 1; };
     for (const n of this.npcs) if (dist(n, P) < 60) put(n.name, (n.x - cx) * s, (n.y - cy + 10) * s, '#ffe08a', 9); for (const q of this.mobs) if (q.affix && vis(q.x, q.y)) put(`${AFFIX[q.affix][0]} ${q.d.name}`, (q.x - cx) * s, (q.y - cy + 10) * s, AFFIX[q.affix][1], 8); for (const p of this.portals) if (vis(p.x, p.y)) put(p.name, (p.x - cx) * s, (p.y - cy + 26) * s, '#d9baff', 9); for (const w of this.wilds || []) if (dist(w, P) < 72 && vis(w.x, w.y)) put(`${MOBS[w.kind].name}${w.elite ? ' · Tinh anh' : ''} ${w.aff}/${w.need}`, (w.x - cx) * s, (w.y - cy + 10) * s, w.aff >= w.need ? '#ffb3d9' : '#ffe08a', 8); for (const t of this.texts) { const k = t.t / .9; put(t.s, (t.x - cx) * s, (t.y - cy - 16 * (1 - (1 - k) * (1 - k))) * s, t.c, 11 * t.k * (t.t < .08 ? .7 + t.t * 6 : 1), k > .7 ? (1 - k) / .3 : 1); }
     if (this.combo > 4 && this.comboT > 0) { const X = this.cv.width - 44 * s, Y = this.cv.height * .44, pop = this.comboT > 2.5 ? 1.25 : 1; put(this.combo, X, Y, this.combo > 40 ? '#ff7a3a' : this.combo > 18 ? '#ffd84d' : '#fff', 20 * pop, Math.min(1, this.comboT * 2)); put('liên kích', X, Y + 10 * s, '#b9e4ff', 8, Math.min(1, this.comboT * 2)); }
