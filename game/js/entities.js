@@ -2,18 +2,150 @@
 'use strict';
 // Dải hoạt ảnh: [rộng khung, số khung, khung/giây]
 const FX = { slash: [32, 4, 18], circ: [32, 4, 16], claw: [32, 4, 16], cut: [32, 5, 18], ring: [32, 4, 12], ringw: [32, 4, 12], thunder: [20, 8, 16], explosion: [40, 9, 18], flam: [25, 8, 16], ice: [32, 10, 16], iceb: [32, 9, 14], plant: [30, 8, 16], rockspike: [54, 10, 14], rock: [30, 14, 14], pillar: [30, 9, 13], aura: [25, 5, 12], spark: [30, 9, 14], smoke: [32, 6, 16], dust: [30, 8, 18], water: [40, 11, 18], shieldy: [24, 6, 14], shieldb: [24, 6, 14], clawd: [32, 4, 14], px_punch: [64, 8, 40], px_fox: [64, 8, 45], px_sword: [64, 8, 40], px_ground: [64, 10, 45], px_thunder: [64, 8, 35], px_star: [64, 8, 40], px_frost: [64, 8, 45], px_blood: [64, 6, 35], px_wave: [64, 8, 40], px_ember: [64, 8, 40], px_mist: [64, 8, 45], px_heal: [64, 8, 45], px_nova: [64, 9, 42], px_novaice: [64, 9, 42], px_vortex: [64, 10, 50], px_dragon: [160, 8, 14], px_lotus: [64, 10, 16], px_huolian: [64, 10, 16], px_palm: [64, 9, 20], px_streak: [64, 8, 18], px_starstreak: [64, 8, 18], px_foxfire: [64, 8, 45], px_goldburst: [64, 8, 42] , 'pfx_big-explosion': [38, 217, 30],'pfx_small-explosion': [40, 163, 30],'pfx_barrel-explosion': [40, 157, 30],'pfx_cartoon-pow': [41, 33, 30],'pfx_dirt-explosion': [35, 109, 30],'pfx_firework-burst': [31, 109, 30],'pfx_firework-rocket': [32, 115, 30],'pfx_implosion': [36, 51, 30],'pfx_plasma-explosion': [36, 52, 30],'pfx_smoke-bomb': [47, 151, 30],'pfx_grenade': [48, 127, 30],'pfx_nuke': [40, 271, 30],'pfx_fireball': [78, 36, 30],'pfx_flamethrower': [57, 48, 30],'pfx_fire-breath': [44, 45, 30],'pfx_flame-pillar': [23, 151, 30],'pfx_fire-ring': [56, 118, 30],'pfx_fire-tornado': [25, 60, 30],'pfx_torch': [19, 60, 30],'pfx_brazier': [24, 90, 30],'pfx_campfire': [32, 90, 30],'pfx_candle': [24, 120, 30],'pfx_spirit-flame': [21, 90, 30],'pfx_meteor': [38, 151, 30],'pfx_frost-nova': [48, 103, 30],'pfx_freeze': [44, 121, 30],'pfx_frost-breath': [57, 36, 30],'pfx_ice-lance': [88, 24, 30],'pfx_ice-crystal': [31, 90, 30],'pfx_blizzard-vortex': [35, 60, 30],'pfx_lightning-strike': [29, 91, 30],'pfx_ball-lightning': [42, 120, 30],'pfx_chain-lightning': [76, 55, 30],'pfx_charge-up': [47, 82, 30],'pfx_electrified': [38, 60, 30],'pfx_plasma-ball': [34, 90, 30],'pfx_sword-slash': [42, 24, 30],'pfx_double-slash': [49, 25, 30],'pfx_claw-swipe': [43, 28, 30],'pfx_hammer-smash': [59, 61, 30],'pfx_heavy-cleave': [57, 58, 30],'pfx_scythe-reap': [51, 64, 30],'pfx_spin-slash': [64, 25, 30],'pfx_uppercut': [33, 27, 30],'pfx_thrust': [83, 24, 30],'pfx_whip-crack': [77, 27, 30],'pfx_dagger-flurry': [46, 30, 30],'pfx_spear-sweep': [82, 46, 30],'pfx_blunt-hit': [47, 28, 30],'pfx_crit-hit': [51, 28, 30],'pfx_ground-slam': [44, 97, 30],'pfx_heavy-landing': [70, 49, 30],'pfx_hit-flash': [40, 16, 30],'pfx_hit-spark': [54, 16, 30],'pfx_impact-frame': [57, 10, 30],'pfx_shield-block': [46, 34, 30],'pfx_bullet-impact': [49, 43, 30],'pfx_parry': [57, 31, 30],'pfx_ricochet': [88, 34, 30],'pfx_arcane-beam': [84, 36, 30],'pfx_arcane-missiles': [66, 54, 30],'pfx_arcane-orb': [39, 72, 30],'pfx_magic-circle-cast': [29, 118, 30],'pfx_blink-in': [45, 43, 30],'pfx_blink-out': [45, 49, 30],'pfx_blessing': [20, 90, 30],'pfx_divine-shield': [34, 72, 30],'pfx_feather-burst': [32, 91, 30],'pfx_halo': [22, 60, 30],'pfx_heal': [25, 58, 30],'pfx_black-hole': [45, 120, 30],'pfx_curse': [29, 103, 30],'pfx_dark-explosion': [36, 115, 30],'pfx_eclipse': [36, 120, 30],'pfx_grasping-hands': [55, 94, 30],'pfx_hex-sigil': [42, 127, 30],'pfx_acid-splash': [51, 85, 30],'pfx_boulder': [70, 70, 30],'pfx_earth-spike': [58, 103, 30],'pfx_healing-bloom': [33, 100, 30],'pfx_leaf-storm': [34, 72, 30],'pfx_poison-cloud': [82, 120, 30],'pfx_bubbles': [30, 120, 30],'pfx_drip': [26, 48, 30],'pfx_fountain': [37, 60, 30],'pfx_geyser': [35, 151, 30],'pfx_rain-splash': [70, 72, 30],'pfx_ripples': [84, 60, 30],'pfx_arrow': [112, 18, 30],'pfx_energy-disc': [74, 15, 30],'pfx_homing-missile': [57, 115, 30],'pfx_coin-drop': [58, 91, 30],'pfx_disintegrate': [56, 103, 30],'pfx_dissolve-burn': [27, 109, 30],'pfx_poof': [39, 49, 30],'pfx_respawn-beam': [27, 76, 30],'pfx_burning': [29, 36, 30],'pfx_frozen': [36, 60, 30],'pfx_cursed': [24, 72, 30],'pfx_charmed': [25, 72, 30],'pfx_confused': [25, 72, 30],'pfx_bleeding': [34, 72, 30],'pfx_aurora': [57, 360, 30],'pfx_blizzard': [57, 240, 30],'pfx_cherry-blossoms': [57, 300, 30],'pfx_clouds': [57, 360, 30],'pfx_falling-leaves': [57, 300, 30],'pfx_fireflies': [57, 360, 30],'pfx_achievement': [98, 73, 30],'pfx_coin-collect': [49, 75, 30],'pfx_combo-counter': [67, 45, 30],'pfx_confetti': [46, 103, 30],'pfx_countdown': [36, 94, 30],'pfx_crit-number': [41, 46, 30],'pfx_chest-open': [50, 139, 30],'pfx_coin-spin': [32, 48, 30],'pfx_collect-burst': [33, 42, 30],'pfx_crystal-shard': [27, 96, 30],'pfx_gem-spin': [32, 72, 30],'pfx_heart-pickup': [30, 36, 30],'pfx_heal-aoe': [60, 88, 30],'pfx_cannonball': [57, 115, 30],'pfx_flare': [21, 151, 30] };
+const FXC = {
+  'fx/pfx_achievement': [16,0,81,29],
+  'fx/pfx_acid-splash': [11,0,30,31],
+  'fx/pfx_arcane-beam': [6,0,72,32],
+  'fx/pfx_arcane-missiles': [6,0,59,29],
+  'fx/pfx_arcane-orb': [8,0,23,32],
+  'fx/pfx_arrow': [4,0,92,32],
+  'fx/pfx_aurora': [0,0,57,32],
+  'fx/pfx_ball-lightning': [2,0,36,32],
+  'fx/pfx_barrel-explosion': [4,0,34,32],
+  'fx/pfx_big-explosion': [3,0,32,30],
+  'fx/pfx_black-hole': [3,0,41,32],
+  'fx/pfx_bleeding': [10,0,13,32],
+  'fx/pfx_blessing': [5,0,11,32],
+  'fx/pfx_blink-in': [9,0,28,27],
+  'fx/pfx_blink-out': [6,0,37,29],
+  'fx/pfx_blizzard': [0,0,57,32],
+  'fx/pfx_blizzard-vortex': [4,0,26,32],
+  'fx/pfx_blunt-hit': [7,0,32,29],
+  'fx/pfx_boulder': [7,0,59,31],
+  'fx/pfx_brazier': [2,0,22,32],
+  'fx/pfx_bubbles': [2,0,26,32],
+  'fx/pfx_bullet-impact': [12,0,34,28],
+  'fx/pfx_burning': [8,0,15,32],
+  'fx/pfx_campfire': [5,0,23,32],
+  'fx/pfx_candle': [3,0,19,32],
+  'fx/pfx_cannonball': [7,0,49,28],
+  'fx/pfx_cartoon-pow': [6,0,29,30],
+  'fx/pfx_chain-lightning': [8,0,64,29],
+  'fx/pfx_charge-up': [6,0,34,30],
+  'fx/pfx_charmed': [3,0,20,32],
+  'fx/pfx_cherry-blossoms': [0,0,57,32],
+  'fx/pfx_chest-open': [1,0,48,30],
+  'fx/pfx_claw-swipe': [12,1,21,24],
+  'fx/pfx_clouds': [0,0,57,32],
+  'fx/pfx_coin-collect': [7,0,41,28],
+  'fx/pfx_coin-drop': [6,0,48,32],
+  'fx/pfx_coin-spin': [7,0,20,32],
+  'fx/pfx_collect-burst': [7,0,22,22],
+  'fx/pfx_combo-counter': [2,0,64,30],
+  'fx/pfx_confetti': [2,0,43,31],
+  'fx/pfx_confused': [3,0,20,32],
+  'fx/pfx_countdown': [3,0,31,31],
+  'fx/pfx_crit-hit': [5,0,37,23],
+  'fx/pfx_crit-number': [2,0,37,30],
+  'fx/pfx_crystal-shard': [5,0,18,32],
+  'fx/pfx_curse': [2,0,26,32],
+  'fx/pfx_cursed': [4,0,17,32],
+  'fx/pfx_dagger-flurry': [11,1,29,29],
+  'fx/pfx_dark-explosion': [3,0,31,32],
+  'fx/pfx_dirt-explosion': [1,0,33,30],
+  'fx/pfx_disintegrate': [2,0,42,28],
+  'fx/pfx_dissolve-burn': [3,0,22,31],
+  'fx/pfx_divine-shield': [4,0,27,32],
+  'fx/pfx_double-slash': [12,1,34,24],
+  'fx/pfx_drip': [5,0,16,32],
+  'fx/pfx_earth-spike': [5,0,52,30],
+  'fx/pfx_eclipse': [4,0,27,32],
+  'fx/pfx_electrified': [11,0,17,32],
+  'fx/pfx_energy-disc': [17,0,53,32],
+  'fx/pfx_falling-leaves': [0,0,57,32],
+  'fx/pfx_feather-burst': [3,0,28,28],
+  'fx/pfx_fire-breath': [1,0,40,32],
+  'fx/pfx_fire-ring': [3,0,51,30],
+  'fx/pfx_fire-tornado': [2,0,22,32],
+  'fx/pfx_fireball': [11,0,65,32],
+  'fx/pfx_fireflies': [0,0,57,32],
+  'fx/pfx_firework-burst': [4,0,24,27],
+  'fx/pfx_firework-rocket': [3,0,28,30],
+  'fx/pfx_flame-pillar': [1,0,22,28],
+  'fx/pfx_flamethrower': [1,0,54,32],
+  'fx/pfx_flare': [4,0,16,32],
+  'fx/pfx_fountain': [8,0,22,32],
+  'fx/pfx_freeze': [5,0,31,32],
+  'fx/pfx_frost-breath': [1,0,51,32],
+  'fx/pfx_frost-nova': [3,0,42,31],
+  'fx/pfx_frozen': [3,0,32,32],
+  'fx/pfx_gem-spin': [8,0,17,32],
+  'fx/pfx_geyser': [2,0,30,31],
+  'fx/pfx_grasping-hands': [13,0,31,29],
+  'fx/pfx_grenade': [3,0,45,30],
+  'fx/pfx_ground-slam': [4,0,37,28],
+  'fx/pfx_halo': [5,0,14,32],
+  'fx/pfx_hammer-smash': [5,0,47,29],
+  'fx/pfx_heal': [6,0,13,29],
+  'fx/pfx_heal-aoe': [4,0,53,28],
+  'fx/pfx_healing-bloom': [4,0,27,31],
+  'fx/pfx_heart-pickup': [5,0,21,32],
+  'fx/pfx_heavy-cleave': [6,0,42,30],
+  'fx/pfx_heavy-landing': [8,0,54,29],
+  'fx/pfx_hex-sigil': [2,1,39,29],
+  'fx/pfx_hit-flash': [9,0,29,22],
+  'fx/pfx_hit-spark': [8,0,45,28],
+  'fx/pfx_homing-missile': [2,0,50,29],
+  'fx/pfx_ice-crystal': [8,0,16,32],
+  'fx/pfx_ice-lance': [10,0,69,32],
+  'fx/pfx_impact-frame': [0,0,57,26],
+  'fx/pfx_implosion': [4,0,28,29],
+  'fx/pfx_leaf-storm': [4,0,29,32],
+  'fx/pfx_lightning-strike': [1,0,28,31],
+  'fx/pfx_magic-circle-cast': [3,0,24,29],
+  'fx/pfx_meteor': [1,0,34,30],
+  'fx/pfx_nuke': [1,0,39,30],
+  'fx/pfx_parry': [8,0,46,25],
+  'fx/pfx_plasma-ball': [8,0,19,32],
+  'fx/pfx_plasma-explosion': [3,0,31,24],
+  'fx/pfx_poison-cloud': [8,0,67,32],
+  'fx/pfx_poof': [7,0,29,27],
+  'fx/pfx_rain-splash': [0,0,70,32],
+  'fx/pfx_respawn-beam': [2,0,25,29],
+  'fx/pfx_ricochet': [4,0,76,29],
+  'fx/pfx_ripples': [5,0,74,32],
+  'fx/pfx_scythe-reap': [8,0,34,27],
+  'fx/pfx_shield-block': [9,0,31,30],
+  'fx/pfx_small-explosion': [8,0,27,19],
+  'fx/pfx_smoke-bomb': [2,0,34,31],
+  'fx/pfx_spear-sweep': [10,0,69,30],
+  'fx/pfx_spin-slash': [8,0,54,28],
+  'fx/pfx_spirit-flame': [2,0,18,32],
+  'fx/pfx_sword-slash': [1,0,38,22],
+  'fx/pfx_thrust': [11,0,62,25],
+  'fx/pfx_torch': [1,0,18,32],
+  'fx/pfx_uppercut': [4,1,25,19],
+  'fx/pfx_whip-crack': [14,0,60,28],
+};
+
 const PART = { leaf: [12, 6], pink: [12, 6], snow: [8, 7], fire: [12, 8], grass: [12, 6], wood: [16, 6], vase: [14, 6], rock: [16, 5], spark: [10, 7], maple: [12, 6] };
 const SHOT = { fireball: [16, 4], energy: [16, 4], bigenergy: [24, 4], icespike: [18, 8], plantspike: [24, 4], shuriken: [16, 2], canon: [16, 5], rockball: [16, 4] };
 const SHOTCOL = { fireball: '#ff7a2a', energy: '#5cc8ff', bigenergy: '#5cc8ff', icespike: '#8fe0ff', plantspike: '#8fd04a', shuriken: '#ff8ad0', canon: '#a08a80', rockball: '#ff9a4a', dragon: '#4ad0ff' };
 const dirOf = (x, y) => Math.abs(x) > Math.abs(y) ? (x < 0 ? 2 : 3) : (y < 0 ? 1 : 0);
 const DIRV = [[0, 1], [0, -1], [-1, 0], [1, 0]];
 
+function fxContent(key, fw, fh) {
+  const c = FXC[key]; if (!c) return [0, 0, fw, fh];
+  const cx = Math.min(c[0], fw - 1), cy = Math.min(c[1], fh - 1);
+  return [cx, cy, Math.min(c[2], fw - cx), Math.min(c[3], fh - cy)];
+}
 function drawStrip(g, key, fw, f, x, y, o = {}) {
   const im = o.white ? whiteOf(key) : IMG[key], fh = o.fh || im.height, s = o.s || 1;
+  const [cx, cy, cw, ch] = fxContent(key, fw, fh), ox = (cx + cw / 2) * s, oy = (cy + ch / 2) * s;
   if (o.rot || o.flip || o.a !== undefined) {
     g.save(); g.translate(Math.round(x), Math.round(y)); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.a !== undefined) g.globalAlpha = clamp(o.a, 0, 1);
-    g.drawImage(im, f * fw, (o.row || 0) * fh, fw, fh, -fw * s / 2, -fh * s / 2, fw * s, fh * s); g.restore();
-  } else g.drawImage(im, f * fw, (o.row || 0) * fh, fw, fh, Math.round(x - fw * s / 2), Math.round(y - fh * s / 2), fw * s, fh * s);
+    g.drawImage(im, f * fw, (o.row || 0) * fh, fw, fh, -ox, -oy, fw * s, fh * s); g.restore();
+  } else g.drawImage(im, f * fw, (o.row || 0) * fh, fw, fh, Math.round(x - ox), Math.round(y - oy), fw * s, fh * s);
 }
 const shadow = (g, x, y, s = 1) => { g.globalAlpha = .45; g.drawImage(IMG['fx/shadow'], Math.round(x - 6 * s), Math.round(y - 3.5 * s), 12 * s, 7 * s); g.globalAlpha = 1; };
 
