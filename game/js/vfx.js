@@ -57,13 +57,14 @@ const Vfx = {
 const WEATHER = {
   leaf: { cap: 10, img: 'p_leaf', v: 20, sway: 14 }, pink: { cap: 9, img: 'p_pink', v: 20, sway: 14 }, maple: { cap: 15, img: 'p_maple', v: 22, sway: 16 }, snow: { cap: 50, img: 'p_snow', v: 30, sway: 14 },
   spark: { cap: 24, img: 'p_spark', v: 14, sway: 8 }, dust: { cap: 18 }, rain: { cap: 70 }, ember: { cap: 34 }, wisp: { cap: 22 }, mote: { cap: 26 }, fog: { cap: 0 },
+  aurora: { cap: 5, pfx: 'pfx_aurora', v: 8, sway: 10 }, fireflies: { cap: 16, pfx: 'pfx_fireflies', v: 10, sway: 12 }, cherry: { cap: 14, pfx: 'pfx_cherry-blossoms', v: 20, sway: 16 }, leaves: { cap: 14, pfx: 'pfx_falling-leaves', v: 22, sway: 18 }, blizzard: { cap: 60, pfx: 'pfx_blizzard', v: 34, sway: 14 }, clouds: { cap: 4, pfx: 'pfx_clouds', v: 6, sway: 8 },
 };
 const Ambient = {
   night() { const d = G.W.def; if (!d.day) return 0; const m = ((G.S.clock != null ? G.S.clock : 480) % 1440) / 1440; return clamp((Math.cos((m - .02) * TAU) - .35) / .5, 0, 1); },      // theo đồng hồ nông trại: tối khoảng 20h–5h
   dark() { const d = G.W.def; return Math.max(d.dark || 0, this.night() * .52); },
   step(dt) {
     const d = G.W.def, k = (G.S && G.S.wx === 'rain' && !d.sky) ? 'rain' : d.weather, c = WEATHER[k] || {}, w = G.weather, vw = G.vw, vh = G.vh;
-    if (w.length < (c.cap || 0) * (G.low() ? .4 : 1) && Math.random() < dt * c.cap * (k === 'rain' ? 5 : 1)) { const up = k === 'ember' || k === 'wisp'; w.push({ x: rand(-20, vw + 40), y: k === 'dust' || k === 'mote' ? rand(0, vh) : up ? vh + 6 : -8, s: rand(.6, 1.3), t: rand(0, 9), l: k === 'mote' ? 5 : 12 }); }
+    if (w.length < (c.cap || 0) * (G.low() ? .4 : 1) && Math.random() < dt * c.cap * (k === 'rain' ? 5 : 1)) { const up = k === 'ember' || k === 'wisp'; w.push({ x: rand(-20, vw + 40), y: k === 'dust' || k === 'mote' ? rand(0, vh) : up ? vh + 6 : -8, s: rand(.6, 1.3), t: rand(0, 9), l: k === 'mote' ? 5 : 12, pfx: c.pfx || null }); }
     for (const p of w) {
       p.t += dt; p.l -= dt;
       if (k === 'dust') { p.x -= 90 * p.s * dt; p.y += Math.sin(p.t * 2) * 6 * dt; } else if (k === 'rain') { p.y += 330 * p.s * dt; p.x -= 60 * p.s * dt; } else if (k === 'ember') { p.y -= 34 * p.s * dt; p.x += Math.sin(p.t * 2.4) * 22 * dt; } else if (k === 'wisp') { p.y -= 15 * p.s * dt; p.x += Math.sin(p.t * 1.3) * 14 * dt; } else if (k === 'mote') { p.y += Math.sin(p.t) * 6 * dt; p.x += Math.cos(p.t * .7) * 6 * dt; }
@@ -95,6 +96,7 @@ const Ambient = {
     const C = WEATHER[k] || {};
     for (const p of G.weather) {
       if (k === 'dust') { g.globalAlpha = .35; g.fillStyle = '#ffe2b0'; g.fillRect(p.x | 0, p.y | 0, 5 * p.s | 0, 1); } else if (k === 'rain') { g.globalAlpha = .34; g.strokeStyle = '#cfeaf5'; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + 2.4 * p.s, p.y - 12 * p.s); g.stroke(); } else if (k === 'ember') { const a = Math.min(1, p.y / vh * 1.4); Vfx.glow(g, p.x, p.y, 5 * p.s, '#ff7a2a', a * .7); g.globalAlpha = a; g.fillStyle = '#ffe08a'; g.fillRect(p.x | 0, p.y | 0, 1, 1); } else if (k === 'wisp') { const a = Math.sin(p.t * 1.4) * .3 + .5; Vfx.glow(g, p.x, p.y, 8 * p.s, '#5ae0d0', a * .7); g.globalAlpha = a; g.fillStyle = '#e8fff8'; g.fillRect(p.x | 0, p.y | 0, 1, 2); } else if (k === 'mote') { g.globalAlpha = Math.max(0, Math.sin(p.t * 1.5)) * Math.min(1, p.l); g.fillStyle = '#e8fbff'; g.fillRect(p.x | 0, p.y | 0, 1, 1); }
+      else if (p.pfx) drawStrip(g, 'fx/' + p.pfx, FX[p.pfx][0], Math.floor(p.t * 8) % FX[p.pfx][1], p.x, p.y, { a: .85, s: p.s * (p.pfx === 'pfx_aurora' || p.pfx === 'pfx_clouds' ? 3 : 1.8) });
       else if (C.img) drawStrip(g, 'fx/' + C.img, PART[C.img.slice(2)][0], Math.floor(p.t * 5) % PART[C.img.slice(2)][1], p.x, p.y, { a: .9 }); g.globalAlpha = 1;
     }
     const fog = (a, sp) => { g.globalAlpha = a; const o = (T * sp - cx * .3) % 320; for (let i = -2; i < vw / 320 + 2; i++) for (let j = 0; j < vh / 180 + 1; j++) g.drawImage(IMG['fx/fog'], Math.round(i * 320 + o), j * 180); g.globalAlpha = 1; };

@@ -29,6 +29,19 @@
 - `game/js/ui.js`: tab Nhân vật (panel Tu luyện/Đột phá), Công pháp, cửa hàng theo cấp trang bị, đồ hoạ HD.
 - `game/js/vfx.js`: hiệu ứng, ánh sáng, thời tiết. `game/js/story.js`: lời thoại. `game/js/bosses.js`: chiêu của trùm và thang sức mạnh hồi sinh.
 
+## Hiệu ứng pixelfx
+
+Bộ hiệu ứng động được lấy từ [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, adapted từ Sprite Fusion's open-source pixel-art VFX): **123 hiệu ứng** (chém, bom, lửa, băng, sét, phép, hồi máu, rơi đồ, thời tiết…) được xuất thành sprite sheet (`game/assets/fx/pfx_*.png`, cao 32px) và kết nối vào engine qua bảng `FX` trong `game/js/entities.js`:
+
+- Đánh thường: móc chém xoay theo hướng đánh; trúng đòn: tia lửa, critical: đòn chí mạng
+- Tiêu diệt quái: tan biến/biến mất; elite: tan rả; boss nổi giận: vụ nổ lớn
+- Nhặt đồ: quay vàng / bùng nhặt / hồi máu; mở rương: mở rương
+- Đột phá: phép chú và cột sáng hồi sinh
+- Trạng thái: lửa cháy trên quái đang bị đốt
+- Thời tiết mới: cực quang (Tinh Sa Đảo), đom đóm (Trúc Lâm), bão tuyết (Hàn Băng Cốc) + hoa anh đào bay, lá bay, mây mù
+
+Chuẩn hoá kích thước khung 32px để dùng chung cơ chế `drawStrip`, không phụ thuộc thư viện lúc chạy.
+
 Trước khi đóng gói bản mới, tăng `versionCode` trong `android/AndroidManifest.xml`.
 
 ## Khoá ký

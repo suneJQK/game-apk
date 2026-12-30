@@ -16,7 +16,7 @@ class Boss {
     if (this.burn > 0) { const b = Math.floor(this.burn * 2); this.burn -= dt; if (Math.floor(this.burn * 2) !== b) G.hit(this, .28, { dot: true }); if (this.dead) return; }
     if (this.id === 'dragon') { this.trail.unshift([this.x, this.y]); if (this.trail.length > 260) this.trail.pop(); }
     if (!this.awake || G.P.dead) { if (this.id === 'dragon') { this.x = this.cx + Math.cos(this.t * .8) * 120; this.y = this.cyy - 40 + Math.sin(this.t * 1.6) * 40; } return; }
-    if (this.rage && !this.raged) { this.raged = true; G.shake(8); Sound.sfx('alert'); UI.banner(this.b.name + ' nổi giận!'); G.fx('explosion', this.x, this.y - 14, { s: 2 }); const c = ELEM[this.b.el][0]; for (let i = 0; i < 3; i++) Vfx.ring(this.x, this.y, 70 + i * 34, c, { delay: i * .1, w: 10 }); }
+    if (this.rage && !this.raged) { this.raged = true; G.shake(8); Sound.sfx('alert'); UI.banner(this.b.name + ' nổi giận!'); G.fx('explosion', this.x, this.y - 14, { s: 2 }); G.fx('pfx_big-explosion', this.x, this.y - 14, { s: 1.8, delay: .05 }); const c = ELEM[this.b.el][0]; for (let i = 0; i < 3; i++) Vfx.ring(this.x, this.y, 70 + i * 34, c, { delay: i * .1, w: 10 }); }
     this.dt = dt; if (this.wait > 0) { this.wait -= dt; if (this.onWait) this.onWait(dt); return; } this.onWait = null;
     const r = this.run.next(); if (!r.done && typeof r.value === 'number') this.wait = r.value;
     if (this.touch !== false && this.z < 8 && dist(this, G.P) < this.r * .75 + 3) G.hurt(this.atk * .6, this);

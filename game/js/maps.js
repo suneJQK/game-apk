@@ -136,7 +136,7 @@ const MAPS = {
     animals: [['dog', 28, 12], ['dog', 38, 15]],
   },
   forest: {
-    name: 'Trúc Lâm', pin: [21, 45], day: true, rays: true, lv: 'Cấp 1-4', seal: 10, music: 'forest', oreT: [5, 14], seed: 23, w: 62, h: 46, floor: [11, 7], weather: 'leaf', mini: '#5f8a30',
+    name: 'Trúc Lâm', pin: [21, 45], day: true, rays: true, lv: 'Cấp 1-4', seal: 10, music: 'forest', oreT: [5, 14], seed: 23, w: 62, h: 46, floor: [11, 7], weather: 'fireflies', mini: '#5f8a30',
     rooms: [[52, 23, 7, 6], [38, 12, 7, 5], [38, 34, 8, 6], [23, 23, 8, 6], [23, 8, 6, 4], [20, 38, 7, 4]], boss: ['bamboo', 8, 23, 7, 6],
     links: [[61, 23, 52, 23], [52, 23, 38, 12], [52, 23, 38, 34], [38, 12, 23, 23], [38, 34, 23, 23], [38, 12, 23, 8], [38, 34, 20, 38], [23, 23, 8, 23], [23, 8, 23, 0], [20, 38, 20, 45]],
     big: [['bamboo', 0, 0, 3, 3], ['bamboo', 0, 0, 3, 3], ['bamboo', 0, 0, 3, 3], N(0, 2, 4, 3), N(4, 2, 4, 3)], mid: [N(2, 0, 2, 2), N(6, 0, 2, 2), N(0, 0, 2, 2)], small: [N(4, 10, 1, 1), N(5, 10, 1, 1), N(4, 11, 1, 1)],
@@ -146,7 +146,7 @@ const MAPS = {
     herbs: 9, ores: 3, chests: [[21, 7, { coin: 60, hp: 2 }], [17, 38, { a_cloth: 1, coin: 40 }], [41, 10, { ore: 3 }]], cat: [25, 7],
   },
   snow: {
-    name: 'Hàn Băng Cốc', pin: [49, 26], lv: 'Cấp 7-10', seal: 14, music: 'snow', oreT: [4, 16], seed: 37, w: 56, h: 50, floor: [0, 14], water: [13, 0], ring: true, weather: 'snow', mini: '#d8dde4',
+    name: 'Hàn Băng Cốc', pin: [49, 26], lv: 'Cấp 7-10', seal: 14, music: 'snow', oreT: [4, 16], seed: 37, w: 56, h: 50, floor: [0, 14], water: [13, 0], ring: true, weather: 'blizzard', mini: '#d8dde4',
     rooms: [[28, 42, 8, 5], [13, 33, 7, 5], [43, 33, 7, 5], [28, 25, 8, 5], [9, 18, 6, 5], [47, 17, 6, 5]], boss: ['spirit', 28, 9, 9, 6],
     links: [[28, 49, 28, 42], [28, 42, 13, 33], [28, 42, 43, 33], [13, 33, 28, 25], [43, 33, 28, 25], [13, 33, 9, 18], [43, 33, 47, 17], [28, 25, 28, 9], [47, 17, 55, 17]],
     ponds: [[41, 33, 3, 2], [28, 26, 2.6, 1.6]],
@@ -253,7 +253,7 @@ const MAPS = {
     herbs: 4, ores: 9, chests: [[10, 17, { coin: 1200, exp: 1 }], [56, 13, { hp2: 4, core: 6 }], [36, 41, { ore: 8 }]],
   },
   star: {
-    name: 'Tinh Sa Đảo', seal: 26, music: 'nether', pin: [84, 48], lv: 'Cấp 26+ · Mạnh dần theo cảnh giới', oreT: [4, 18], seed: 313, w: 62, h: 54, tex: 'tile/floorx', nat: 'tile/nature_n', floor: [0, 7], water: [11, 7, 'tile/floorx'], lava: '#c09aff', weather: 'spark', dark: .42, flies: '#d9baff', grade: ['#6a3aa0', .16], mini: '#9a86d9',
+    name: 'Tinh Sa Đảo', seal: 26, music: 'nether', pin: [84, 48], lv: 'Cấp 26+ · Mạnh dần theo cảnh giới', oreT: [4, 18], seed: 313, w: 62, h: 54, tex: 'tile/floorx', nat: 'tile/nature_n', floor: [0, 7], water: [11, 7, 'tile/floorx'], lava: '#c09aff', weather: 'aurora', dark: .42, flies: '#d9baff', grade: ['#6a3aa0', .16], mini: '#9a86d9',
     rooms: [[31, 7, 8, 5], [13, 16, 8, 5], [42, 16, 8, 5], [21, 29, 8, 5], [40, 29, 8, 5], [31, 42, 9, 5]], boss: ['dragon', 31, 48, 10, 5],
     links: [[31, 7, 13, 16], [31, 7, 42, 16], [13, 16, 21, 29], [42, 16, 40, 29], [21, 29, 40, 29], [21, 29, 31, 42], [40, 29, 31, 42], [31, 42, 31, 48]],
     ponds: [[11, 13, 3, 1.8], [51, 18, 3, 1.8], [24, 32, 2.4, 1.6], [45, 32, 2.4, 1.6], [31, 34, 2.6, 1.6]],
